@@ -1,0 +1,6 @@
+{
+  "name": "Meridian Rx",
+  "description": "AI-powered medicine supply intelligence platform for predictive stockout prevention, FEFO cascade routing, and multi-constraint hospital network optimization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

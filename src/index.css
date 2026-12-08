@@ -1,0 +1,232 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.theme-transition,
+.theme-transition * {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow;
+  transition-duration: 380ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Leaflet frosted-glass integration */
+.medsupply-leaflet {
+  font-family: var(--font-sans);
+  z-index: 0;
+}
+
+.medsupply-leaflet .leaflet-tile {
+  transition: opacity 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.medsupply-leaflet .leaflet-zoom-anim .leaflet-zoom-animated {
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.medsupply-leaflet .leaflet-control-zoom {
+  border: 1px solid rgba(255, 255, 255, 0.75) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(12, 38, 34, 0.12) !important;
+}
+
+.medsupply-leaflet .leaflet-control-zoom a {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  color: #0b2824 !important;
+  backdrop-filter: blur(8px);
+  width: 26px !important;
+  height: 26px !important;
+  line-height: 26px !important;
+  font-size: 14px !important;
+}
+
+.dark .medsupply-leaflet .leaflet-control-zoom {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.dark .medsupply-leaflet .leaflet-control-zoom a {
+  background-color: rgba(13, 31, 29, 0.88) !important;
+  color: #e2e8f0 !important;
+  border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.medsupply-leaflet .leaflet-popup-content-wrapper,
+.medsupply-leaflet .leaflet-popup-tip {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #0b2824 !important;
+  backdrop-filter: blur(12px);
+  border-radius: 16px !important;
+  box-shadow: 0 10px 30px rgba(12, 38, 34, 0.16) !important;
+}
+
+.dark .medsupply-leaflet .leaflet-popup-content-wrapper,
+.dark .medsupply-leaflet .leaflet-popup-tip {
+  background: rgba(11, 31, 28, 0.95) !important;
+  color: #f1f5f9 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.medsupply-leaflet .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.65) !important;
+  color: #475569 !important;
+  font-size: 9px !important;
+  padding: 1px 5px !important;
+  border-top-left-radius: 6px;
+}
+
+.dark .medsupply-leaflet .leaflet-control-attribution {
+  background: rgba(7, 19, 18, 0.72) !important;
+  color: #94a3b8 !important;
+}
+
+.medsupply-leaflet .medsupply-pin-tooltip {
+  background: rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 6px 18px rgba(12, 38, 34, 0.14) !important;
+  color: #0b2824 !important;
+  padding: 5px 8px !important;
+  pointer-events: auto !important;
+}
+
+.medsupply-leaflet .medsupply-pin-tooltip::before {
+  display: none !important;
+}
+
+.dark .medsupply-leaflet .medsupply-pin-tooltip {
+  background: rgba(11, 31, 28, 0.9) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45) !important;
+  color: #f1f5f9 !important;
+}
+
+/* Aligned sage-teal custom scrollbars with crisp upper/lower arrow buttons (Light & Dark) */
+*::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+*::-webkit-scrollbar-double-button {
+  display: none;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-track {
+  background-color: rgba(15, 118, 110, 0.06);
+  border-radius: 6px;
+}
+
+.dark *::-webkit-scrollbar-track {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(15, 118, 110, 0.3);
+  border-radius: 9999px;
+  border: 2.5px solid transparent;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(15, 118, 110, 0.52);
+}
+
+.dark *::-webkit-scrollbar-thumb {
+  background-color: rgba(94, 234, 212, 0.28);
+}
+
+.dark *::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(94, 234, 212, 0.5);
+}
+
+*::-webkit-scrollbar-button:single-button {
+  display: block;
+  width: 11px;
+  height: 12px;
+  background-color: rgba(15, 118, 110, 0.09);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 7px 7px;
+}
+
+*::-webkit-scrollbar-button:single-button:hover {
+  background-color: rgba(15, 118, 110, 0.18);
+}
+
+.dark *::-webkit-scrollbar-button:single-button {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.dark *::-webkit-scrollbar-button:single-button:hover {
+  background-color: rgba(94, 234, 212, 0.18);
+}
+
+*::-webkit-scrollbar-button:single-button:vertical:decrement {
+  border-radius: 6px 6px 0 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 2.5L8.2 7H1.8L5 2.5Z' fill='%230f766e'/%3E%3C/svg%3E");
+}
+
+*::-webkit-scrollbar-button:single-button:vertical:increment {
+  border-radius: 0 0 6px 6px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 7.5L1.8 3H8.2L5 7.5Z' fill='%230f766e'/%3E%3C/svg%3E");
+}
+
+*::-webkit-scrollbar-button:single-button:horizontal:decrement {
+  border-radius: 6px 0 0 6px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.5 5L7 1.8V8.2L2.5 5Z' fill='%230f766e'/%3E%3C/svg%3E");
+}
+
+*::-webkit-scrollbar-button:single-button:horizontal:increment {
+  border-radius: 0 6px 6px 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M7.5 5L3 8.2V1.8L7.5 5Z' fill='%230f766e'/%3E%3C/svg%3E");
+}
+
+.dark *::-webkit-scrollbar-button:single-button:vertical:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 2.5L8.2 7H1.8L5 2.5Z' fill='%235eead4'/%3E%3C/svg%3E");
+}
+
+.dark *::-webkit-scrollbar-button:single-button:vertical:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 7.5L1.8 3H8.2L5 7.5Z' fill='%235eead4'/%3E%3C/svg%3E");
+}
+
+.dark *::-webkit-scrollbar-button:single-button:horizontal:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.5 5L7 1.8V8.2L2.5 5Z' fill='%235eead4'/%3E%3C/svg%3E");
+}
+
+.dark *::-webkit-scrollbar-button:single-button:horizontal:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M7.5 5L3 8.2V1.8L7.5 5Z' fill='%235eead4'/%3E%3C/svg%3E");
+}
+

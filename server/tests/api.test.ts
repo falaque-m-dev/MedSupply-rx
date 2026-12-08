@@ -1,0 +1,193 @@
+import assert from 'node:assert/strict';
+import { AddressInfo } from 'node:net';
+import test from 'node:test';
+import { NetworkSnapshot } from '../../shared/types.ts';
+import { createApiApp } from '../app.ts';
+
+async function withServer(fn: (baseUrl: string) => Promise<void>) {
+  const app = createApiApp();
+  const server = app.listen(0);
+  const port = (server.address() as AddressInfo).port;
+  try {
+    await fn(`http://127.0.0.1:${port}`);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+}
+
+test('API integration: snapshot, shock toggle, batch verify, and proposal approval', async () => {
+  await withServer(async (baseUrl) => {
+    const healthRes = await fetch(`${baseUrl}/api/health`);
+    assert.equal(healthRes.status, 200);
+
+    const resetRes = await fetch(`${baseUrl}/api/network/reset`, { method: 'POST' });
+    assert.equal(resetRes.status, 200);
+    const snap = (await resetRes.json()) as NetworkSnapshot;
+    assert.equal(snap.facilities.length, 19);
+    assert.ok(snap.proposals.length >= 2);
+
+    // Toggle dengue scenario
+    const shockRes = await fetch(`${baseUrl}/api/scenarios/dengue_cluster/toggle`, {
+      method: 'POST',
+    });
+    assert.equal(shockRes.status, 200);
+    const afterShock = (await shockRes.json()) as NetworkSnapshot;
+    assert.equal(
+      afterShock.scenarios.find((s) => s.id === 'dengue_cluster')?.active,
+      true
+    );
+
+    // Verify incomplete batch at Valley Clinic
+    const verifyRes = await fetch(`${baseUrl}/api/batches/bat-d-cef-inc/verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ batchNumber: 'CEF-VAL-882', expiryDate: '2027-04-15' }),
+    });
+    assert.equal(verifyRes.status, 200);
+    const afterVerify = (await verifyRes.json()) as NetworkSnapshot;
+    const verifiedBatch = afterVerify.batches.find((b) => b.id === 'bat-d-cef-inc');
+    assert.equal(verifiedBatch?.batchNumber, 'CEF-VAL-882');
+    assert.equal(verifiedBatch?.confidenceScore, 1);
+
+    // Approve first pending proposal
+    const pending = afterVerify.proposals.find((p) => p.status === 'pending')!;
+    const approveRes = await fetch(`${baseUrl}/api/proposals/${pending.id}/approve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        optionKind: pending.recommendedOptionKind,
+        approverName: 'Integration Test PharmD',
+      }),
+    });
+    assert.equal(approveRes.status, 200);
+    const approveJson = (await approveRes.json()) as {
+      snapshot: NetworkSnapshot;
+      packet: { packetId: string };
+    };
+    assert.ok(approveJson.packet.packetId);
+    assert.equal(approveJson.snapshot.executedPackets.length, 1);
+
+    // Validation check on short signal note
+    const badSignalRes = await fetch(`${baseUrl}/api/signals/parse`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rawText: 'hi' }),
+    });
+    assert.equal(badSignalRes.status, 400);
+  });
+});
+
+test('API integration: simulation clock, stock adjust, quarantine, vendor quotes, and zero-fail AI fallbacks', async () => {
+  await withServer(async (baseUrl) => {
+    const resetRes = await fetch(`${baseUrl}/api/network/reset`, { method: 'POST' });
+    assert.equal(resetRes.status, 200);
+    const snap = (await resetRes.json()) as NetworkSnapshot;
+    const startDate = snap.currentSimDate;
+
+    // 1. Advance simulation day
+    const dayRes = await fetch(`${baseUrl}/api/network/advance-day`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ days: 1 }),
+    });
+    assert.equal(dayRes.status, 200);
+    const afterDay = (await dayRes.json()) as NetworkSnapshot;
+    assert.notEqual(afterDay.currentSimDate, startDate);
+
+    // 2. Manual simulated stock adjustment
+    const targetForecast = afterDay.forecasts[0];
+    const adjRes = await fetch(`${baseUrl}/api/inventory/adjust`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        facilityId: targetForecast.facilityId,
+        sku: targetForecast.sku,
+        deltaUnits: -25,
+        reason: 'Integration test ward draw',
+      }),
+    });
+    assert.equal(adjRes.status, 200);
+    const afterAdj = (await adjRes.json()) as NetworkSnapshot;
+    const updatedForecast = afterAdj.forecasts.find(
+      (f) => f.facilityId === targetForecast.facilityId && f.sku === targetForecast.sku
+    );
+    assert.ok(updatedForecast);
+    assert.ok(updatedForecast.currentStock <= targetForecast.currentStock);
+
+    // 3. Quarantine an incomplete/near-expiry batch
+    const candidateBatch = afterAdj.batches.find((b) => !b.quarantined && b.quantity > 0)!;
+    const quarRes = await fetch(`${baseUrl}/api/batches/${candidateBatch.id}/quarantine`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason: 'Credit return test' }),
+    });
+    assert.equal(quarRes.status, 200);
+    const afterQuar = (await quarRes.json()) as NetworkSnapshot;
+    assert.equal(
+      afterQuar.batches.find((b) => b.id === candidateBatch.id)?.quarantined,
+      true
+    );
+
+    // 4. Multi-vendor quote selection on emergency procurement PO
+    const propWithQuotes = afterQuar.proposals.find((p) => {
+      const po = p.options.find((o) => o.kind === 'emergency_procurement');
+      return po && po.procurementDetail?.vendorQuotes && po.procurementDetail.vendorQuotes.length >= 2;
+    });
+    if (propWithQuotes) {
+      const poOpt = propWithQuotes.options.find((o) => o.kind === 'emergency_procurement')!;
+      const chosenVendor = poOpt.procurementDetail!.vendorQuotes![1].vendorName;
+      const appRes = await fetch(`${baseUrl}/api/proposals/${propWithQuotes.id}/approve`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          optionKind: 'emergency_procurement',
+          approverName: 'Quote Test PharmD',
+          vendorName: chosenVendor,
+        }),
+      });
+      assert.equal(appRes.status, 200);
+      const appJson = (await appRes.json()) as {
+        packet: {
+          type: string;
+          procurementDetail?: { vendorName: string };
+        };
+      };
+      assert.equal(appJson.packet.type, 'PURCHASE_ORDER');
+      assert.equal(appJson.packet.procurementDetail?.vendorName, chosenVendor);
+    }
+
+    // 5. Zero-fail AI fallback endpoints (works with or without GEMINI_API_KEY)
+    const sigRes = await fetch(`${baseUrl}/api/signals/parse`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        rawText: 'Viral dengue admission wave reported at Osmania General Hospital',
+      }),
+    });
+    assert.equal(sigRes.status, 200);
+    const sigJson = (await sigRes.json()) as {
+      signal: { title: string; source: string };
+      snapshot: NetworkSnapshot;
+    };
+    assert.ok(sigJson.signal.title.length > 0);
+    assert.ok(sigJson.snapshot.clinicalSignals.some((s) => s.title === sigJson.signal.title));
+
+    const anyProp = sigJson.snapshot.proposals[0];
+    const explainRes = await fetch(`${baseUrl}/api/proposals/${anyProp.id}/explain`, {
+      method: 'POST',
+    });
+    assert.equal(explainRes.status, 200);
+    const explainJson = (await explainRes.json()) as { explanation: string };
+    assert.ok(explainJson.explanation.length > 20);
+
+    const copilotRes = await fetch(`${baseUrl}/api/copilot`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: 'Which hospitals are at highest stockout risk?' }),
+    });
+    assert.equal(copilotRes.status, 200);
+    const copilotJson = (await copilotRes.json()) as { answer: string };
+    assert.ok(copilotJson.answer.length > 20);
+  });
+});
+
