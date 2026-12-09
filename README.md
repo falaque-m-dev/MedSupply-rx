@@ -15,7 +15,7 @@ Hospital pharmacy networks routinely suffer from two simultaneous, expensive ope
 
 MedSupply solves both problems together as a dynamic, context aware clinical operations assistant built for Chief Pharmacists and Hospital Supply Directors, reporting every transfer, substitution, procurement quote, and rescued waste value in Indian Rupees (`₹`).
 
-## 2. Production Grade End to End System Architecture
+## 2. End to End System Architecture
 
 ### Runtime & Request Architecture
 
@@ -403,13 +403,6 @@ git push origin main
 ```
 
 Verify `.env` is ignored (`git status` must show `.env.example` tracked and never `.env`).
-
-## 13. Assumptions Made & Production Limitations
-
-1. **Synthetic Baseline Dataset:** Hospital details, GPS coordinates, batch stocks, historical usage rates, vendor quotes, and logistics edges are realistic synthetic seed records modeled on Hyderabad healthcare logistics for safe demonstration and testing.
-2. **Urban Traffic Calibration:** Live OSRM road polylines scale duration by `1.35x` for Hyderabad urban congestion; offline or rate limited fallback routes apply a calibrated `1.28x` road winding factor at `24 km/h`.
-3. **Clinical Pharmacy Defaults:** Baseline policy rules enforce a `7` day donor safety floor (`safetyFloorDays`), an `18` day conservative shelf life cap on unverified batches, and `60%` vendor credit recovery on quarantined stock.
-4. **In Memory State Scope:** Session state intentionally resets across container restarts; connecting a durable database and enterprise hospital SSO is the direct next step for multi facility production deployment.
 
 ## License
 
