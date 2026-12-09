@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vitest';
 import { MinHeap, SupplyGraph } from '../engine/dataStructures.ts';
 import {
   holtLinearForecast,
@@ -28,18 +28,15 @@ test('SupplyGraph blocks non-cold-chain edges and selects valid multi-hop path',
   }
   const graph = new SupplyGraph(SEED_FACILITIES, SEED_ROUTES);
 
-  // Direct FAC-C -> FAC-A is non-cold-chain; cold-chain item must multi-hop via FAC-B or FAC-E
   const coldRoute = graph.findOptimalRoute('fac-c', 'fac-a', true, false);
   assert.equal(coldRoute.reachable, true);
   assert.ok(coldRoute.pathFacilityIds.length >= 3, 'Expected multi-hop cold-chain corridor');
   assert.equal(coldRoute.coldChainCompliant, true);
 
-  // When cold-chain fleet is disabled globally, cold-chain transfer must be blocked
   const blockedRoute = graph.findOptimalRoute('fac-b', 'fac-a', true, true);
   assert.equal(blockedRoute.reachable, false);
   assert.match(blockedRoute.rejectionReason ?? '', /cold-chain/i);
 
-  // Valley Clinic lacks cold-chain storage
   const clinicCold = graph.findOptimalRoute('fac-a', 'fac-d', true, false);
   assert.equal(clinicCold.reachable, false);
   assert.match(clinicCold.rejectionReason ?? '', /storage/i);
@@ -104,14 +101,12 @@ test('Optimization engine enforces 7-day donor safety floor, FEFO savings, and t
   const store = new SupplyStateStore();
   const snap = store.getSnapshot();
 
-  // Amoxicillin 500mg at Metro should recommend local 250mg therapeutic substitution
   const amoxProp = snap.proposals.find(
     (p) => p.targetFacilityId === 'fac-a' && p.sku === 'MED-AMX500'
   );
   assert.ok(amoxProp, 'Expected Amoxicillin 500mg proposal at Metro');
   assert.equal(amoxProp.recommendedOptionKind, 'therapeutic_substitution');
 
-  // Ceftriaxone at Metro should rescue near-expiry FEFO stock from Eastside
   const cefProp = snap.proposals.find(
     (p) => p.targetFacilityId === 'fac-a' && p.sku === 'MED-CEF1G'
   );
@@ -141,7 +136,6 @@ test('Digital Twin shock scenarios dynamically alter demand and cold-chain routi
   assert.ok(salineAfter.effectiveDailyDemand > salineBefore.effectiveDailyDemand * 2);
   assert.equal(salineAfter.riskLevel, 'critical');
 
-  // Toggle cold_chain_offline and confirm insulin transfer is blocked in favor of procurement
   const afterColdOutage = store.toggleScenario('cold_chain_offline');
   const insulinProp = afterColdOutage.proposals.find(
     (p) => p.targetFacilityId === 'fac-a' && p.sku === 'MED-INS'
@@ -235,4 +229,36 @@ test('Snapshot cache is reused across reads and invalidated on mutation', () => 
   const advanced = store.advanceDay(1);
   assert.notEqual(advanced, first, 'mutation should invalidate the cache');
   assert.equal(store.getSnapshot(), advanced, 'the new snapshot should be cached again');
+});
+
+test('Therapeutic substitution requires clinical pharmacist sign-off and cold outage preserves route state', () => {
+  const store = new SupplyStateStore();
+  const snap = store.getSnapshot();
+  const subProp = snap.proposals.find(
+    (p) =>
+      p.recommendedOptionKind === 'therapeutic_substitution' &&
+      p.complianceChecks.every((c) => c.passed)
+  );
+  assert.ok(subProp, 'Expected an approvable therapeutic substitution proposal');
+
+  assert.throws(
+    () => store.approveProposal(subProp.id, 'therapeutic_substitution', 'Unauthorized Clerk'),
+    /pharmacist\/clinician sign-off/i
+  );
+
+  const initialCryoActive = snap.routes
+    .filter((r) => r.coldChainCapable && r.carrierLabel.toLowerCase().includes('cryo'))
+    .map((r) => [r.id, r.active] as const);
+
+  const outage = store.toggleScenario('cold_chain_offline');
+  assert.ok(
+    outage.routes
+      .filter((r) => r.coldChainCapable && r.carrierLabel.toLowerCase().includes('cryo'))
+      .every((r) => !r.active)
+  );
+
+  const restored = store.toggleScenario('cold_chain_offline');
+  for (const [id, wasActive] of initialCryoActive) {
+    assert.equal(restored.routes.find((r) => r.id === id)?.active, wasActive);
+  }
 });

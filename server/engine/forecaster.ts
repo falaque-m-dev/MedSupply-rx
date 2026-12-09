@@ -17,16 +17,11 @@ export function diffDays(fromIso: string, toIso: string): number {
   return Math.round((to - from) / MS_PER_DAY);
 }
 
-/**
- * Safely sanitizes incomplete clinic batch records:
- * - Missing expiryDate: conservatively assigns 18 days shelf life for FEFO gating and lowers confidence
- * - Missing batchNumber: flags for pharmacist physical verification before dispatch
- */
 export function sanitizeBatch(raw: InventoryBatch, simDate: string): InventoryBatch {
   const missingFields: string[] = [];
   let confidence = 1.0;
 
-  let daysToExpiry = raw.daysToExpiry;
+  let daysToExpiry: number;
   let imputedExpiry = false;
 
   if (!raw.expiryDate) {
@@ -147,10 +142,6 @@ export interface HoltLinearOutput {
   trendVelocityPct: number;
 }
 
-/**
- * Holt's Linear Trend (Double Exponential Smoothing)
- * Captures sudden acceleration in daily clinical consumption before 30-day static averages react.
- */
 export function holtLinearForecast(
   series: number[],
   alpha = 0.42,
@@ -216,7 +207,6 @@ export function holtLinearForecast(
   const ciLow = Math.max(0, Number((horizon7d - margin).toFixed(1)));
   const ciHigh = Number((horizon7d + margin).toFixed(1));
 
-  // Recent 3-day vs prior 7-day slope indicator
   const trendVelocityPct =
     level > 0.1 ? Number(((trend / level) * 100).toFixed(1)) : 0;
 
@@ -242,7 +232,6 @@ export function computeForecasts(
   const catalogMap = new Map(catalog.map((c) => [c.sku, c]));
   const facilityMap = new Map(facilities.map((f) => [f.id, f]));
 
-  // Compute peer daily median per SKU for safe imputation
   const skuMeans = new Map<string, number[]>();
   for (const rec of consumptionRecords) {
     const valid = rec.dailySeries.filter((v): v is number => v !== null && v >= 0);
@@ -268,7 +257,6 @@ export function computeForecasts(
     const imputed = imputeConsumptionSeries(rec.dailySeries, peerMedian);
     const hw = holtLinearForecast(imputed.series);
 
-    // Apply clinical signals + active Digital Twin shock scenarios
     let demandMultiplier = 1.0;
     const appliedSignals: string[] = [];
 

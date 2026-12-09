@@ -1,0 +1,5 @@
+{
+  "name": "MedSupply",
+  "description": "AI-powered medicine supply intelligence platform for predictive stockout prevention, FEFO cascade routing, and multi-constraint hospital network optimization.",
+  "requestFramePermissions": []
+}

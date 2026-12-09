@@ -1,0 +1,16 @@
+services:
+  medsupply:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: medsupply-app
+    ports:
+      - "${PORT:-3000}:${PORT:-3000}"
+    environment:
+      PORT: ${PORT:-3000}
+      NODE_ENV: production
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-4-hydrogen}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      FORCE_HTTPS: ${FORCE_HTTPS:-false}
+    restart: unless-stopped

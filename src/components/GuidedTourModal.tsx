@@ -113,7 +113,6 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
 
   useFocusTrap(calloutRef, tourActive, onClose, false, stepIdx);
 
-  // Always reset to Step 1 whenever the guide opens
   useEffect(() => {
     if (open) {
       setStepIdx(0);
@@ -149,12 +148,11 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
     });
   }, [open, ready, step.targetId]);
 
-  // Smoothly scroll target element into view and track its position while scrolling settles
   useEffect(() => {
     if (!open || !ready) return;
 
     let rafId = 0;
-    let stopTrackingAt = performance.now() + 550;
+    const stopTrackingAt = performance.now() + 550;
 
     const findAndScroll = () => {
       const el = document.querySelector<HTMLElement>(
@@ -190,7 +188,6 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
     };
   }, [open, ready, step.targetId, stepIdx, measureTarget]);
 
-  // Measure actual callout bubble height for precise viewport clamping
   useLayoutEffect(() => {
     if (!open || !calloutRef.current) return;
     const h = calloutRef.current.offsetHeight;
@@ -294,14 +291,13 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
         aria-modal="true"
         aria-label={step.title}
       >
-        {/* Transparent click-shield behind cutout; dark overlay is rendered via cutout box-shadow so the target stays 100% bright */}
+
         <div
           className="fixed inset-0 bg-transparent"
           onClick={onClose}
           aria-hidden="true"
         />
 
-        {/* Adobe Scan–Style Glowing Cutout Ring + Dimmed Outer Scrim */}
         <div
           aria-hidden="true"
           style={{
@@ -319,7 +315,6 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
           }}
         />
 
-        {/* Compact Floating Coach-Mark Bubble (290px width, 16px radius, pointer arrow) */}
         <motion.div
           ref={calloutRef}
           tabIndex={-1}
@@ -338,7 +333,7 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
           }}
           className="bg-white/95 dark:bg-[#0d1f1d]/95 backdrop-blur-2xl border border-teal-500/35 dark:border-teal-400/35 shadow-[0_18px_48px_rgba(7,19,18,0.28)] dark:shadow-[0_20px_54px_rgba(0,0,0,0.65)] p-4 text-teal-950 dark:text-slate-100"
         >
-          {/* Directional Triangle Pointer Aimed at Highlighted Feature */}
+
           {pos.side === 'bottom' && (
             <span
               aria-hidden="true"
@@ -375,7 +370,6 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
             {step.description}
           </p>
 
-          {/* Bottom Control Row: Progress Dots, Skip, Next / Run Live Demo */}
           <div className="mt-4 pt-2.5 border-t border-teal-950/10 dark:border-white/10 flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5" aria-label={`Step ${stepIdx + 1} of ${COACH_STEPS.length}`}>
               {COACH_STEPS.map((s, idx) => (

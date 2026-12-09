@@ -17,8 +17,18 @@ export default defineConfig(() => {
         '@': path.resolve(rootDir, '.'),
       },
     },
+    build: {
+      rolldownOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules/motion')) return 'motion-vendor';
+            if (id.includes('node_modules/lucide-react')) return 'icons-vendor';
+            if (id.includes('node_modules/react')) return 'react-vendor';
+          },
+        },
+      },
+    },
     server: {
-      // Set DISABLE_HMR=true to turn off hot reload and file watching in constrained environments.
       hmr: process.env.DISABLE_HMR !== 'true',
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },

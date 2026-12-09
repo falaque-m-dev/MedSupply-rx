@@ -72,7 +72,7 @@ export const AgentDecisionQueue: React.FC<AgentDecisionQueueProps> = ({
     const procOpt = activeProposal?.options.find((o) => o.kind === 'emergency_procurement');
     setSelectedVendorName(procOpt?.procurementDetail?.vendorName);
     setExplainError(null);
-  }, [activeProposal?.id, activeProposal?.recommendedOptionKind, filterMode]);
+  }, [activeProposal?.id, activeProposal?.recommendedOptionKind, activeProposal?.options, filterMode]);
 
   if (filtered.length === 0) {
     return (

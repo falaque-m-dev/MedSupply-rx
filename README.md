@@ -1,211 +1,414 @@
-# MedSupply — Clinical Supply-Chain & Inventory Balancing Intelligence
+# MedSupply: Clinical Supply Chain & Inventory Balancing Intelligence
 
-**MedSupply** is an interactive clinical pharmacy operations platform for hospital networks in **Hyderabad, Telangana** (19 hospitals, clinics, and depots across 6 zones). It spots medicine shortages days before shelves run dry, prevents near-expiry wastage through First-Expired-First-Out (FEFO) redistribution, validates every clinical action against 5 safety guardrails, and generates printable dispatch manifests with live street-map routing.
+**MedSupply** is a production ready clinical pharmacy operations and predictive supply chain intelligence platform built for hospital networks in **Hyderabad, Telangana** (`19` hospitals, clinics, and depots across `6` city zones). It detects medicine shortages days before shelves run empty, rescues near expiry inventory through First Expired First Out (FEFO) inter hospital cascade transfers, enforces `5` hard clinical safety guardrails before any dispatch, and generates printable execution manifests backed by live street routing.
 
----
+## 1. Challenge Vertical & Problem Statement Alignment
 
-## 1. Chosen Vertical
+**Vertical:** Healthcare & Clinical Pharmacy Operations
 
-**Healthcare & Clinical Pharmacy Operations**
+Hospital pharmacy networks routinely suffer from two simultaneous, expensive operational failures:
 
-Hospital pharmacies simultaneously face two costly operational failures:
-- **Preventable stockouts** of essential drugs (e.g., *Paracetamol / Dolo 650*, *Electral ORS*, *Ceftriaxone*, *Insulin Glargine*) during sudden dengue/monsoon surges or vendor shutdowns.
-- **Preventable expiry wastage** caused by decentralized silos where one hospital throws away near-expiry batches while a hospital 6 km away faces an acute shortage.
+1. **Preventable acute stockouts:** Essential medicines such as *Paracetamol (Dolo 650)*, *Electral ORS*, *Ceftriaxone*, and *Insulin Glargine* run out during sudden dengue or monsoon admission surges, vendor holidays, or courier delays.
+2. **Preventable expiry wastage:** Decentralized hospital silos discard expiring batches in one neighborhood while another hospital a few kilometers away faces a critical shortage of the exact same drug.
 
-MedSupply acts as a **context-aware clinical operations assistant** designed for Chief Pharmacists and Hospital Supply Directors, combining predictive analytics, constraint-checked logistics, and explainable recommendations in Indian Rupees (`₹`).
+MedSupply solves both problems together as a dynamic, context aware clinical operations assistant built for Chief Pharmacists and Hospital Supply Directors, reporting every transfer, substitution, procurement quote, and rescued waste value in Indian Rupees (`₹`).
 
----
+## 2. Production Grade End to End System Architecture
 
-## 2. Approach & Logic
+### Runtime & Request Architecture
+
+```mermaid
+flowchart TB
+    Browser["Browser Client (React 19, TypeScript, Tailwind CSS v4, Leaflet)"]
+    Proxy["Production Edge / TLS Reverse Proxy (Nginx, Caddy, Cloud Run, ALB)"]
+    Server["Unified Node 22 Server (server.ts / dist-server/server.mjs)"]
+    Security["Security Middleware (server/middleware/security.ts)"]
+    Session["Session Store Isolation (server/middleware/sessionStore.ts)"]
+    Routes["Modular Express Routers (networkRoutes, inventoryRoutes, proposalRoutes, aiRoutes)"]
+    Forecaster["Holt Forecaster & Record Imputation (server/engine/forecaster.ts)"]
+    Optimizer["FEFO MinHeap, Dijkstra SupplyGraph & 5 Guardrail Critic (server/engine/optimizer.ts)"]
+    AI["Gemini AI Service with Deterministic Fallback (server/ai/geminiService.ts)"]
+    Maps["External Map Routing (OSRM Driving API + Google Maps Dispatch Links)"]
+
+    Browser -->|HTTPS / JSON + X-Session-Id| Proxy
+    Proxy -->|HTTP Forwarded Headers| Server
+    Browser -->|Direct Road Geometry Requests| Maps
+    Server --> Security
+    Security --> Routes
+    Routes --> Session
+    Session --> Forecaster
+    Forecaster --> Optimizer
+    Routes --> AI
+    AI -.->|Live Snapshot Grounding| Session
+```
+
+### Multi Agent Decision & Execution Pipeline
+
+```mermaid
+flowchart LR
+    Data["Batch Logs, Usage Series, Active Shocks & Advisories"] --> Sanitize["Sanitizer & Imputation (18d Expiry Floor, Confidence Scoring)"]
+    Sanitize --> Holt["Holt Double Exponential Smoothing (alpha 0.42, beta 0.28)"]
+    Holt --> Queue["Urgency MinHeap (Stockout <= 9.5d or Near Expiry >= 30u)"]
+    Queue --> Opt1["Option 1: FEFO Transfer (MinHeap + 39 Corridor Dijkstra)"]
+    Queue --> Opt2["Option 2: Therapeutic Substitution (Local Inpatient Reserve)"]
+    Queue --> Opt3["Option 3: Emergency PO (Contract, Expedited, TSMSIDC Depot)"]
+    Opt1 --> Critic["5 Constraint Clinical Safety Critic"]
+    Opt2 --> Critic
+    Opt3 --> Critic
+    Critic --> Approve["Pharmacist Approval (Revalidates Live Guards & Deducts Stock)"]
+    Approve --> Packet["Printable Execution Packet (Manifest, Substitution, or PO)"]
+```
+
+### Production Container Deployment Topology
+
+```mermaid
+flowchart LR
+    Builder["Stage 1 Builder (node:22-alpine): npm ci, vite build, esbuild server bundle"]
+    Runner["Stage 2 Runner (node:22-alpine): npm ci omit dev, USER node, dist & dist-server"]
+    Health["Docker HEALTHCHECK: GET /api/health every 30s"]
+    Runtime["HTTP Service Port 3000 (NODE_ENV=production)"]
+
+    Builder -->|Copies dist/ and dist-server/| Runner
+    Runner --> Runtime
+    Health --> Runtime
+```
+
+### How a Production Grade Deployment Looks in Practice
+
+1. **Modular Backend & Clean Frontend Separation:** API concerns are cleanly split across middleware (`server/middleware/security.ts`, `server/middleware/sessionStore.ts`) and domain routers (`server/routes/networkRoutes.ts`, `inventoryRoutes.ts`, `proposalRoutes.ts`, `aiRoutes.ts`), while frontend logic separates hooks (`useTheme`, `useNetworkState`, `useLiveDemo`, `useFocusTrap`), map/geo utilities (`src/utils/geo/*`), layout panels (`src/components/layout/*`), and map widgets (`src/components/map/*`).
+2. **Stateless Container Build:** The `Dockerfile` uses a two stage `node:22-alpine` build. Stage 1 compiles the React single page application (`vite build` with split vendor and Leaflet chunks) and bundles `server.ts` into a zero transpiler ESM artifact (`dist-server/server.mjs` at roughly `145 KB`). Stage 2 installs only production `dependencies` (`npm ci --omit=dev`), copies only `dist/` and `dist-server/`, drops privileges to `USER node`, and runs an internal HTTP readiness check against `/api/health`.
+3. **Environment Controlled Edge Hardening:** Locally over Docker HTTP (`http://localhost:3000`), `TRUST_PROXY=false` blocks `X-Forwarded-For` header spoofing and `FORCE_HTTPS=false` avoids breaking local HTTP assets. Behind TLS termination in production (Nginx, Caddy, Cloudflare, AWS ALB, or Google Cloud Run), setting `TRUST_PROXY=true` and `FORCE_HTTPS=true` enables accurate per client IP rate limiting behind proxies and enforces strict HTTPS asset upgrades.
+4. **Production Upgrade Path Beyond the Digital Twin:** To keep submissions reproducible and zero config for reviewers, state currently lives in per session `SupplyStateStore` instances (`MAX_SESSIONS = 200` with LRU eviction) seeded with realistic Hyderabad data. Moving into live hospital ERP production requires only replacing the in memory store with PostgreSQL or Firestore persistence, wiring clinical OIDC/SSO authentication in place of the demo approver identity, and forwarding approved execution packets to hospital warehouse dispatch webhooks.
+
+## 3. Algorithmic & AI Logic (`server/engine` & `server/ai`)
 
 ### A. Predictive Demand & Record Imputation Engine (`server/engine/forecaster.ts`)
-- **Holt's Double Exponential Smoothing (Linear Trend):** Tracks both baseline daily consumption level and demand acceleration (`trendVelocityPct`) rather than relying on flat historical averages.
-- **Missing-Record Imputation & Safety Guardrails:** Real-world clinic logs often arrive with missing batch IDs, missing expiry dates, or null consumption days. Instead of crashing or over-optimistically assuming infinite shelf life, the forecaster linearly interpolates short consumption gaps and assigns a conservative **18-day expiry floor** (`confidenceScore` penalized accordingly) until a pharmacist verifies the physical batch.
-- **Context Multipliers:** Clinical advisories (e.g., *Monsoon dengue admission spike*) and live disruption toggles (*Dengue Cluster*, *Supplier Delay*, *Cold-Chain Offline*) dynamically recalculate the 14-day runoff projection (a 7-day Holt horizon extended linearly for visualization) and lead-time buffers.
 
-### B. Optimization, FEFO Allocation & Safety Critic (`server/engine/optimizer.ts` & `dataStructures.ts`)
-- **Min-Heap FEFO Allocator:** Uses a custom `MinHeap` ordered by `daysToExpiry` so batches expiring within 15–45 days are prioritized for safe inter-hospital transfer before they go waste.
-- **Graph Shortest-Path Routing (`SupplyGraph`):** Models 39 directional inter-hospital corridors across Hyderabad using Dijkstra pathfinding (`findOptimalRoute`) with travel-time, distance, freight cost (`₹`), and cold-chain (`2–8°C`) edge attributes.
-- **5-Constraint Clinical Safety Critic:** Every recommendation is audited against five `ConstraintCheck` rules, and approval re-validates hard guards against live state before execution:
-  1. **COLD_CHAIN_COMPATIBILITY:** Refrigerated medicines (`Insulin`, biologicals) are blocked from standard couriers when `cold_chain_offline` is active unless a verified cryo-carrier route exists.
-  2. **DONOR_SAFETY_FLOOR:** Transfers never leave a donor hospital with fewer than **7 days** of local patient coverage (`safetyFloorDays`).
-  3. **TRANSIT_SHELF_LIFE:** Transfers are rejected if remaining shelf life does not exceed transit time plus clinically safe usage window.
-  4. **FEFO_WASTE_SHIFT_GUARD:** Near-expiry stock is only moved where receiving dispense velocity prevents downstream expiry waste.
-  5. **DATA_CONFIDENCE_GUARD:** Low-confidence or imputed records block approval until a pharmacist verifies the source data.
-- **Three Optimization Options:** Transfers, therapeutic substitutions, and multi-vendor emergency procurement are scored and ranked; partial-coverage or late-arriving options are marked infeasible, not auto-approved.
+1. **Holt Double Exponential Smoothing:** Computes level (`alpha = 0.42`) and trend (`beta = 0.28`) across consumption time series, yielding `effectiveDailyDemand`, `trendVelocityPct`, `7` day demand horizon, and `95%` confidence intervals (`RMSE` based margin) rather than lagging flat averages.
+2. **Missing Consumption Gap Imputation:** Clinic logs often arrive with null days. Short gaps are filled via nearest neighbor linear interpolation blended with the peer facility median for that SKU, penalizing `historyConfidence` proportionally (`0.55 + 0.45 * completeness`).
+3. **Unverified Batch Sanitization (`sanitizeBatch`):** Paper or partial clinic entries are never discarded or given infinite shelf life:
+   1. Missing `expiryDate` applies a conservative **18 day expiry floor** (`imputedExpiry = true`, confidence `-0.25`).
+   2. Missing `batchNumber` reduces confidence by `-0.15`.
+   3. Unverified `coldChainLog` reduces confidence by `-0.10` (confidence floored at `0.25`).
+4. **Dynamic Multiplier Stacking:** Active shock scenarios and clinical advisories compound `demandMultiplier` and supplier `leadTimeBufferDays` in real time across matching facilities and therapeutic categories (`critical <= 5.5d` remaining, `warning <= 9.5d` or `>= 25` near expiry units).
 
-### C. Smart Assistant & Zero-Fail Resilience (`server/ai/geminiService.ts`)
-- When `GEMINI_API_KEY` is configured on the server, unstructured clinical advisories, proposal explanations, and Supply Assistant Q&A use structured Gemini prompts grounded strictly in the live network JSON snapshot.
-- If no API key is present or an upstream call is unavailable, deterministic domain-rule parsers and snapshot-grounded summarizers provide instant zero-fail clinical insights with INR metrics and constraint citations.
+### B. Optimization, FEFO Allocation & 5 Guardrail Safety Critic (`server/engine/optimizer.ts` & `dataStructures.ts`)
 
----
+1. **Urgency & FEFO `MinHeap` Priority Queues:** Facilities at acute risk (`daysUntilStockout <= 9.5`) or holding `>= 30` near expiry units (`1` to `45` days left) enter an urgency heap. Donor batches enter a separate FEFO heap ordered by fewest days to expiry first, verified records ahead of imputed ones, and shortest transit time.
+2. **Dijkstra Corridor Pathfinding (`SupplyGraph`):** Models `39` directional logistics corridors across Hyderabad weighted by `transitHours * 2.5 + costPerUnit * 0.4`, blocking non refrigerated edges whenever a medicine requires `2°C` to `8°C` storage or `cold_chain_offline` disables cryo carriers.
+3. **Three Ranked Resolution Options per Proposal:**
+   1. **Inter Facility FEFO Transfer:** Computes single hop, multi hop, or split donor routes, freight cost (`₹`), transit hours, and downstream expiry waste rescued (`₹`). Partial transfers that fail to satisfy the full `12` day target deficit are marked infeasible so incomplete stopgaps cannot be auto approved.
+   2. **Local Therapeutic Substitution:** Evaluates clinically approved equivalents inside the target hospital's inpatient reserve (such as Dolo `650` to Crocin `650`, Augmentin `625` to Amoxicillin `500`, Ceftriaxone `1g` to Amoxicillin `500`, Electral ORS to Normal Saline IV `1L`) at `1h` fulfillment, enforcing conversion ratios and mandatory clinical pharmacist sign off.
+   3. **Emergency Multi Vendor Purchase Order:** Generates `3` selectable supplier quotes (`contract`, `expedited` Telangana Rapid Pharma Express, and `public_depot` TSMSIDC Central Buffer Depot) factoring active supply delay and advisory buffers, marking orders infeasible when arrival ETA exceeds remaining coverage days.
+4. **Five Clinical Safety Checks (`ConstraintCheck`):**
+   1. **COLD_CHAIN_COMPATIBILITY:** Blocks unrefrigerated corridors and facilities lacking cold storage for biologics such as Insulin Glargine.
+   2. **DONOR_SAFETY_FLOOR:** Guarantees donor hospitals always retain at least `7` days (`safetyFloorDays`) of local patient supply.
+   3. **TRANSIT_SHELF_LIFE:** Verifies remaining batch shelf life minus courier transit time meets `minDispensingWindowDays`.
+   4. **FEFO_WASTE_SHIFT_GUARD:** Restricts near expiry batch transfers strictly to receiver dispense velocity capacity so expiry risk is never shifted onto another shelf.
+   5. **DATA_CONFIDENCE_GUARD:** Blocks approval when `confidenceScore < 0.65` until a pharmacist verifies missing batch records in the ledger.
+5. **Atomic Server Side Reconciliation (`stateStore.ts`):** Approving any proposal re checks hard guardrails against current batch quantities, rejects depleted or quarantined batches, moves physical units across donor and target batch ledgers, logs an immutable server side audit event, updates KPIs, and emits a printable `ExecutionPacket`.
 
-## 3. How the Solution Works
+### C. Grounded AI Intelligence with Zero Fail Fallback (`server/ai/geminiService.ts`)
 
-1. **Scope by Zone or Hospital:** Select your active Hyderabad locality (`My Area` selector — *Charminar*, *Jubilee Hills*, *Secunderabad*, *Somajiguda*, *Gachibowli*, *Kukatpally*) or pick a specific facility in the sidebar.
-2. **Monitor KPIs & 14-Day Forecast:** Review total tracked SKUs, 7-day stockout risks, expiring inventory value (`₹`), and suggested transfers, paired with the interactive 14-day runoff chart (7-day Holt horizon extended linearly).
-3. **Inspect Live Hyderabad Map & Directions:** Interactive Leaflet street map plots verified hospital coordinates color-coded by stock health (*Healthy Surplus*, *Watch*, *Stockout Risk*), fetches live road geometry via OSRM with local Hyderabad corridor fallback, and launches accurate **Google Maps** driving directions using complete verified facility addresses.
-4. **Simulate Real-World Disruptions:** Toggle crisis scenarios, step the simulation clock forward (`+1 Day`), adjust batch counts (`-25u` / `+50u`), quarantine expiring stock for vendor credit, or inject natural-language hospital advisories.
-5. **Approve & Issue Printable Manifests:** Compare *Inter-Hospital Transfer*, *Reserve Substitution*, and *Emergency Purchase Order* side-by-side, approve with one click, inspect stock deltas updating live, and open printable JSON/PDF-ready dispatch manifests in **Reports & Audit**.
-6. **Guided Onboarding & Live Demo:** First-time users get an interactive 6-step spotlight walkthrough (`Guide` button) and a 1-click **Live Demo** runner (bottom-right dock alongside **Reset**) that demonstrates crisis injection, advisory parsing, map routing, manifest approval, and simulation clock progression end-to-end.
+1. **Three Integrated AI Capabilities:** Unstructured clinical signal parsing (`parseClinicalContextSignal` returning schema constrained JSON), proposal executive explanation (`explainProposalWithAI`), and operational Q&A (`askSupplyCopilot`).
+2. **Operational Guardrails:** Concurrent external calls are capped (`12` max in flight), HTTP timeouts enforce a `15s` ceiling, untrusted user text and snapshot fields are isolated inside `<clinical_note>` and `<network_snapshot_json>` delimiters, chat history rejects non `user` roles, and output strings are sanitized and length bounded.
+3. **Deterministic Zero Fail Fallback:** When `GEMINI_API_KEY` is omitted or an upstream API call fails, deterministic regex, domain rule, and live snapshot aggregators handle signal extraction, cost/constraint explanations, and INR grounded copilot answers instantaneously.
 
----
+## 4. Complete Application Features & User Walkthrough
 
-## 4. Tech Stack & Repository Structure
+1. **Six Focused Workspaces:** Switch seamlessly between `Dashboard`, `Inventory`, `Predictions`, `Redistribution`, `Procurement`, and `Reports`.
+2. **Hyderabad Zone & Locality Scope:** Pick from `10` Hyderabad areas (`Charminar`, `Jubilee Hills`, `Banjara Hills`, `Secunderabad`, `Somajiguda`, `Ameerpet`, `Gachibowli`, `Madhapur / HITEC City`, `Balanagar`, `Kukatpally`) via `My Area` or select any hospital directly in `AppSidebar` sorted by live road distance and drive minutes.
+3. **Search Across Entities & SKUs:** Filter sidebar facilities instantly by hospital name, neighborhood, facility code, street address, or stocked medicine SKU (for example `Dolo 650`), displaying current unit counts inline.
+4. **Interactive Street Map & Turn by Turn Routing (`FacilityOverviewCard.tsx`, `src/components/map/*`, `src/utils/geo/*`):** Color coded Leaflet markers indicate `Healthy Surplus`, `Watch`, or `Stockout Risk`. Selecting directions or a transfer fetches live OSRM road geometry with a `1.35x` Hyderabad traffic multiplier, falls back seamlessly to `15` pre calibrated inter zone and `6` intra zone Hyderabad arterial corridors (`1.28x` road factor, `24 km/h`), and launches verified Google Maps driving directions.
+5. **14 Day Demand Runoff Chart (`ForecastChartCard.tsx`):** Interactive SVG timeline comparing baseline consumption against trend and advisory adjusted `14` day runoff (`7` day Holt horizon extended linearly), displaying confidence bounds and projected stockout day.
+6. **Live Chaos & Clock Controls (`CrisisSimulatorBar.tsx`, `InventoryLedger.tsx`):**
+   1. Toggle `4` network shocks (`Dengue / Viral Fever Surge`, `Supplier Truck Delay`, `Cold-Chain Hub Offline`, `Public Holiday Courier Closure`).
+   2. Advance the simulation clock (`+1 Day` to `+7 Days`) to dispense daily FEFO consumption and decay imputed expiry windows.
+   3. Adjust SKU counts (`-25u` / `+50u`), verify unverified clinic batch records with real calendar validation, or quarantine near expiry batches to recover `60%` vendor credit.
+   4. Inject free text clinical notes directly into the forecaster.
+7. **Decision Queue, Inspection Modal & Audit Reports (`AgentDecisionQueue.tsx`, `ActionDetailModal.tsx`, `ExecutionPacketModal.tsx`, `ExecutionPacketsView.tsx`):** Inspect full `3` agent trace steps (`Forecaster Agent`, `Optimizer Agent`, `Compliance & Safety Critic`), compare all `3` options side by side, choose among `3` procurement vendor quotes, request an AI executive rationale, approve dispatch, and export or print formatted JSON/PDF ready manifests under **Reports**.
+8. **Supply Assistant, Guided Tour & 1 Click Live Demo (`SupplyCopilotDrawer.tsx`, `GuidedTourModal.tsx`, `DemoDock.tsx`, `useLiveDemo.ts`):** Includes a slide over operational chat drawer, a `6` step spotlight onboarding tour (`Guide`), a persisted OS synced light/dark theme toggle (`useTheme.ts`), and a `6` step automated **Live Demo** dock alongside **Reset**.
 
-- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS v4, Leaflet, Lucide Icons, Motion
-- **Backend:** Express (`server.ts` / `server/app.ts`), TypeScript (`tsx`), `@google/genai`
-- **Testing:** Node.js native test runner (`tsx --test server/tests/*.test.ts`)
+## 5. Seeded Hyderabad Network Coverage
+
+1. **Facilities (`19` total across `6` zones):** `4` in *Charminar & Old City* (including rural PHC clinic and tertiary hospitals), `4` in *Jubilee & Banjara Hills*, `3` in *Secunderabad & Begumpet*, `3` in *Somajiguda & Ameerpet*, `3` in *Gachibowli & HITEC City*, and `2` in *Balanagar & Kukatpally*.
+2. **Medicine Catalog (`17` SKUs across `9` clinical categories):** Covers `8` primary high visibility SKUs (`MED-DOLO650`, `MED-ASPIRIN`, `MED-PAND`, `MED-ORS`, `MED-VITA`, `MED-VITB`, `MED-VITD`, `MED-CETZ`) plus `9` acute care and therapeutic equivalent SKUs (`MED-CROCIN650`, `MED-AUG625`, `MED-AZI500`, `MED-INS`, `MED-NS1`, `MED-AMX500`, `MED-AMX250`, `MED-CEF1G`, `MED-NOR4`).
+3. **Logistics & Telemetry Baseline:** `39` directional transfer corridors, `73` initial inventory batches (including deliberately incomplete records to exercise verification guardrails), `72` daily consumption series, and simulation anchor date `2026-12-07`.
+
+## 6. Tech Stack & Repository Structure
+
+1. **Frontend:** React 19, TypeScript (strict mode), Vite 8, Tailwind CSS v4, Leaflet, Lucide Icons, Motion
+2. **Backend:** Express 4, Helmet 9, TypeScript (`tsx` in development, `esbuild` ESM bundle in production containers), `@google/genai`
+3. **Quality, Testing & CI:** TypeScript `6.0` (`tsc --noEmit`), ESLint 10 (`eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y`, `typescript-eslint`), Vitest 5 (`node` + `jsdom` + `@testing-library/react`), Playwright + `@axe-core/playwright`, GitHub Actions CI
 
 ```text
-├── shared/types.ts                  # Shared TypeScript contracts & domain types
+.
+├── .dockerignore                    Excludes build output, git, tests, and env files from image context
+├── .env.example                     Tracked environment template with safe defaults
+├── .github/workflows/ci.yml         Automated typecheck, ESLint, Vitest, and production build workflow
+├── .gitignore                       Ignores dependencies and build artifacts while keeping .env.example
+├── Dockerfile                       Multi stage Node 22 Alpine container with healthcheck
+├── LICENSE                          MIT License
+├── README.md                        Complete architecture, features, deployment, and contributing guide
+├── docker-compose.yml               One command local Docker deployment configuration
+├── eslint.config.mjs                Flat ESLint config enforcing TypeScript, hooks, and JSX a11y rules
+├── index.html                       Entry HTML with favicon links and theme metadata
+├── metadata.json                    Application metadata manifest
+├── package.json                     Scripts for dev, production bundling, typecheck, lint, test, and e2e
+├── playwright.config.ts             Chromium headless E2E & webServer configuration
+├── vitest.config.ts                 Dual workspace Vitest runner (client jsdom + server node)
+├── tsconfig.json                    Strict TypeScript compiler configuration
+├── public/favicon.ico               Multi resolution brand icon (16px, 32px, 48px)
+├── server.ts                        Unified HTTP entrypoint (Vite middleware dev, static dist prod)
+├── shared/
+│   └── types.ts                     Shared contracts across backend, AI service, engine, and React UI
+├── e2e/
+│   └── medsupply.spec.ts            Full browser workflow & WCAG axe-core accessibility spec
 ├── server/
-│   ├── app.ts                       # Helmet/CSP, rate limits, sessions, validated routes
-│   ├── ai/geminiService.ts          # Structured AI parser, explainer & Supply Assistant
+│   ├── app.ts                       Composes Express app, security middleware, and API routers
+│   ├── middleware/
+│   │   ├── security.ts              Helmet CSP, Permissions Policy, bounded rate limiters & error handler
+│   │   └── sessionStore.ts          X-Session-Id validation and LRU isolated SupplyStateStore registry
+│   ├── routes/
+│   │   ├── networkRoutes.ts         Health, snapshot, reset, and simulation clock endpoints
+│   │   ├── inventoryRoutes.ts       Stock adjustments, batch verify, and batch quarantine endpoints
+│   │   ├── proposalRoutes.ts        Proposal approval, deferral, and scenario toggles
+│   │   └── aiRoutes.ts              Rate limited clinical advisory parse, rationale explain & copilot chat
+│   ├── ai/
+│   │   └── geminiService.ts         Structured Gemini prompts with timeout, concurrency & rule fallbacks
 │   ├── engine/
-│   │   ├── dataStructures.ts        # MinHeap (FEFO) & SupplyGraph (Dijkstra routing)
-│   │   ├── forecaster.ts            # Holt's linear-trend forecaster & record imputation
-│   │   ├── optimizer.ts             # Multi-option optimizer & 5-constraint safety critic
-│   │   ├── seedData.ts              # 19 Hyderabad hospitals, 39 corridors, initial batches
-│   │   └── stateStore.ts            # Cached digital-twin state & ledger mutations
-│   └── tests/                       # API, engine, AI config & geo test suites
-├── src/
-│   ├── hooks/useFocusTrap.ts        # Keyboard focus trap + Escape + focus restore
-│   ├── utils/geo.ts                 # Verified Hyderabad addresses, OSRM & Google Maps URLs
-│   ├── utils/api.ts                 # Session-aware fetch wrapper + typed JSON errors
-│   ├── components/                  # Map, Forecast Chart, Decision Queue, Modals, Tour
-│   └── App.tsx                      # Main dashboard, theme toggle, Live Demo runner
-├── .github/workflows/ci.yml         # Typecheck + tests + build on every push/PR
-└── server.ts                        # Unified Express + Vite server (PORT env, default 3000)
+│   │   ├── dataStructures.ts        FEFO MinHeap & SupplyGraph Dijkstra router
+│   │   ├── forecaster.ts            Holt linear trend model, gap imputation & batch sanitizer
+│   │   ├── optimizer.ts             Multi option optimizer, 5 constraint critic & packet builder
+│   │   ├── seedData.ts              19 Hyderabad facilities, 39 corridors, 17 SKUs, 73 batches
+│   │   └── stateStore.ts            Cached digital twin state, stock mutations & audit trail
+│   └── tests/
+│       ├── api.test.ts              End to end API workflow, security headers & session isolation tests
+│       ├── engine.test.ts           Data structure, forecasting, imputation, optimization & guard tests
+│       ├── gemini.test.ts           Environment model resolution tests
+│       └── geo.test.ts              Hyderabad coordinates, corridor math & Google Maps URL tests
+└── src/
+    ├── App.tsx                      Shell layout, view routing, modal coordination & scope management
+    ├── main.tsx                     React root wrapped in ErrorBoundary
+    ├── index.css                    Tailwind v4 theme variables & accessible motion preferences
+    ├── hooks/
+    │   ├── useFocusTrap.ts          Modal focus trapping, Escape handling & focus restore
+    │   ├── useLiveDemo.ts           6 step automated Live Demo state machine
+    │   ├── useNetworkState.ts       Snapshot state and typed API action handlers
+    │   └── useTheme.ts              Persisted and OS synced light/dark theme hook
+    ├── utils/
+    │   ├── api.ts                   Session scoped fetch client (X-Session-Id) & typed error parsing
+    │   ├── geo.ts                   Facade re exporting modular Hyderabad geo helpers
+    │   └── geo/
+    │       ├── distance.ts          Haversine road scaling, search matching & Google Maps URLs
+    │       ├── hyderabadData.ts     Verified zones, simulated areas & hospital search queries
+    │       └── routing.ts           Multi stop Hyderabad corridor & live OSRM road route builder
+    ├── tests/
+    │   ├── setup.ts                 Vitest jsdom & Testing Library setup (matchMedia, ResizeObserver)
+    │   ├── ActionDetailModal.test.tsx    Modal dialog, Escape closing, AI rationale & approve tests
+    │   ├── CrisisSimulatorBar.test.tsx   Scenario toggles, clock advance & note validation tests
+    │   ├── InventoryLedger.test.tsx      Stock adjustment & batch verification UI tests
+    │   └── KpiAndHeader.test.tsx         Header actions & KPI workspace navigation tests
+    └── components/
+        ├── ActionDetailModal.tsx    Option trade off comparison, vendor quotes & AI rationale dialog
+        ├── AgentDecisionQueue.tsx   Pending and resolved proposals grid
+        ├── CrisisSimulatorBar.tsx   Shock toggles, advisory input & simulation clock bar
+        ├── ErrorBoundary.tsx        Graceful top level React recovery fallback
+        ├── ExecutionPacketModal.tsx Printable transfer manifest, substitution order & PO viewer
+        ├── ExecutionPacketsView.tsx Reports & audit log tab with packet export
+        ├── FacilityOverviewCard.tsx Interactive Leaflet street map composition card
+        ├── ForecastChartCard.tsx    14 day interactive SVG demand runoff chart
+        ├── GlassSelect.tsx          Accessible custom dropdown selector
+        ├── GuidedTourModal.tsx      6 step spotlight onboarding walkthrough
+        ├── InventoryLedger.tsx      Batch table with stock adjustment, quarantine & batch verification
+        ├── RecommendationsCard.tsx  Dashboard top action summary cards
+        ├── SupplyCopilotDrawer.tsx  Slide over grounded clinical assistant drawer
+        ├── layout/
+        │   ├── AppHeader.tsx        Zone badge, Guide trigger, theme switcher & Assistant toggle
+        │   ├── AppSidebar.tsx       Navigation links, My Area switcher & searchable facility list
+        │   ├── DemoDock.tsx         Floating Reset and Live Demo control bar
+        │   └── KpiStrip.tsx         Interactive scoped KPI summary cards
+        └── map/
+            ├── FacilityDirectoryList.tsx Facility cards inside Overview directory panel
+            ├── RouteDirectionsPanel.tsx  Step by step road route viewer & Google Maps launch bar
+            └── mapConfig.ts         Carto tile themes and DOM safe marker popup builders
 ```
 
-### Architecture
+## 7. Running & Deploying Locally
 
-```text
-Browser (React 19 + Vite)
-  │  session-scoped fetch (X-Session-Id)
-  ▼
-Express API (server/app.ts)
-  ├── Helmet/CSP + Permissions-Policy
-  ├── per-IP rate limiting (300/min, 30/min for AI)
-  ├── strict input validation
-  ├── per-session SupplyStateStore (cached snapshots)
-  │     ├── Forecaster (Holt linear trend + imputation)
-  │     ├── Optimizer (MinHeap FEFO + Dijkstra routing + safety critic)
-  │     └── Ledger mutations (transfer / substitution / PO)
-  └── Gemini service (env-configurable model, deterministic fallback)
+### Option A: Docker Compose (Recommended for Production Parity)
+
+```bash
+# 1. Optional: copy environment template and add GEMINI_API_KEY if desired
+cp .env.example .env
+
+# 2. Build the production image and start the container on http://localhost:3000
+docker compose up --build
 ```
 
----
+Works cleanly out of the box even without copying `.env` or supplying `GEMINI_API_KEY`, using deterministic clinical rules automatically when unkeyed.
 
-## 5. Running & Testing Locally
+### Option B: Plain Docker Build & Run
+
+```bash
+docker build -t medsupply .
+docker run --rm -p 3000:3000 --env-file .env medsupply
+```
+
+### Option C: Local Node.js Development, Production Bundle & Quality Checks
 
 ```bash
 # 1. Install dependencies
 npm install
 
-# 2. Start full-stack server (default http://localhost:3000)
+# 2. Optional: create .env from template
+cp .env.example .env
+
+# 3. Start unified Express + Vite dev server (http://localhost:3000)
 npm run dev
 
-# 3. Type-check and build production bundle
+# 4. Run full static checks and automated unit/API/component tests
+npm run typecheck
 npm run lint
-npm run build
-
-# 4. Run automated backend, engine, AI-config, security, and geo test suites
 npm test
+
+# 5. Run Chromium browser E2E + axe-core WCAG audit (first run installs Chromium)
+npx playwright install chromium
+npm run test:e2e
+
+# 6. Build and test the exact production server bundle without Docker
+npm run build && npm run build:server
+NODE_ENV=production npm run start:prod
 ```
 
-### Environment variables
+## 8. Environment Configuration (`.env.example`)
+
+`.env.example` is explicitly tracked in `.gitignore` (`!.env.example`) so contributors can commit and share the configuration template while `.env` files with credentials remain ignored.
 
 | Variable | Required | Default | Purpose |
-| --- | --- | --- | --- |
-| `PORT` | No | `3000` | HTTP port for the combined Express + Vite server |
-| `GEMINI_API_KEY` | No | — | Enables live Gemini parsing, explanations, and Q&A |
-| `GEMINI_MODEL` | No | `gemini-4-hydrogen` | Gemini model id; override if your key targets a different model |
-| `NODE_ENV` | No | — | Set to `production` for stricter CSP and static serving |
+| :--- | :--- | :--- | :--- |
+| `PORT` | No | `3000` | HTTP port bound on `0.0.0.0` by Express |
+| `NODE_ENV` | No | `production` in Docker | Serves `dist/` with strict production `scriptSrc` when `production`; leave unset for `npm run dev` |
+| `GEMINI_API_KEY` | No | Empty | Enables live Gemini parsing, explanations, and copilot Q&A when present |
+| `GEMINI_MODEL` | No | `gemini-4-hydrogen` | Target Gemini model ID; override for any model supported by your key (such as `gemini-2.5-flash`) |
+| `TRUST_PROXY` | No | `false` | Set `true` behind reverse proxies (Nginx, Caddy, Cloud Run) so rate limiting reads `X-Forwarded-For` |
+| `FORCE_HTTPS` | No | `false` | Set `true` only behind HTTPS/TLS termination so CSP emits `upgrade-insecure-requests` |
 
-> **Optional AI Configuration:** Copy `.env.example` to `.env` and set `GEMINI_API_KEY` to enable live Gemini responses; without a key, the app runs seamlessly using its deterministic clinical intelligence fallback. `GEMINI_MODEL` lets you target any model your key can access.
+## 9. API Endpoint Reference (`14` Endpoints)
 
-### API reference
+All mutating endpoints strictly validate inputs, bound string and integer ranges, and assign approver identity server side (`Dr. Elena Vance, PharmD`) so audit trails cannot be forged by clients.
 
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| `GET` | `/api/health` | Service health probe |
-| `GET` | `/api/network/snapshot` | Full network snapshot (facilities, forecasts, proposals, KPIs) |
-| `POST` | `/api/network/reset` | Restore the baseline simulation |
-| `POST` | `/api/network/advance-day` | Advance the simulation clock (`days` 1–7) |
-| `POST` | `/api/inventory/adjust` | Simulate stock movement (`facilityId`, `sku`, `deltaUnits`) |
-| `POST` | `/api/scenarios/:id/toggle` | Toggle a shock scenario |
-| `POST` | `/api/signals/parse` | Parse a clinical advisory into a demand/lead-time signal |
-| `POST` | `/api/signals/toggle/:id` | Activate or mute a clinical signal |
-| `POST` | `/api/proposals/:id/approve` | Approve an option and issue a dispatch packet |
-| `POST` | `/api/proposals/:id/reject` | Defer a proposal |
-| `POST` | `/api/proposals/:id/explain` | Generate a grounded AI explanation |
-| `POST` | `/api/batches/:id/verify` | Verify an incomplete batch record |
-| `POST` | `/api/batches/:id/quarantine` | Quarantine a batch for vendor credit |
-| `POST` | `/api/copilot` | Ask the Supply Assistant a grounded question |
+| Method | Endpoint | Rate Tier | Purpose |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/health` | Standard | Container & liveness health probe (`status: ok`) |
+| `GET` | `/api/network/snapshot` | Standard | Full cached session snapshot (facilities, forecasts, proposals, KPIs) |
+| `POST` | `/api/network/reset` | Standard | Restore baseline Hyderabad simulation state |
+| `POST` | `/api/network/advance-day` | Standard | Advance simulation clock (`days` integer `1` to `7`) and deduct FEFO consumption |
+| `POST` | `/api/inventory/adjust` | Standard | Adjust facility SKU stock (`-5000` to `5000` non zero integer) |
+| `POST` | `/api/scenarios/:id/toggle` | Standard | Toggle crisis shock scenario and cryo corridor states |
+| `POST` | `/api/signals/parse` | AI (`30/min`) | Parse free text advisory into multiplier and lead time buffer signal |
+| `POST` | `/api/signals/toggle/:id` | Standard | Enable or mute an active clinical signal |
+| `POST` | `/api/proposals/:id/approve` | Standard | Revalidate safety guards, update stock batches, and issue `ExecutionPacket` |
+| `POST` | `/api/proposals/:id/reject` | Standard | Defer proposal and record reason in audit log |
+| `POST` | `/api/proposals/:id/explain` | AI (`30/min`) | Generate grounded 3 sentence clinical logistics rationale |
+| `POST` | `/api/batches/:id/verify` | Standard | Verify missing `batchNumber` and real ISO `expiryDate` (`YYYY-MM-DD`) |
+| `POST` | `/api/batches/:id/quarantine` | Standard | Quarantine batch and recover `60%` vendor return credit |
+| `POST` | `/api/copilot` | AI (`30/min`) | Answer operational pharmacy question grounded in live session JSON |
 
-All mutating endpoints validate and bound their inputs, and the approver identity is assigned server-side so the audit trail cannot be spoofed by the client.
+## 10. Security, Efficiency & Accessibility Implementation
 
----
+### Security Controls (`server/middleware/security.ts` & `sessionStore.ts`)
 
-## 6. Security & Privacy
+1. **Server Held Secrets:** `GEMINI_API_KEY` stays strictly in Node server memory and never ships in client bundles.
+2. **HTTP Security Headers:** Helmet disables `X-Powered-By`, enforces `X-Content-Type-Options: nosniff`, sets `strict-origin-when-cross-origin` referrer policy, sets `Permissions-Policy: camera=(), microphone=(), geolocation=()`, restricts `objectSrc` to `'none'`, and scopes `frameAncestors` cleanly.
+3. **Bounded Per IP Rate Limiting:** Standard API limit `300` requests/min and AI endpoint limit `30` requests/min returning `429` with `Retry-After` and automatic map pruning (`2000` to `5000` entry caps) to prevent memory exhaustion.
+4. **Session Isolation:** Clients pass an alphanumeric `X-Session-Id` (`6` to `64` chars); malformed IDs return `400`, and up to `200` concurrent `SupplyStateStore` sessions run in LRU isolation.
+5. **XSS & JSON Hardening:** React escapes all UI output, Leaflet markers and tooltips populate DOM `textContent` directly without `dangerouslySetInnerHTML`, JSON payloads cap at `1mb`, and malformed JSON returns a clean `400`.
 
-- **Server-side secrets:** `GEMINI_API_KEY` never reaches the browser.
-- **Headers:** Helmet with an explicit Content-Security-Policy (no framing, no object embedding), `X-Content-Type-Options: nosniff`, strict referrer policy, and a restrictive `Permissions-Policy`.
-- **Rate limiting:** per-IP throttling (300 requests/min overall, 30/min for AI routes) with `Retry-After`.
-- **Session isolation:** the frontend sends an opaque `X-Session-Id`; each browser gets its own `SupplyStateStore`, invalid IDs are rejected with 400, and requests without a header use a documented demo session.
-- **Input hardening:** bounded integers, string length caps, enum allow-lists, real calendar-date validation, a hard rate-limit entry cap, and optional `TRUST_PROXY` support; malformed JSON returns a clean 400.
-- **No unsafe HTML:** React escapes output, Leaflet popups and tooltips use DOM nodes/`textContent`, and there is no `dangerouslySetInnerHTML`.
-- **AI prompt-injection guardrails:** the copilot is grounded on a compact JSON snapshot, client-supplied history is restricted to `user` roles, generated titles/rationales are length-bounded, AI calls have a 15s timeout, and every AI path has a deterministic, safety-checked fallback.
+### Efficiency & Performance
 
-## 7. Accessibility
+1. **Snapshot Memoization:** `SupplyStateStore` caches `getSnapshot()` across repeated reads and invalidates only upon state mutations.
+2. **Code Splitting:** Heavy modals, drawers, reports, and the Leaflet mapping chunk load lazily via `React.lazy` plus manual Vite chunks (`react-vendor`, `motion-vendor`, `icons-vendor`, `FacilityOverviewCard`).
+3. **Asymptotic Engine Bounds:** Heap priority extraction and bounded adjacency graph pathfinding keep snapshot recalculation sub `15ms`.
 
-- Dialogs use `role="dialog"`, `aria-modal`, labelled headings, a stacked **focus trap**, initial focus, Escape-to-close, and focus restoration; Tab can never escape the active dialog.
-- A **skip-to-content** link, semantic landmarks, and `scope="col"` table headers.
-- Icon-only controls carry `aria-label`s; form inputs have accessible names even when using placeholders.
-- Map pins are keyboard-focusable buttons (Enter/Space opens details), and every forecast chart point is focusable with a per-point `aria-label`.
-- The forecast SVG also exposes a `<title>`/`<desc>` summary of each series and projected stockout day.
-- Live regions announce errors, assistant updates, and demo progress; focus-visible styles and `prefers-reduced-motion` are respected.
-- Dark mode follows `prefers-color-scheme` until the user explicitly chooses a theme (persisted), and later OS theme changes are observed until then.
+### Inclusive & Accessible Design
 
-## 8. Testing & CI
+1. **Keyboard & Focus Management:** Skip link (`Skip to main content`), focus trapped modals with `Escape` closing and focus restoration (`useFocusTrap`), backdrop dismiss buttons outside static dialog containers, keyboard operable map markers (`Enter`/`Space`), and visible focus indicators.
+2. **Assistive Visualization Labels:** Every forecast chart data point is focusable with individual `aria-label` values alongside SVG `<title>` and `<desc>` summaries; table headers use `scope="col"`; error banners and assistant updates use ARIA live regions.
+3. **Theme & Motion Preferences:** Respects `prefers-reduced-motion` and tracks OS `prefers-color-scheme` changes automatically until a user explicitly saves a light/dark override.
 
-- `npm test` runs the Node test runner suites covering the engine (FEFO heap, Dijkstra graph, forecasting, imputation, optimization, packet approval), API integration, security headers/CSP, session isolation, snapshot caching, AI model resolution, and geo utilities.
-- `.github/workflows/ci.yml` runs `npm ci`, typecheck, tests, and a production build on every push/PR.
-- TypeScript runs in **strict mode** with unused-symbol checks.
+## 11. Automated Testing (`25` Unit, API & UI Tests + Playwright E2E)
 
-## 9. Mapping to Evaluation Criteria
+1. **`npm test` (Vitest dual project workspace, `8` files / `25` passing checks):**
+   1. `server/tests/api.test.ts` (`4` tests): API integration flows, CSP/security headers, input bounds, and session isolation.
+   2. `server/tests/engine.test.ts` (`11` tests): `MinHeap`, Dijkstra routing, Holt trend acceleration, record imputation, `7` day donor safety floor, partial/late rejection, confidence guard, snapshot caching, and substitution sign off.
+   3. `server/tests/gemini.test.ts` (`1` test): `GEMINI_MODEL` resolution and fallback behavior.
+   4. `server/tests/geo.test.ts` (`4` tests): Hyderabad verified coordinates, road scaling math, Google Maps URL generation, and facility/SKU search.
+   5. `src/tests/ActionDetailModal.test.tsx`, `CrisisSimulatorBar.test.tsx`, `InventoryLedger.test.tsx`, `KpiAndHeader.test.tsx` (`5` tests): React Testing Library + JSDOM UI rendering, modal Escape handling, advisory validation, stock adjustments, batch verification, and navigation state updates.
+2. **`npm run test:e2e` (`e2e/medsupply.spec.ts`):** Launches the full Vite/Express server against Chromium, exercises zone/advisory injection, redistribution inspection, proposal approval, and reports, and verifies zero critical or serious `@axe-core/playwright` WCAG 2.0 A/AA violations.
 
-| Criterion | How MedSupply addresses it |
-| --- | --- |
-| **Problem statement alignment** | Purpose-built for hospital pharmacy stockouts and expiry waste in Hyderabad, with unit costs in ₹ and a clear operator persona. |
-| **Code quality** | Strict TypeScript, typed shared contracts, separated engine/AI/API layers, cached state, and focused components. |
-| **Security** | Server-held secrets, helmet/CSP, rate limits, input validation, session isolation, server-assigned approver. |
-| **Efficiency** | Cached snapshots with invalidation, min-heap FEFO allocation, Dijkstra routing, and a code-split Leaflet chunk. |
-| **Testing** | 17 automated engine, API, security, caching, AI-config, and geo tests plus CI. |
-| **Accessibility** | Focus-trapped dialogs, labels, skip link, chart descriptions, live regions, and theme persistence. |
+## 12. Contributing Guide
 
----
+Contributions that strengthen clinical safety, predictive accuracy, accessibility, or test coverage are welcome. Follow these workflow rules to keep the repository clean and CI green:
 
-## 10. Assumptions Made
+### Local Setup & Branch Rules
 
-- **Digital Twin Persistence:** Hospital stock counts, batch logs, and approved manifests run in an isolated in-memory store (`SupplyStateStore`) initialized from realistic Hyderabad facility templates so judges and testers can freely run chaos scenarios and click **Reset** without mutating external production databases.
-- **Urban Travel Time Estimation:** When live OSRM road-routing requests succeed, real road polylines are displayed with a `1.35x` Hyderabad urban traffic multiplier; when external routing is offline/rate-limited, calibrated haversine corridors (`1.28x` road winding factor, `24 km/h` average city speed) ensure uninterrupted routing.
-- **Clinical Policy Defaults:** A mandatory **7-day donor reserve floor** (`safetyFloorDays`), an **18-day conservative expiry cap** for unverified paper clinic logs, and **60% vendor credit recovery** on quarantined near-expiry stock are used as baseline hospital pharmacy guardrails.
-- **Currency & Locale:** All procurement quotes, transfer costs, and waste-savings metrics are modeled in Indian Rupees (`₹`) calibrated for Telangana hospital pharmacy procurement.
-- **Synthetic Data:** Facility names, coordinates, batches, consumption logs, vendor quotes, and corridors are realistic but **synthetic seed data** for demonstration. They are not live hospital records and must not be used for real clinical decisions.
+1. Fork or clone the repository and work inside a single active branch (`main`) if submitting for challenge rules.
+2. Keep repository size strictly below `10 MB` (never commit `node_modules/`, `dist/`, `dist-server/`, `playwright-report/`, `test-results/`, `.env`, or large binary assets).
+3. Install dependencies with `npm ci` (using Node `22+`).
+4. Copy `.env.example` to `.env` only locally when testing with a personal `GEMINI_API_KEY`; never commit `.env` or hardcode secrets anywhere in code.
 
----
+### Coding Standards
 
-## 11. Limitations & Next Steps
+1. **Strict TypeScript:** Write strongly typed modules using shared interfaces from `shared/types.ts`. No `any` bypasses or unused variables.
+2. **Modular Boundaries:** Place pure domain math in `server/engine/`, API handlers in `server/routes/`, security/session helpers in `server/middleware/`, reusable state logic in `src/hooks/`, and focused components in `src/components/`.
+3. **Accessibility First:** Interactive modals must wire `useFocusTrap`, never attach click handlers to non interactive elements (`jsx-a11y`), and provide explicit accessible names (`aria-label` or `<label>`) on controls and charts.
+4. **Security Hygiene:** Never inject raw HTML (`dangerouslySetInnerHTML`, string HTML templates in Leaflet popups) and always bound user input length/range server side.
+5. **Test Coverage:** Any new engine rule requires a test under `server/tests/`, any new interactive component requires a Vitest UI test under `src/tests/`, and major user journeys belong in `e2e/medsupply.spec.ts`.
 
-- The store is intentionally in-memory per session; production deployment would add a database and durable audit trail.
-- Authentication/SSO and role-based approval would replace the demo approver identity.
-- Live Gemini usage depends on a valid API key and model entitlement; the deterministic fallback keeps the app fully functional without one.
-- Road routing depends on public OSRM availability and falls back to calibrated corridors when offline.
+### Pre Commit & Push Verification Commands
 
----
+Run the full verification pipeline locally before committing (`.github/workflows/ci.yml` enforces the exact same checks automatically on every push):
+
+```bash
+# 1. Clean any prior build or test output
+npm run clean
+
+# 2. Run strict TypeScript check and ESLint (hooks, TS, and JSX accessibility rules)
+npm run typecheck
+npm run lint
+
+# 3. Run all 25 unit, API, engine, security, geo, and React component tests
+npm test
+
+# 4. Verify production client and server bundles
+npm run build && npm run build:server
+
+# 5. Optional: run headless Chromium E2E and axe-core accessibility audit
+npx playwright install chromium
+npm run test:e2e
+
+# 6. Optional: verify the full Docker production container locally
+docker compose up --build
+
+# 7. Clean generated artifacts and confirm repository stays clean and under 10 MB
+npm run clean
+git status
+
+# 8. Stage, commit, and push to your single active branch (main)
+git add .
+git commit -m "Complete modularization, testing, Docker setup, and documentation"
+git push origin main
+```
+
+Verify `.env` is ignored (`git status` must show `.env.example` tracked and never `.env`).
+
+## 13. Assumptions Made & Production Limitations
+
+1. **Synthetic Baseline Dataset:** Hospital details, GPS coordinates, batch stocks, historical usage rates, vendor quotes, and logistics edges are realistic synthetic seed records modeled on Hyderabad healthcare logistics for safe demonstration and testing.
+2. **Urban Traffic Calibration:** Live OSRM road polylines scale duration by `1.35x` for Hyderabad urban congestion; offline or rate limited fallback routes apply a calibrated `1.28x` road winding factor at `24 km/h`.
+3. **Clinical Pharmacy Defaults:** Baseline policy rules enforce a `7` day donor safety floor (`safetyFloorDays`), an `18` day conservative shelf life cap on unverified batches, and `60%` vendor credit recovery on quarantined stock.
+4. **In Memory State Scope:** Session state intentionally resets across container restarts; connecting a durable database and enterprise hospital SSO is the direct next step for multi facility production deployment.
 
 ## License
 

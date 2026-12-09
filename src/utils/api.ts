@@ -1,3 +1,5 @@
+import type { NetworkSnapshot } from '../../shared/types';
+
 const SESSION_STORAGE_KEY = 'medsupply_session_id';
 const SESSION_HEADER = 'X-Session-Id';
 const SESSION_PATTERN = /^[A-Za-z0-9_-]{6,64}$/;
@@ -31,6 +33,30 @@ function getSessionId(): string {
   }
 }
 
+export function getErrorMessage(err: unknown, fallback = 'Unexpected request error'): string {
+  if (err instanceof Error && err.message.trim()) {
+    return err.message;
+  }
+  if (typeof err === 'string' && err.trim()) {
+    return err.trim();
+  }
+  return fallback;
+}
+
+export function isNetworkSnapshot(value: unknown): value is NetworkSnapshot {
+  if (!value || typeof value !== 'object') return false;
+  const candidate = value as Partial<NetworkSnapshot>;
+  return (
+    typeof candidate.currentSimDate === 'string' &&
+    Array.isArray(candidate.facilities) &&
+    Array.isArray(candidate.routes) &&
+    Array.isArray(candidate.batches) &&
+    Array.isArray(candidate.forecasts) &&
+    Array.isArray(candidate.proposals) &&
+    Boolean(candidate.kpis && typeof candidate.kpis === 'object')
+  );
+}
+
 export async function apiFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
   headers.set(SESSION_HEADER, getSessionId());
@@ -42,7 +68,7 @@ async function readError(response: Response): Promise<string> {
     const body = (await response.json()) as { error?: unknown };
     if (typeof body?.error === 'string' && body.error.trim()) return body.error;
   } catch {
-    // Ignore non-JSON error payloads.
+    return `Request failed (${response.status})`;
   }
   return `Request failed (${response.status})`;
 }
@@ -53,6 +79,17 @@ export async function apiJson<T>(input: RequestInfo | URL, init: RequestInit = {
     throw new Error(await readError(response));
   }
   return (await response.json()) as T;
+}
+
+export async function apiSnapshot(
+  input: RequestInfo | URL,
+  init: RequestInit = {}
+): Promise<NetworkSnapshot> {
+  const data = await apiJson<unknown>(input, init);
+  if (!isNetworkSnapshot(data)) {
+    throw new Error('Server returned an invalid network snapshot payload.');
+  }
+  return data;
 }
 
 export function jsonRequest(method: string, body: unknown): RequestInit {

@@ -1,0 +1,82 @@
+import React from 'react';
+import { Compass, MapPin, Moon, Sparkles, Sun } from 'lucide-react';
+import { HyderabadZone, NetworkSnapshot } from '../../../shared/types';
+
+interface AppHeaderProps {
+  selectedZone: HyderabadZone | null;
+  selectedFacilityId: string | null;
+  snapshot: NetworkSnapshot | null;
+  theme: 'light' | 'dark';
+  onOpenTour: () => void;
+  onToggleTheme: () => void;
+  onOpenCopilot: () => void;
+}
+
+export const AppHeader: React.FC<AppHeaderProps> = ({
+  selectedZone,
+  selectedFacilityId,
+  snapshot,
+  theme,
+  onOpenTour,
+  onToggleTheme,
+  onOpenCopilot,
+}) => {
+  return (
+    <header className="bg-white/50 dark:bg-[#0a1a18]/65 backdrop-blur-xl border-b border-white/60 dark:border-white/10 px-6 py-2 flex flex-wrap items-center justify-between gap-3">
+      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/70 dark:bg-white/10 border border-white/80 dark:border-white/15 text-[11px] font-medium text-teal-900 dark:text-slate-200 min-w-0 max-w-full">
+        <MapPin className="w-3.5 h-3.5 text-teal-700 dark:text-teal-300 shrink-0" />
+        <span className="truncate">
+          Active Zone:{' '}
+          <strong className="font-semibold text-teal-950 dark:text-white">
+            {selectedZone ?? 'All Hyderabad Zones'}
+          </strong>
+          {selectedFacilityId && snapshot
+            ? ` · ${
+                snapshot.facilities.find((f) => f.id === selectedFacilityId)?.name ??
+                'Selected Hospital'
+              }`
+            : ' · Live Hyderabad Network'}
+        </span>
+      </div>
+
+      <div className="flex items-center gap-2 shrink-0 ml-auto">
+        <button
+          type="button"
+          onClick={onOpenTour}
+          className="px-3 py-1.5 text-xs font-medium rounded-full bg-white/75 dark:bg-white/10 border border-white/80 dark:border-white/15 text-teal-950 dark:text-slate-100 hover:bg-white dark:hover:bg-white/20 flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer"
+        >
+          <Compass className="w-3.5 h-3.5 text-teal-800 dark:text-teal-300" />
+          <span>Guide</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+          className="px-3 py-1.5 text-xs font-medium rounded-full bg-white/75 dark:bg-white/10 border border-white/80 dark:border-white/15 text-teal-950 dark:text-slate-100 hover:bg-white dark:hover:bg-white/20 flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer"
+        >
+          {theme === 'light' ? (
+            <>
+              <Moon className="w-3.5 h-3.5 text-teal-900" />
+              <span>Dark</span>
+            </>
+          ) : (
+            <>
+              <Sun className="w-3.5 h-3.5 text-amber-300" />
+              <span>Light</span>
+            </>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenCopilot}
+          className="px-3.5 py-1.5 text-xs font-medium text-white bg-[#0b2824] dark:bg-teal-600 rounded-full hover:bg-[#123d37] dark:hover:bg-teal-500 flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-sm cursor-pointer"
+        >
+          <Sparkles className="w-3.5 h-3.5" />
+          Ask Assistant
+        </button>
+      </div>
+    </header>
+  );
+};

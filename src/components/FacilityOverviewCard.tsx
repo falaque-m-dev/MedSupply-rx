@@ -1,16 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import {
-  ArrowLeft,
-  CheckCircle2,
-  ExternalLink,
-  MapPin,
-  Navigation,
-  Route as RouteIcon,
-  Search,
-  X,
-} from 'lucide-react';
+import { ArrowLeft, MapPin, Navigation, Search, X } from 'lucide-react';
 import {
   DecisionProposal,
   Facility,
@@ -30,6 +21,15 @@ import {
   getMatchingMedicinesForFacility,
 } from '../utils/geo';
 import { GlassSelect } from './GlassSelect';
+import { FacilityDirectoryList } from './map/FacilityDirectoryList';
+import { RouteDirectionsPanel } from './map/RouteDirectionsPanel';
+import {
+  FacilityPinStatus,
+  STATUS_META,
+  TooltipDir,
+  assignNonOverlappingDirections,
+  renderTilesForTheme,
+} from './map/mapConfig';
 
 interface FacilityOverviewCardProps {
   facilities: Facility[];
@@ -49,121 +49,6 @@ interface FacilityOverviewCardProps {
   onSetActiveRoute: (route: ComputedHyderabadRoute | null) => void;
   onReviewProposal?: (proposalId: string) => void;
   onViewTransferRoute?: (proposal: DecisionProposal) => void;
-}
-
-type FacilityPinStatus = 'surplus' | 'warning' | 'critical';
-
-const STATUS_META: Record<
-  FacilityPinStatus,
-  {
-    label: string;
-    color: string;
-    badgeBg: string;
-    badgeText: string;
-    pillStyle: string;
-  }
-> = {
-  surplus: {
-    label: 'Healthy Surplus',
-    color: '#10b981',
-    badgeBg: 'rgba(16, 185, 129, 0.14)',
-    badgeText: 'text-emerald-700 dark:text-emerald-400',
-    pillStyle: 'background:rgba(16,185,129,0.16);color:#047857;',
-  },
-  warning: {
-    label: 'Low Stock',
-    color: '#f59e0b',
-    badgeBg: 'rgba(245, 158, 11, 0.16)',
-    badgeText: 'text-amber-700 dark:text-amber-400',
-    pillStyle: 'background:rgba(245,158,11,0.18);color:#b45309;',
-  },
-  critical: {
-    label: 'Stockout Risk',
-    color: '#ef4444',
-    badgeBg: 'rgba(239, 68, 68, 0.15)',
-    badgeText: 'text-rose-700 dark:text-rose-400',
-    pillStyle: 'background:rgba(239,68,68,0.16);color:#b91c1c;',
-  },
-};
-
-const LIGHT_TILES =
-  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
-const DARK_BASE_TILES =
-  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
-const DARK_REF_TILES =
-  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
-
-function renderTilesForTheme(group: L.LayerGroup, theme: 'light' | 'dark') {
-  group.clearLayers();
-  if (theme === 'dark') {
-    L.tileLayer(DARK_BASE_TILES, {
-      maxNativeZoom: 16,
-      maxZoom: 18,
-      attribution: 'Tiles &copy; Esri',
-    }).addTo(group);
-    L.tileLayer(DARK_REF_TILES, {
-      maxNativeZoom: 16,
-      maxZoom: 18,
-    }).addTo(group);
-  } else {
-    L.tileLayer(LIGHT_TILES, {
-      maxNativeZoom: 18,
-      maxZoom: 18,
-      attribution: 'Tiles &copy; Esri',
-    }).addTo(group);
-  }
-}
-
-type TooltipDir = 'top' | 'right' | 'bottom' | 'left';
-
-const DIR_OFFSETS: Record<TooltipDir, [number, number]> = {
-  top: [0, -11],
-  right: [11, 0],
-  bottom: [0, 11],
-  left: [-11, 0],
-};
-
-function assignNonOverlappingDirections(
-  items: Array<{ facility: Facility }>
-): Map<string, { direction: TooltipDir; offset: [number, number] }> {
-  const result = new Map<string, { direction: TooltipDir; offset: [number, number] }>();
-  if (items.length === 0) return result;
-
-  const avgLat = items.reduce((s, x) => s + x.facility.lat, 0) / items.length;
-  const avgLng = items.reduce((s, x) => s + x.facility.lng, 0) / items.length;
-
-  const sorted = [...items].sort((a, b) => {
-    const da = Math.hypot(a.facility.lat - avgLat, a.facility.lng - avgLng);
-    const db = Math.hypot(b.facility.lat - avgLat, b.facility.lng - avgLng);
-    return db - da;
-  });
-
-  const usedDirs = new Set<TooltipDir>();
-
-  for (const item of sorted) {
-    const dLat = item.facility.lat - avgLat;
-    const dLng = item.facility.lng - avgLng;
-
-    const candidates: Array<{ dir: TooltipDir; score: number }> = (
-      [
-        { dir: 'top' as const, score: dLat },
-        { dir: 'bottom' as const, score: -dLat },
-        { dir: 'right' as const, score: dLng },
-        { dir: 'left' as const, score: -dLng },
-      ] satisfies Array<{ dir: TooltipDir; score: number }>
-    ).sort((a, b) => b.score - a.score);
-
-    const chosen =
-      candidates.find((c) => !usedDirs.has(c.dir))?.dir ?? candidates[0].dir;
-    usedDirs.add(chosen);
-
-    result.set(item.facility.id, {
-      direction: chosen,
-      offset: DIR_OFFSETS[chosen],
-    });
-  }
-
-  return result;
 }
 
 export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
@@ -192,6 +77,7 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const routeLayerRef = useRef<L.LayerGroup | null>(null);
   const markerMapRef = useRef<Map<string, L.CircleMarker>>(new Map());
+  const tooltipMapRef = useRef<Map<string, L.Tooltip>>(new Map());
   const routeReqIdRef = useRef(0);
   const prevZoneBoundsKeyRef = useRef<string>('');
   const prevRouteFitKeyRef = useRef<string>('');
@@ -218,12 +104,6 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
           facility.lat,
           facility.lng
         );
-        const matchesQuery = facilityMatchesSearch(facility, searchQuery, forecasts);
-        const matchedMeds = getMatchingMedicinesForFacility(
-          facility.id,
-          searchQuery,
-          forecasts
-        );
 
         return {
           facility,
@@ -231,22 +111,46 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
           pinStatus,
           distanceKm,
           driveMinutes,
-          matchesQuery,
-          matchedMeds,
         };
       })
       .sort((a, b) => a.distanceKm - b.distanceKm);
-  }, [facilities, forecasts, currentArea, searchQuery]);
+  }, [facilities, forecasts, currentArea]);
 
-  // Strict Zone Isolation: only facilities in the active zone are mounted when a zone is selected
   const zoneFacilities = useMemo(() => {
     if (!selectedZone) return enrichedAll;
     return enrichedAll.filter((item) => item.facility.zone === selectedZone);
   }, [enrichedAll, selectedZone]);
 
+  const matchedByFacilityId = useMemo(() => {
+    const map = new Map<
+      string,
+      { matchesQuery: boolean; matchedMeds: ForecastResult[] }
+    >();
+    for (const item of zoneFacilities) {
+      map.set(item.facility.id, {
+        matchesQuery: facilityMatchesSearch(item.facility, searchQuery, forecasts),
+        matchedMeds: getMatchingMedicinesForFacility(
+          item.facility.id,
+          searchQuery,
+          forecasts
+        ),
+      });
+    }
+    return map;
+  }, [zoneFacilities, searchQuery, forecasts]);
+
+  const matchedRef = useRef(matchedByFacilityId);
+  matchedRef.current = matchedByFacilityId;
+
   const matchingList = useMemo(
-    () => zoneFacilities.filter((item) => item.matchesQuery),
-    [zoneFacilities]
+    () =>
+      zoneFacilities
+        .filter((item) => matchedByFacilityId.get(item.facility.id)?.matchesQuery ?? true)
+        .map((item) => ({
+          ...item,
+          matchedMeds: matchedByFacilityId.get(item.facility.id)?.matchedMeds ?? [],
+        })),
+    [zoneFacilities, matchedByFacilityId]
   );
 
   const zoneFacilityIds = useMemo(
@@ -254,7 +158,6 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
     [zoneFacilities]
   );
 
-  // Detect incoming cross-zone transfers targeting the active zone (without zooming out!)
   const incomingCrossZoneTransfers = useMemo(() => {
     if (!selectedZone) return [];
     const results: Array<{
@@ -378,7 +281,6 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
     handleGetDirections,
   };
 
-  // Initialize Leaflet map once
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
@@ -396,8 +298,6 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
     });
 
     const tileGroup = L.layerGroup().addTo(map);
-    renderTilesForTheme(tileGroup, theme);
-
     const bgEdgesLayer = L.layerGroup().addTo(map);
     const markersLayer = L.layerGroup().addTo(map);
     const routeLayer = L.layerGroup().addTo(map);
@@ -407,6 +307,9 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
     backgroundEdgesLayerRef.current = bgEdgesLayer;
     markersLayerRef.current = markersLayer;
     routeLayerRef.current = routeLayer;
+
+    const markerMap = markerMapRef.current;
+    const tooltipMap = tooltipMapRef.current;
 
     const timer = window.setTimeout(() => {
       map.invalidateSize();
@@ -426,19 +329,17 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
       backgroundEdgesLayerRef.current = null;
       markersLayerRef.current = null;
       routeLayerRef.current = null;
-      markerMapRef.current.clear();
+      markerMap.clear();
+      tooltipMap.clear();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Swap Light / Dark keyless Esri tile layers smoothly
   useEffect(() => {
     const tileGroup = tileGroupRef.current;
     if (!tileGroup) return;
     renderTilesForTheme(tileGroup, theme);
   }, [theme]);
 
-  // Draw ONLY intra-zone corridors when a specific zone is active
   useEffect(() => {
     const bgLayer = backgroundEdgesLayerRef.current;
     if (!bgLayer) return;
@@ -471,12 +372,12 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
     }
   }, [routes, facilityById, zoneFacilityIds, activeTransferEdges, activeRoute]);
 
-  // Mount ONLY the active zone's markers + permanent non-overlapping tooltips + You pin
   useEffect(() => {
     const markersLayer = markersLayerRef.current;
     if (!markersLayer) return;
     markersLayer.clearLayers();
     markerMapRef.current.clear();
+    tooltipMapRef.current.clear();
 
     const isAreaIsolated = selectedZone !== null;
     const tooltipLayout = isAreaIsolated
@@ -484,35 +385,18 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
       : null;
 
     for (const item of zoneFacilities) {
-      const {
-        facility,
-        pinStatus,
-        distanceKm,
-        driveMinutes,
-        matchesQuery,
-        matchedMeds,
-      } = item;
+      const { facility, pinStatus, distanceKm, driveMinutes } = item;
       const meta = STATUS_META[pinStatus];
-      const isSelected = selectedFacilityId === facility.id;
-      const isRouteEndpoint =
-        activeRoute &&
-        ((Math.abs(activeRoute.destination.lat - facility.lat) < 0.0005 &&
-          Math.abs(activeRoute.destination.lng - facility.lng) < 0.0005) ||
-          (Math.abs(activeRoute.origin.lat - facility.lat) < 0.0005 &&
-            Math.abs(activeRoute.origin.lng - facility.lng) < 0.0005));
-
-      const opacity = matchesQuery || isSelected || isRouteEndpoint ? 1 : 0.35;
 
       const marker = L.circleMarker([facility.lat, facility.lng], {
-        radius: isSelected || isRouteEndpoint ? 9.5 : 7.5,
-        color: isSelected ? '#0f172a' : theme === 'dark' ? '#0d1f1d' : '#ffffff',
-        weight: isSelected ? 2.5 : 2,
+        radius: 7.5,
+        color: theme === 'dark' ? '#0d1f1d' : '#ffffff',
+        weight: 2,
         fillColor: meta.color,
-        fillOpacity: opacity,
-        opacity,
+        fillOpacity: 1,
+        opacity: 1,
       });
 
-      // Safe DOM popup with verified street address & "Get Directions" button
       const popupNode = document.createElement('div');
       popupNode.className = 'min-w-[205px] max-w-[240px] space-y-1.5 text-xs';
 
@@ -535,11 +419,16 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
 
       const distEl = document.createElement('div');
       distEl.className = 'text-[11px] font-mono opacity-85';
-      distEl.textContent =
-        matchedMeds.length > 0
-          ? `${distanceKm} km (~${driveMinutes} min) · ${matchedMeds[0].medicineName.split(' (')[0]}: ${matchedMeds[0].currentStock}u`
-          : `${distanceKm} km (~${driveMinutes} min from ${currentArea.label})`;
+      distEl.textContent = `${distanceKm} km (~${driveMinutes} min from ${currentArea.label})`;
       popupNode.appendChild(distEl);
+
+      marker.on('popupopen', () => {
+        const matchedMeds = matchedRef.current.get(facility.id)?.matchedMeds ?? [];
+        distEl.textContent =
+          matchedMeds.length > 0
+            ? `${distanceKm} km (~${driveMinutes} min) · ${matchedMeds[0].medicineName.split(' (')[0]}: ${matchedMeds[0].currentStock}u`
+            : `${distanceKm} km (~${driveMinutes} min from ${currentArea.label})`;
+      });
 
       const dirBtn = document.createElement('button');
       dirBtn.type = 'button';
@@ -555,7 +444,6 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
       marker.bindPopup(popupNode, { closeButton: true, offset: [0, -4] });
 
       if (isAreaIsolated && tooltipLayout) {
-        // Permanent frosted-glass non-overlapping label for the 3-4 local pins
         const tipInfo = tooltipLayout.get(facility.id) ?? {
           direction: 'top' as TooltipDir,
           offset: [0, -10] as [number, number],
@@ -590,7 +478,7 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
           direction: tipInfo.direction,
           offset: tipInfo.offset,
           className: 'medsupply-pin-tooltip',
-          opacity: matchesQuery ? 0.96 : 0.45,
+          opacity: 0.96,
         });
       } else {
         const fallbackTip = document.createElement('div');
@@ -629,9 +517,10 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
         markerElement.addEventListener('blur', () => setHoveredFacilityId(null));
       }
       markerMapRef.current.set(facility.id, marker);
+      const tip = marker.getTooltip();
+      if (tip) tooltipMapRef.current.set(facility.id, tip);
     }
 
-    // Plot simulated "My Current Area" blue location pin
     const areaIcon = L.divIcon({
       className: '',
       html: `<div style="display:flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:9999px;background:#0284c7;border:2.5px solid #ffffff;box-shadow:0 0 0 5px rgba(2,132,199,0.28);"></div>`,
@@ -643,16 +532,48 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
       icon: areaIcon,
       zIndexOffset: 500,
     });
-    userMarker.bindTooltip(`You (${currentArea.label})`, {
+    const userTipNode = document.createElement('span');
+    userTipNode.textContent = `You (${currentArea.label})`;
+    userMarker.bindTooltip(userTipNode, {
       permanent: isAreaIsolated,
       direction: 'bottom',
       offset: [0, 8],
       opacity: 0.95,
     });
     userMarker.addTo(markersLayer);
-  }, [zoneFacilities, selectedZone, selectedFacilityId, activeRoute, currentArea, theme]);
+  }, [zoneFacilities, selectedZone, currentArea, theme]);
 
-  // Smooth flyToBounds around the active zone ONLY when zone, area, or facility list changes (prevents jarring snaps)
+  useEffect(() => {
+    const isAreaIsolated = selectedZone !== null;
+    for (const item of zoneFacilities) {
+      const marker = markerMapRef.current.get(item.facility.id);
+      if (!marker) continue;
+      const matchesQuery = matchedByFacilityId.get(item.facility.id)?.matchesQuery ?? true;
+      const isSelected = selectedFacilityId === item.facility.id;
+      const isRouteEndpoint = Boolean(
+        activeRoute &&
+          ((Math.abs(activeRoute.destination.lat - item.facility.lat) < 0.0005 &&
+            Math.abs(activeRoute.destination.lng - item.facility.lng) < 0.0005) ||
+            (Math.abs(activeRoute.origin.lat - item.facility.lat) < 0.0005 &&
+              Math.abs(activeRoute.origin.lng - item.facility.lng) < 0.0005))
+      );
+      const opacity = matchesQuery || isSelected || isRouteEndpoint ? 1 : 0.35;
+
+      marker.setStyle({
+        radius: isSelected || isRouteEndpoint ? 9.5 : 7.5,
+        color: isSelected ? '#0f172a' : theme === 'dark' ? '#0d1f1d' : '#ffffff',
+        weight: isSelected ? 2.5 : 2,
+        opacity,
+        fillOpacity: opacity,
+      });
+
+      const tip = tooltipMapRef.current.get(item.facility.id);
+      if (tip && isAreaIsolated) {
+        tip.setOpacity(matchesQuery ? 0.96 : 0.45);
+      }
+    }
+  }, [zoneFacilities, matchedByFacilityId, selectedFacilityId, activeRoute, selectedZone, theme]);
+
   const zoneBoundsKey = `${selectedZone ?? 'ALL'}|${currentArea.id}|${zoneFacilities
     .map((z) => z.facility.id)
     .join(',')}`;
@@ -666,8 +587,6 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
       selectedZone !== null &&
       activeRoute.origin.zone !== selectedZone;
 
-    // If an intra-zone route is active, let the route effect fit its bounds cleanly;
-    // if a cross-zone transfer route is active, preserve the active zone zoom cleanly!
     if (activeRoute && !routeIsCrossZone) {
       return;
     }
@@ -695,7 +614,6 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
     }
   }, [zoneBoundsKey, selectedZone, currentArea.lat, currentArea.lng, zoneFacilities, activeRoute]);
 
-  // Draw active route polyline; smooth flyToBounds ONLY for intra-zone routes (never jump out of isolated zone)
   useEffect(() => {
     const map = mapInstanceRef.current;
     const routeLayer = routeLayerRef.current;
@@ -710,7 +628,6 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
     const isCrossZoneWhileIsolated =
       selectedZone !== null && activeRoute.origin.zone !== selectedZone;
 
-    // Outer halo
     L.polyline(activeRoute.polyline, {
       color: activeRoute.mode === 'transfer' ? '#10b981' : '#0284c7',
       weight: 8,
@@ -719,7 +636,6 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
       lineJoin: 'round',
     }).addTo(routeLayer);
 
-    // Inner route line
     const routeLine = L.polyline(activeRoute.polyline, {
       color: activeRoute.mode === 'transfer' ? '#059669' : '#0284c7',
       weight: 3.5,
@@ -736,11 +652,13 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
         iconSize: [22, 22],
         iconAnchor: [11, 11],
       });
+      const originTip = document.createElement('span');
+      originTip.textContent = `Start: ${activeRoute.resolvedOriginAddress}`;
       L.marker([activeRoute.origin.lat, activeRoute.origin.lng], {
         icon: originPin,
         zIndexOffset: 650,
       })
-        .bindTooltip(`Start: ${activeRoute.resolvedOriginAddress}`, { direction: 'top' })
+        .bindTooltip(originTip, { direction: 'top' })
         .addTo(routeLayer);
     }
 
@@ -750,11 +668,13 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
       iconSize: [22, 22],
       iconAnchor: [11, 11],
     });
+    const destTip = document.createElement('span');
+    destTip.textContent = `Destination: ${activeRoute.resolvedDestinationAddress}`;
     L.marker([activeRoute.destination.lat, activeRoute.destination.lng], {
       icon: destPin,
       zIndexOffset: 650,
     })
-      .bindTooltip(`Destination: ${activeRoute.resolvedDestinationAddress}`, { direction: 'top' })
+      .bindTooltip(destTip, { direction: 'top' })
       .addTo(routeLayer);
 
     const routeFitKey = `${activeRoute.origin.label}|${activeRoute.destination.label}|${selectedZone ?? 'ALL'}`;
@@ -789,6 +709,23 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
         duration: 0.75,
         easeLinearity: 0.25,
       });
+    }
+  };
+
+  const handleToggleFacilityZoom = (facility: Facility, currentlySelected: boolean) => {
+    const nextSelected = !currentlySelected;
+    onSelectFacility(nextSelected ? facility.id : null);
+    const map = mapInstanceRef.current;
+    if (!map) return;
+    if (nextSelected) {
+      map.flyTo([facility.lat, facility.lng], Math.max(map.getZoom(), 14.25), {
+        duration: 0.65,
+        easeLinearity: 0.25,
+      });
+      markerMapRef.current.get(facility.id)?.openPopup();
+    } else {
+      markerMapRef.current.get(facility.id)?.closePopup();
+      handleFitLocalZone();
     }
   };
 
@@ -837,7 +774,6 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
           </div>
         </div>
 
-        {/* Zone Filter + My Current Area Selector + Search above the Map */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <GlassSelect
             ariaLabel="Filter map by zone"
@@ -866,9 +802,7 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
             value={currentArea.id}
             onChange={onChangeArea}
             align="right"
-            icon={
-              <Navigation className="w-3 h-3 text-teal-800 dark:text-teal-300" />
-            }
+            icon={<Navigation className="w-3 h-3 text-teal-800 dark:text-teal-300" />}
             buttonClassName="py-1.5 text-[11px] rounded-2xl"
             options={SIMULATED_AREAS.map((area) => ({
               value: area.id,
@@ -901,7 +835,6 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
           )}
         </div>
 
-        {/* Color-Coded Pin Legend */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-teal-900/75 dark:text-slate-400 px-0.5">
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1">
@@ -924,7 +857,6 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
         </div>
       </div>
 
-      {/* Interactive Area-Isolated Leaflet Map Viewport */}
       <div className="mt-2 relative rounded-2xl bg-white/60 dark:bg-black/30 border border-white/75 dark:border-white/10 overflow-hidden">
         <div
           ref={mapContainerRef}
@@ -932,7 +864,6 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
           aria-label="Interactive area-isolated Hyderabad hospital Leaflet map"
         />
 
-        {/* Subtle Directional Pill Badge for Incoming Cross-Zone Transfers (without zooming out!) */}
         {incomingCrossZoneTransfers.length > 0 && (
           <div className="px-2.5 py-1.5 bg-teal-950/5 dark:bg-white/5 border-t border-white/70 dark:border-white/10 flex flex-wrap items-center gap-1.5">
             {incomingCrossZoneTransfers.slice(0, 2).map((inc) => (
@@ -982,200 +913,26 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
         )}
       </div>
 
-      {/* Compact Directions & Route Card OR Area-Synced Hospital List */}
       {activeRoute ? (
-        <div className="mt-2 p-2.5 rounded-2xl bg-white/85 dark:bg-[#091c1a]/90 border border-teal-700/20 dark:border-teal-400/25 space-y-1.5 max-h-40 overflow-y-auto">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-teal-950 dark:text-white min-w-0">
-              <RouteIcon className="w-3.5 h-3.5 text-teal-700 dark:text-teal-300 shrink-0" />
-              <span className="truncate">{activeRoute.title}</span>
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              {activeRoute.proposalId && onReviewProposal && (
-                <button
-                  type="button"
-                  onClick={() => onReviewProposal(activeRoute.proposalId!)}
-                  className="px-2 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[10.5px] font-medium inline-flex items-center gap-1 whitespace-nowrap transition-colors cursor-pointer"
-                >
-                  <CheckCircle2 className="w-3 h-3" />
-                  Approve
-                </button>
-              )}
-              <a
-                href={activeRoute.googleMapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Open route in Google Maps"
-                className="px-2.5 py-1 rounded-lg bg-[#0b2824] dark:bg-teal-600 hover:bg-[#123d37] dark:hover:bg-teal-500 text-white text-[10.5px] font-medium inline-flex items-center gap-1 whitespace-nowrap transition-colors"
-              >
-                <span>Google Maps</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
-              <button
-                type="button"
-                aria-label="Close directions"
-                onClick={() => {
-                  routeReqIdRef.current++;
-                  onSetActiveRoute(null);
-                }}
-                className="p-1 rounded-lg text-teal-900/60 dark:text-slate-400 hover:bg-teal-950/10 dark:hover:bg-white/10 shrink-0 cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono tabular-nums text-teal-800 dark:text-teal-300">
-            <span className="truncate">
-              {activeRoute.distanceKm} km · {activeRoute.driveMinutes} mins via{' '}
-              {activeRoute.viaLabel}
-            </span>
-            <a
-              href={activeRoute.googleMapsPinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[10px] text-teal-800/80 dark:text-teal-300/80 hover:underline whitespace-nowrap shrink-0"
-            >
-              {activeRoute.isLiveRoadRoute ? 'Live · ' : ''}
-              {activeRoute.destination.lat.toFixed(4)}°N, {activeRoute.destination.lng.toFixed(4)}°E
-            </a>
-          </div>
-
-          <div className="space-y-0.5 rounded-xl bg-teal-950/[0.04] dark:bg-white/[0.04] px-2.5 py-1.5 text-[10.5px] leading-snug">
-            <div className="truncate text-teal-900/80 dark:text-slate-300">
-              <span className="font-semibold text-sky-700 dark:text-sky-300">From:</span>{' '}
-              {activeRoute.resolvedOriginAddress}
-            </div>
-            <div className="truncate text-teal-950 dark:text-slate-100">
-              <span className="font-semibold text-emerald-700 dark:text-emerald-300">To:</span>{' '}
-              {activeRoute.resolvedDestinationAddress}
-            </div>
-          </div>
-
-          <ol className="space-y-1 text-[11px] text-teal-950/85 dark:text-slate-200 pt-0.5">
-            {activeRoute.steps.map((step, idx) => (
-              <li key={idx} className="flex items-start justify-between gap-2 leading-snug">
-                <span className="min-w-0">
-                  <span className="font-mono font-semibold text-teal-800 dark:text-teal-300 mr-1">
-                    {idx + 1}.
-                  </span>
-                  {step.instruction}
-                </span>
-                <span className="font-mono text-[10px] tabular-nums text-teal-900/60 dark:text-slate-400 shrink-0">
-                  {step.distanceKm} km
-                </span>
-              </li>
-            ))}
-          </ol>
-        </div>
+        <RouteDirectionsPanel
+          activeRoute={activeRoute}
+          onClose={() => {
+            routeReqIdRef.current++;
+            onSetActiveRoute(null);
+          }}
+          onReviewProposal={onReviewProposal}
+        />
       ) : (
-        <div className="mt-2 space-y-1.5">
-          <div className="flex items-center justify-between px-0.5 text-[10.5px] font-medium text-teal-900/70 dark:text-slate-400">
-            <span>
-              Showing {matchingList.length}{' '}
-              {matchingList.length === 1 ? 'facility' : 'facilities'} in{' '}
-              {selectedZone ?? 'All Zones'}
-            </span>
-          </div>
-
-          <div className="space-y-1 max-h-24 overflow-y-auto pr-1.5">
-            {matchingList.map((item) => {
-              const selected = selectedFacilityId === item.facility.id;
-              const statusDot =
-                item.pinStatus === 'critical'
-                  ? 'bg-rose-500'
-                  : item.pinStatus === 'warning'
-                    ? 'bg-amber-500'
-                    : 'bg-emerald-500';
-              return (
-                <div
-                  key={item.facility.id}
-                  className={`w-full px-2.5 py-1.5 rounded-xl text-[11px] flex items-center justify-between gap-2 transition-colors ${
-                    selected
-                      ? 'bg-[#0b2824] dark:bg-teal-600 text-white'
-                      : 'bg-white/60 dark:bg-black/25 hover:bg-white dark:hover:bg-white/10 text-teal-950 dark:text-slate-200'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const nextSelected = !selected;
-                      onSelectFacility(nextSelected ? item.facility.id : null);
-                      const map = mapInstanceRef.current;
-                      if (!map) return;
-                      if (nextSelected) {
-                        map.flyTo(
-                          [item.facility.lat, item.facility.lng],
-                          Math.max(map.getZoom(), 14.25),
-                          { duration: 0.65, easeLinearity: 0.25 }
-                        );
-                        markerMapRef.current.get(item.facility.id)?.openPopup();
-                      } else {
-                        markerMapRef.current.get(item.facility.id)?.closePopup();
-                        handleFitLocalZone();
-                      }
-                    }}
-                    className="min-w-0 flex-1 text-left flex items-center gap-2 cursor-pointer"
-                  >
-                    <span className={`w-2 h-2 rounded-full shrink-0 ${statusDot}`} />
-                    <div className="min-w-0 truncate">
-                      <span className="font-medium">{item.facility.name}</span>
-                      <span
-                        className={`text-[10px] ml-1.5 ${
-                          selected ? 'text-teal-200' : 'text-teal-900/65 dark:text-slate-400'
-                        }`}
-                      >
-                        {item.facility.city.replace(', Hyderabad', '')}
-                        {item.matchedMeds.length > 0
-                          ? ` · ${item.matchedMeds[0].medicineName.split(' (')[0]} (${item.matchedMeds[0].currentStock}u)`
-                          : ''}
-                      </span>
-                    </div>
-                  </button>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span
-                      className={`font-mono text-[10px] tabular-nums ${
-                        selected ? 'text-emerald-200' : 'text-teal-800 dark:text-teal-300'
-                      }`}
-                    >
-                      {item.distanceKm} km · {item.driveMinutes}m
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleGetDirections(item.facility)}
-                      title={`Directions to ${item.facility.name}`}
-                      className={`px-2 py-0.5 rounded-lg text-[10px] font-medium whitespace-nowrap transition-colors ${
-                        selected
-                          ? 'bg-white/20 hover:bg-white/30 text-white'
-                          : 'bg-teal-900/10 hover:bg-[#0b2824] text-teal-950 hover:text-white dark:bg-white/10 dark:text-teal-200 dark:hover:bg-teal-600 dark:hover:text-white'
-                      }`}
-                    >
-                      Directions
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-            {matchingList.length === 0 && (
-              <div className="text-[11px] text-center py-2.5 text-teal-900/65 dark:text-slate-400 space-y-1">
-                <div>
-                  No hospitals match "{searchQuery}" in {selectedZone ?? 'All Zones'}.
-                </div>
-                {selectedZone && searchQuery.trim() && (
-                  <button
-                    type="button"
-                    onClick={() => onSelectZone(null)}
-                    className="font-medium text-teal-800 dark:text-teal-300 hover:underline"
-                  >
-                    Search across all {facilities.length} hospitals
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
+        <FacilityDirectoryList
+          matchingList={matchingList}
+          totalFacilities={facilities.length}
+          selectedFacilityId={selectedFacilityId}
+          selectedZone={selectedZone}
+          searchQuery={searchQuery}
+          onToggleFacilityZoom={handleToggleFacilityZoom}
+          onGetDirections={handleGetDirections}
+          onSelectZone={onSelectZone}
+        />
       )}
     </div>
   );

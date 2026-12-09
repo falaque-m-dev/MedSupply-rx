@@ -11,7 +11,7 @@ import {
 export const SIM_DATE = '2026-12-07';
 
 export const SEED_FACILITIES: Facility[] = [
-  // Zone 1: Charminar & Old City
+
   {
     id: 'fac-d',
     code: 'HYD-D',
@@ -77,7 +77,6 @@ export const SEED_FACILITIES: Facility[] = [
     bedCount: 480,
   },
 
-  // Zone 2: Jubilee & Banjara Hills
   {
     id: 'fac-a',
     code: 'HYD-A',
@@ -143,7 +142,6 @@ export const SEED_FACILITIES: Facility[] = [
     bedCount: 310,
   },
 
-  // Zone 3: Secunderabad & Begumpet
   {
     id: 'fac-c',
     code: 'HYD-C',
@@ -193,7 +191,6 @@ export const SEED_FACILITIES: Facility[] = [
     bedCount: 410,
   },
 
-  // Zone 4: Somajiguda & Ameerpet
   {
     id: 'fac-e',
     code: 'HYD-E',
@@ -243,7 +240,6 @@ export const SEED_FACILITIES: Facility[] = [
     bedCount: 220,
   },
 
-  // Zone 5: Gachibowli & HITEC City
   {
     id: 'fac-p',
     code: 'HYD-P',
@@ -293,7 +289,6 @@ export const SEED_FACILITIES: Facility[] = [
     bedCount: 350,
   },
 
-  // Zone 6: Balanagar & Kukatpally
   {
     id: 'fac-b',
     code: 'HYD-B',
@@ -329,7 +324,7 @@ export const SEED_FACILITIES: Facility[] = [
 ];
 
 export const SEED_ROUTES: RouteEdge[] = [
-  // Core Balanagar Hub & Inter-hospital Trunk Corridors
+
   {
     id: 'rt-b-a',
     fromId: 'fac-b',
@@ -347,7 +342,7 @@ export const SEED_ROUTES: RouteEdge[] = [
     toId: 'fac-a',
     transitHours: 4,
     distanceKm: 19,
-    coldChainCapable: false, // Ambient courier only — cold-chain routes via Balanagar or Somajiguda
+    coldChainCapable: false,
     active: true,
     costPerUnit: 12,
     carrierLabel: 'Secunderabad Ambient Van',
@@ -463,7 +458,6 @@ export const SEED_ROUTES: RouteEdge[] = [
     carrierLabel: 'TSMSIDC Metro Van',
   },
 
-  // Old City & Charminar Corridors
   {
     id: 'rt-b-f',
     fromId: 'fac-b',
@@ -531,7 +525,6 @@ export const SEED_ROUTES: RouteEdge[] = [
     carrierLabel: 'South Ring Cold Van',
   },
 
-  // Jubilee & Banjara Hills Ring
   {
     id: 'rt-a-j',
     fromId: 'fac-a',
@@ -588,7 +581,6 @@ export const SEED_ROUTES: RouteEdge[] = [
     carrierLabel: 'Masab Tank Cold Express',
   },
 
-  // Somajiguda & Ameerpet Corridors
   {
     id: 'rt-b-o',
     fromId: 'fac-b',
@@ -645,7 +637,6 @@ export const SEED_ROUTES: RouteEdge[] = [
     carrierLabel: 'Khairatabad Cold Line',
   },
 
-  // Secunderabad & Musheerabad Corridors
   {
     id: 'rt-c-m',
     fromId: 'fac-c',
@@ -691,7 +682,6 @@ export const SEED_ROUTES: RouteEdge[] = [
     carrierLabel: 'TSMSIDC Gandhi Shuttle',
   },
 
-  // Gachibowli, HITEC City & Kukatpally Corridors
   {
     id: 'rt-b-s',
     fromId: 'fac-b',
@@ -1010,7 +1000,7 @@ export const SEED_CATALOG: MedicineCatalogItem[] = [
 ];
 
 export const SEED_BATCHES: InventoryBatch[] = [
-  // FAC-A: Apollo Hospitals Jubilee Hills
+
   {
     id: 'bat-a-dolo-1',
     facilityId: 'fac-a',
@@ -1180,7 +1170,6 @@ export const SEED_BATCHES: InventoryBatch[] = [
     receivedDate: '2026-11-18',
   },
 
-  // FAC-B: TSMSIDC Balanagar Depot (Hub surplus)
   {
     id: 'bat-b-dolo-1',
     facilityId: 'fac-b',
@@ -1336,7 +1325,6 @@ export const SEED_BATCHES: InventoryBatch[] = [
     receivedDate: '2026-11-22',
   },
 
-  // FAC-C: KIMS Hospital Secunderabad
   {
     id: 'bat-c-dolo-1',
     facilityId: 'fac-c',
@@ -1385,7 +1373,7 @@ export const SEED_BATCHES: InventoryBatch[] = [
     sku: 'MED-CEF1G',
     batchNumber: 'CEF-FEFO-24D',
     quantity: 130,
-    expiryDate: '2026-12-31', // 24 days to expiry!
+    expiryDate: '2026-12-31',
     daysToExpiry: 24,
     imputedExpiry: false,
     missingFields: [],
@@ -1436,7 +1424,6 @@ export const SEED_BATCHES: InventoryBatch[] = [
     receivedDate: '2026-11-10',
   },
 
-  // FAC-D: Old City PHC Charminar (incomplete clinic records + high Pan-D/ORS outpatient demand)
   {
     id: 'bat-d-pand-1',
     facilityId: 'fac-d',
@@ -1536,7 +1523,6 @@ export const SEED_BATCHES: InventoryBatch[] = [
     receivedDate: '2026-11-14',
   },
 
-  // FAC-E: Yashoda Hospitals Somajiguda
   {
     id: 'bat-e-asp-1',
     facilityId: 'fac-e',
@@ -1599,7 +1585,7 @@ export const SEED_BATCHES: InventoryBatch[] = [
     sku: 'MED-INS',
     batchNumber: 'INS-26E-771',
     quantity: 118,
-    expiryDate: '2027-01-12', // 36 days left!
+    expiryDate: '2027-01-12',
     daysToExpiry: 36,
     imputedExpiry: false,
     missingFields: [],
@@ -1636,7 +1622,6 @@ export const SEED_BATCHES: InventoryBatch[] = [
     receivedDate: '2026-11-24',
   },
 
-  // FAC-F: Osmania General Hospital (Afzal Gunj)
   {
     id: 'bat-f-dolo-1',
     facilityId: 'fac-f',
@@ -1680,7 +1665,6 @@ export const SEED_BATCHES: InventoryBatch[] = [
     receivedDate: '2026-11-20',
   },
 
-  // FAC-G: Princess Esra Hospital (Shalibanda)
   {
     id: 'bat-g-pand-1',
     facilityId: 'fac-g',
@@ -1710,7 +1694,6 @@ export const SEED_BATCHES: InventoryBatch[] = [
     receivedDate: '2026-11-11',
   },
 
-  // FAC-H: Owaisi Hospital (Kanchanbagh)
   {
     id: 'bat-h-asp-1',
     facilityId: 'fac-h',
@@ -1740,7 +1723,6 @@ export const SEED_BATCHES: InventoryBatch[] = [
     receivedDate: '2026-11-15',
   },
 
-  // FAC-I: Care Hospitals (Banjara Hills)
   {
     id: 'bat-i-asp-1',
     facilityId: 'fac-i',
@@ -1770,7 +1752,6 @@ export const SEED_BATCHES: InventoryBatch[] = [
     receivedDate: '2026-11-12',
   },
 
-  // FAC-J: Basavatarakam Cancer Hospital (Banjara Hills)
   {
     id: 'bat-j-vitb-1',
     facilityId: 'fac-j',
@@ -1800,7 +1781,6 @@ export const SEED_BATCHES: InventoryBatch[] = [
     receivedDate: '2026-11-14',
   },
 
-  // FAC-K: Star Hospitals (Banjara Hills)
   {
     id: 'bat-k-asp-1',
     facilityId: 'fac-k',
@@ -1830,7 +1810,6 @@ export const SEED_BATCHES: InventoryBatch[] = [
     receivedDate: '2026-11-20',
   },
 
-  // FAC-L: Gandhi Hospital (Musheerabad)
   {
     id: 'bat-l-ors-1',
     facilityId: 'fac-l',
@@ -1860,7 +1839,6 @@ export const SEED_BATCHES: InventoryBatch[] = [
     receivedDate: '2026-11-15',
   },
 
-  // FAC-M: Yashoda Hospitals Secunderabad
   {
     id: 'bat-m-cetz-1',
     facilityId: 'fac-m',
@@ -1890,7 +1868,6 @@ export const SEED_BATCHES: InventoryBatch[] = [
     receivedDate: '2026-11-12',
   },
 
-  // FAC-N: NIMS (Punjagutta)
   {
     id: 'bat-n-dolo-1',
     facilityId: 'fac-n',
@@ -1920,7 +1897,6 @@ export const SEED_BATCHES: InventoryBatch[] = [
     receivedDate: '2026-11-22',
   },
 
-  // FAC-O: Aster Prime Hospital (Ameerpet)
   {
     id: 'bat-o-vitd-1',
     facilityId: 'fac-o',
@@ -1950,7 +1926,6 @@ export const SEED_BATCHES: InventoryBatch[] = [
     receivedDate: '2026-11-14',
   },
 
-  // FAC-P: AIG Hospitals (Gachibowli)
   {
     id: 'bat-p-pand-1',
     facilityId: 'fac-p',
@@ -1980,7 +1955,6 @@ export const SEED_BATCHES: InventoryBatch[] = [
     receivedDate: '2026-11-16',
   },
 
-  // FAC-Q: Continental Hospitals (Nanakramguda)
   {
     id: 'bat-q-dolo-1',
     facilityId: 'fac-q',
@@ -2010,7 +1984,6 @@ export const SEED_BATCHES: InventoryBatch[] = [
     receivedDate: '2026-11-18',
   },
 
-  // FAC-R: Medicover Hospitals (Madhapur)
   {
     id: 'bat-r-cetz-1',
     facilityId: 'fac-r',
@@ -2040,7 +2013,6 @@ export const SEED_BATCHES: InventoryBatch[] = [
     receivedDate: '2026-11-15',
   },
 
-  // FAC-S: Remedy Hospital (Kukatpally)
   {
     id: 'bat-s-ors-1',
     facilityId: 'fac-s',
@@ -2072,7 +2044,7 @@ export const SEED_BATCHES: InventoryBatch[] = [
 ];
 
 export const SEED_CONSUMPTION: ConsumptionRecord[] = [
-  // FAC-A: Apollo Jubilee Hills
+
   {
     facilityId: 'fac-a',
     sku: 'MED-DOLO650',
@@ -2134,7 +2106,6 @@ export const SEED_CONSUMPTION: ConsumptionRecord[] = [
     dailySeries: [7, 7, 8, 8, 8, 8, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11],
   },
 
-  // FAC-B: TSMSIDC Balanagar Depot
   {
     facilityId: 'fac-b',
     sku: 'MED-DOLO650',
@@ -2191,7 +2162,6 @@ export const SEED_CONSUMPTION: ConsumptionRecord[] = [
     dailySeries: [4, 4, 5, 4, 5, 4, 4, 5, 4, 4, 5, 4, 4, 5, 4, 4, 5, 4, 4, 4, 4],
   },
 
-  // FAC-C: KIMS Secunderabad
   {
     facilityId: 'fac-c',
     sku: 'MED-DOLO650',
@@ -2223,7 +2193,6 @@ export const SEED_CONSUMPTION: ConsumptionRecord[] = [
     dailySeries: [4, 4, 4, 5, 4, 4, 5, 4, 4, 4, 5, 4, 4, 4, 5, 4, 4, 4, 5, 4, 4],
   },
 
-  // FAC-D: Old City PHC Charminar
   {
     facilityId: 'fac-d',
     sku: 'MED-PAND',
@@ -2260,7 +2229,6 @@ export const SEED_CONSUMPTION: ConsumptionRecord[] = [
     dailySeries: [6, 6, 7, 6, 6, 7, 6, 7, 6, 6, 7, 6, 7, 6, 6, 7, 6, 6, 7, 6, 6],
   },
 
-  // FAC-E: Yashoda Hospitals Somajiguda
   {
     facilityId: 'fac-e',
     sku: 'MED-ASPIRIN',
@@ -2297,7 +2265,6 @@ export const SEED_CONSUMPTION: ConsumptionRecord[] = [
     dailySeries: [5, 5, 6, 5, 5, 6, 5, 5, 6, 5, 5, 6, 5, 5, 6, 5, 5, 6, 5, 5, 5],
   },
 
-  // FAC-F: Osmania General Hospital (Afzal Gunj)
   {
     facilityId: 'fac-f',
     sku: 'MED-DOLO650',
@@ -2314,7 +2281,6 @@ export const SEED_CONSUMPTION: ConsumptionRecord[] = [
     dailySeries: [22, 23, 24, 23, 24, 25, 24, 25, 24, 25, 26, 25, 26, 25, 26, 27, 26, 27, 26, 27, 28],
   },
 
-  // FAC-G: Princess Esra Hospital (Shalibanda)
   {
     facilityId: 'fac-g',
     sku: 'MED-PAND',
@@ -2326,7 +2292,6 @@ export const SEED_CONSUMPTION: ConsumptionRecord[] = [
     dailySeries: [15, 16, 15, 16, 16, 17, 16, 17, 16, 17, 17, 16, 17, 18, 17, 18, 17, 18, 17, 18, 18],
   },
 
-  // FAC-H: Owaisi Hospital (Kanchanbagh)
   {
     facilityId: 'fac-h',
     sku: 'MED-ASPIRIN',
@@ -2338,7 +2303,6 @@ export const SEED_CONSUMPTION: ConsumptionRecord[] = [
     dailySeries: [13, 14, 13, 14, 15, 14, 15, 14, 15, 14, 15, 16, 15, 16, 15, 16, 15, 16, 15, 16, 16],
   },
 
-  // FAC-I: Care Hospitals (Banjara Hills)
   {
     facilityId: 'fac-i',
     sku: 'MED-ASPIRIN',
@@ -2350,7 +2314,6 @@ export const SEED_CONSUMPTION: ConsumptionRecord[] = [
     dailySeries: [12, 13, 12, 13, 13, 14, 13, 14, 13, 14, 13, 14, 14, 13, 14, 15, 14, 15, 14, 15, 14],
   },
 
-  // FAC-J: Basavatarakam Cancer Hospital (Banjara Hills)
   {
     facilityId: 'fac-j',
     sku: 'MED-VITB',
@@ -2362,7 +2325,6 @@ export const SEED_CONSUMPTION: ConsumptionRecord[] = [
     dailySeries: [14, 15, 14, 15, 15, 16, 15, 16, 15, 16, 16, 15, 16, 17, 16, 17, 16, 17, 16, 17, 17],
   },
 
-  // FAC-K: Star Hospitals (Banjara Hills)
   {
     facilityId: 'fac-k',
     sku: 'MED-ASPIRIN',
@@ -2374,7 +2336,6 @@ export const SEED_CONSUMPTION: ConsumptionRecord[] = [
     dailySeries: [20, 21, 20, 22, 21, 20, 22, 21, 22, 21, 22, 23, 22, 21, 22, 23, 22, 23, 22, 23, 23],
   },
 
-  // FAC-L: Gandhi Hospital (Musheerabad)
   {
     facilityId: 'fac-l',
     sku: 'MED-ORS',
@@ -2386,7 +2347,6 @@ export const SEED_CONSUMPTION: ConsumptionRecord[] = [
     dailySeries: [22, 23, 22, 23, 24, 23, 24, 23, 24, 24, 23, 24, 25, 24, 25, 24, 25, 24, 25, 25, 26],
   },
 
-  // FAC-M: Yashoda Hospitals Secunderabad
   {
     facilityId: 'fac-m',
     sku: 'MED-CETZ',
@@ -2398,7 +2358,6 @@ export const SEED_CONSUMPTION: ConsumptionRecord[] = [
     dailySeries: [13, 14, 13, 14, 14, 15, 14, 15, 14, 15, 14, 15, 15, 14, 15, 16, 15, 16, 15, 16, 16],
   },
 
-  // FAC-N: NIMS (Punjagutta)
   {
     facilityId: 'fac-n',
     sku: 'MED-DOLO650',
@@ -2410,7 +2369,6 @@ export const SEED_CONSUMPTION: ConsumptionRecord[] = [
     dailySeries: [8, 8, 9, 8, 9, 9, 8, 9, 9, 9, 10, 9, 10, 9, 10, 10, 9, 10, 10, 10, 11],
   },
 
-  // FAC-O: Aster Prime Hospital (Ameerpet)
   {
     facilityId: 'fac-o',
     sku: 'MED-VITD',
@@ -2422,7 +2380,6 @@ export const SEED_CONSUMPTION: ConsumptionRecord[] = [
     dailySeries: [16, 17, 16, 17, 17, 18, 17, 18, 17, 18, 17, 18, 18, 17, 18, 19, 18, 19, 18, 19, 19],
   },
 
-  // FAC-P: AIG Hospitals (Gachibowli)
   {
     facilityId: 'fac-p',
     sku: 'MED-PAND',
@@ -2434,7 +2391,6 @@ export const SEED_CONSUMPTION: ConsumptionRecord[] = [
     dailySeries: [17, 18, 17, 18, 19, 18, 19, 18, 19, 18, 19, 20, 19, 20, 19, 20, 19, 20, 20, 19, 20],
   },
 
-  // FAC-Q: Continental Hospitals (Nanakramguda)
   {
     facilityId: 'fac-q',
     sku: 'MED-DOLO650',
@@ -2446,7 +2402,6 @@ export const SEED_CONSUMPTION: ConsumptionRecord[] = [
     dailySeries: [21, 22, 21, 22, 23, 22, 23, 22, 23, 22, 23, 24, 23, 24, 23, 24, 23, 24, 23, 24, 24],
   },
 
-  // FAC-R: Medicover Hospitals (Madhapur)
   {
     facilityId: 'fac-r',
     sku: 'MED-CETZ',
@@ -2458,7 +2413,6 @@ export const SEED_CONSUMPTION: ConsumptionRecord[] = [
     dailySeries: [16, 17, 16, 17, 18, 17, 18, 17, 18, 17, 18, 18, 17, 18, 19, 18, 19, 18, 19, 19, 20],
   },
 
-  // FAC-S: Remedy Hospital (Kukatpally)
   {
     facilityId: 'fac-s',
     sku: 'MED-ORS',

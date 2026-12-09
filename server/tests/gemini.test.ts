@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { afterEach, test } from 'vitest';
 import { resolveGeminiModel } from '../ai/geminiService.ts';
 
 const originalModel = process.env.GEMINI_MODEL;
 
-test.afterEach(() => {
+afterEach(() => {
   if (originalModel === undefined) {
     delete process.env.GEMINI_MODEL;
   } else {

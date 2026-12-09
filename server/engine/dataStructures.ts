@@ -1,10 +1,5 @@
 import { Facility, RouteEdge } from '../../shared/types.ts';
 
-/**
- * Generic Binary Min-Heap used for:
- * 1) FEFO (First-Expired, First-Out) batch prioritization
- * 2) Urgency-first stockout scheduling
- */
 export class MinHeap<T> {
   private items: T[] = [];
   private readonly compare: (a: T, b: T) => number;
@@ -91,11 +86,6 @@ export interface PathResult {
   rejectionReason?: string;
 }
 
-/**
- * Weighted Directed Graph for hospital & hub logistics network.
- * Uses Dijkstra shortest-path routing with hard constraint filtering
- * (cold-chain capability, active truck status, multi-hop support).
- */
 export class SupplyGraph {
   private facilities = new Map<string, Facility>();
   private adjacency = new Map<string, RouteEdge[]>();
@@ -173,8 +163,9 @@ export class SupplyGraph {
           continue;
         }
 
-        // Composite weight balances transit speed (hours) and freight cost
-        const edgeWeight = edge.transitHours + edge.costPerUnit * 0.25;
+        const rawWeight =
+          Math.max(0, edge.transitHours) + Math.max(0, edge.costPerUnit) * 0.25;
+        const edgeWeight = Math.max(0.01, rawWeight);
         const alt = curr.score + edgeWeight;
         if (alt < (dist.get(edge.toId) ?? Infinity)) {
           dist.set(edge.toId, alt);

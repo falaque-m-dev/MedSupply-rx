@@ -25,13 +25,6 @@ interface DonorCandidate {
   currentStock: number;
 }
 
-/**
- * Multi-Constraint Operations Research + Agentic Decision Optimizer
- * 1) Uses Urgency Min-Heap to process highest-risk deficits first
- * 2) Uses FEFO Min-Heap for batch selection & waste-shifting guard
- * 3) Uses SupplyGraph (Dijkstra) for cold-chain-safe & multi-hop routing
- * 4) Evaluates Transfer vs Therapeutic Substitution vs Emergency Procurement
- */
 export function generateProposals(
   facilities: Facility[],
   routes: RouteEdge[],
@@ -60,7 +53,6 @@ export function generateProposals(
 
   const graph = new SupplyGraph(facilities, routes);
 
-  // Urgency Min-Heap: lowest daysUntilStockout first; if nominal, surface high near-expiry rescue
   const urgencyHeap = new MinHeap<ForecastResult>((a, b) => {
     const aScore = a.daysUntilStockout <= 9.5 ? a.daysUntilStockout : 50 - a.nearExpiryUnits15to45d * 0.1;
     const bScore = b.daysUntilStockout <= 9.5 ? b.daysUntilStockout : 50 - b.nearExpiryUnits15to45d * 0.1;
@@ -73,7 +65,6 @@ export function generateProposals(
     }
   }
 
-  // Track donor surplus allocations across proposals so we never double-allocate the same donor buffer
   const allocatedFromBatch = new Map<string, number>();
   const allocatedFromFacilitySku = new Map<string, number>();
 
@@ -88,7 +79,6 @@ export function generateProposals(
     const triggerType: DecisionProposal['triggerType'] =
       targetForecast.daysUntilStockout <= 9.5 ? 'stockout_risk' : 'fefo_expiry_rescue';
 
-    // Target deficit to reach comfortable 12-day coverage (minimum 15 units if triggered)
     const desiredCoverageDays = 12;
     const deficitRaw = Math.ceil(
       desiredCoverageDays * targetForecast.effectiveDailyDemand - targetForecast.currentStock
@@ -98,9 +88,6 @@ export function generateProposals(
     const complianceChecks: ConstraintCheck[] = [];
     const options: OptimizationOption[] = [];
 
-    // =========================================================================
-    // OPTION 1: Inter-Facility Transfer (FEFO Cascade + Split + Multi-Hop)
-    // =========================================================================
     const donorCandidates: DonorCandidate[] = [];
     for (const fac of facilities) {
       if (fac.id === targetFac.id) continue;
@@ -132,7 +119,6 @@ export function generateProposals(
     let totalWasteSaved = 0;
     let maxTransitHours = 0;
 
-    // Sort donor batches globally via FEFO Min-Heap (near-expiry verified batches first)
     interface DonorBatchNode {
       donor: DonorCandidate;
       batch: InventoryBatch;
@@ -140,11 +126,11 @@ export function generateProposals(
     }
 
     const fefoHeap = new MinHeap<DonorBatchNode>((a, b) => {
-      // FEFO first: earliest expiry wins regardless of whether it was imputed.
+
       if (a.batch.daysToExpiry !== b.batch.daysToExpiry) {
         return a.batch.daysToExpiry - b.batch.daysToExpiry;
       }
-      // Then prefer verified expiry over imputed, then the fastest corridor.
+
       if (a.batch.imputedExpiry !== b.batch.imputedExpiry) {
         return a.batch.imputedExpiry ? 1 : -1;
       }
@@ -174,6 +160,7 @@ export function generateProposals(
           b.facilityId === donor.facilityId &&
           b.sku === med.sku &&
           b.quantity > 0 &&
+          b.daysToExpiry > 0 &&
           !b.quarantined
       );
       for (const batch of donorBatches) {
@@ -197,7 +184,6 @@ export function generateProposals(
       const transitDays = pathResult.totalTransitHours / 24;
       const remainingShelfAfterTransit = batch.daysToExpiry - transitDays;
 
-      // Hard Constraint: Transit-Adjusted Shelf Life >= Minimum Dispensing Window
       if (remainingShelfAfterTransit < med.minDispensingWindowDays) {
         shelfLifeBlockedAny = true;
         transferRejections.push(
@@ -206,7 +192,6 @@ export function generateProposals(
         continue;
       }
 
-      // Hard Constraint: Data Confidence Guard on missing expiry dates for near-expiry transfers
       if (batch.imputedExpiry && med.coldChainRequired) {
         transferRejections.push(
           `Batch ${batch.batchNumber ?? batch.id} held for manual expiry verification (missing expiry record on cold-chain item)`
@@ -214,8 +199,6 @@ export function generateProposals(
         continue;
       }
 
-      // Hard Constraint: FEFO Waste-Shifting Guard
-      // If batch expires within 45 days, only send what receiver can mathematically dispense before expiry
       const isNearExpiry = batch.daysToExpiry <= 45;
       const receiverDispenseCapacity = Math.floor(
         targetForecast.effectiveDailyDemand * Math.max(1, remainingShelfAfterTransit - 2)
@@ -247,7 +230,6 @@ export function generateProposals(
       maxTransitHours = Math.max(maxTransitHours, pathResult.totalTransitHours);
       remainingNeed -= takeQty;
 
-      // Calculate expiry waste saved if batch was at risk of expiring at donor
       const donorCanConsumeInTime = donor.dailyDemand * batch.daysToExpiry;
       if (isNearExpiry && donorCanConsumeInTime < batch.quantity) {
         totalWasteSaved += Number((takeQty * med.unitCost).toFixed(2));
@@ -318,9 +300,6 @@ export function generateProposals(
       legs,
     });
 
-    // =========================================================================
-    // OPTION 2: Therapeutic Substitution Intelligence
-    // =========================================================================
     let bestSubOption: OptimizationOption | null = null;
     for (const eq of med.therapeuticEquivalents) {
       if (!Number.isFinite(eq.conversionRatio) || eq.conversionRatio <= 0) continue;
@@ -340,7 +319,7 @@ export function generateProposals(
           Math.max(0, usableSubUnits * subMed.unitCost - equivPrimary * med.unitCost).toFixed(2)
         );
         const subScore = Math.round(
-          98 * 0.35 + // Immediate (1h internal pharmacy check)
+          98 * 0.35 +
             Math.max(50, 95 - incrementalCost * 0.02) * 0.25 +
             45 * 0.25 +
             (fullyCoversNeed ? 92 : 74) * 0.15
@@ -395,9 +374,6 @@ export function generateProposals(
     }
     options.push(bestSubOption);
 
-    // =========================================================================
-    // OPTION 3: Emergency Vendor Procurement (Multi-Vendor Quotes + Buffer)
-    // =========================================================================
     const totalLeadDays = med.baseVendorLeadDays + supplierDelayDays + holidayBufferDays;
     const fulfillmentHours = totalLeadDays * 24;
     const orderQty = Math.max(neededUnits, Math.ceil(14 * targetForecast.effectiveDailyDemand));
@@ -474,14 +450,12 @@ export function generateProposals(
       },
     });
 
-    // Sort options descending by score among feasible options
     const feasibleOptions = options.filter((o) => o.feasible).sort((a, b) => b.score - a.score);
     const recommended =
       feasibleOptions[0] ??
       [...options].sort((a, b) => b.score - a.score)[0] ??
       options[0];
 
-    // Build explicit Compliance & Safety Critic audit checks
     complianceChecks.push(
       {
         rule: 'COLD_CHAIN_COMPATIBILITY',

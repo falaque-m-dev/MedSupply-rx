@@ -60,18 +60,23 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
           role="dialog"
           aria-modal="true"
           aria-labelledby="copilot-drawer-title"
-          onClick={onClose}
-          className="fixed inset-0 z-50 flex justify-end bg-teal-950/35 dark:bg-black/60 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex justify-end"
         >
+          <button
+            type="button"
+            aria-label="Close assistant drawer"
+            tabIndex={-1}
+            onClick={onClose}
+            className="fixed inset-0 bg-teal-950/35 dark:bg-black/60 backdrop-blur-md cursor-default"
+          />
           <motion.aside
             ref={drawerRef}
             tabIndex={-1}
-            onClick={(e) => e.stopPropagation()}
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-lg bg-white/90 dark:bg-[#0d1f1d]/92 backdrop-blur-2xl border-l border-white/80 dark:border-white/15 h-full flex flex-col text-teal-950 dark:text-slate-100"
+            className="relative z-10 w-full max-w-lg bg-white/90 dark:bg-[#0d1f1d]/92 backdrop-blur-2xl border-l border-white/80 dark:border-white/15 h-full flex flex-col text-teal-950 dark:text-slate-100"
           >
             <div className="px-5 py-4 border-b border-teal-950/10 dark:border-white/10 flex items-center justify-between">
               <div className="flex items-center gap-2">

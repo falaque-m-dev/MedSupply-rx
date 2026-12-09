@@ -95,7 +95,6 @@
   }
 }
 
-/* Leaflet frosted-glass integration */
 .medsupply-leaflet {
   font-family: var(--font-sans);
   z-index: 0;
@@ -187,7 +186,6 @@
   color: #f1f5f9 !important;
 }
 
-/* Aligned sage-teal custom scrollbars with crisp upper/lower arrow buttons (Light & Dark) */
 *::-webkit-scrollbar {
   width: 11px;
   height: 11px;
@@ -286,4 +284,3 @@
 .dark *::-webkit-scrollbar-button:single-button:horizontal:increment {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M7.5 5L3 8.2V1.8L7.5 5Z' fill='%235eead4'/%3E%3C/svg%3E");
 }
-

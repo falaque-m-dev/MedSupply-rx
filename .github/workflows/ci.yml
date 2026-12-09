@@ -22,10 +22,13 @@ jobs:
         run: npm ci
 
       - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
         run: npm run lint
 
-      - name: Unit and API tests
+      - name: Unit, API, and Component Tests
         run: npm test
 
-      - name: Production build
-        run: npm run build
+      - name: Production Client & Server Build
+        run: npm run build && npm run build:server

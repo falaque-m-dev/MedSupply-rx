@@ -72,7 +72,10 @@ export const InventoryLedger: React.FC<InventoryLedgerProps> = ({
     setSearch(initialSearch);
   }, [initialSearch]);
 
-  const facilityMap = new Map<string, Facility>(facilities.map((f) => [f.id, f]));
+  const facilityMap = useMemo(
+    () => new Map<string, Facility>(facilities.map((f) => [f.id, f])),
+    [facilities]
+  );
 
   const filteredForecasts = useMemo(() => {
     const matching = forecasts.filter((f) => {
@@ -94,8 +97,6 @@ export const InventoryLedger: React.FC<InventoryLedgerProps> = ({
       return true;
     });
 
-    // Place the highest-priority row for each of the 8 everyday/supplementary SKUs at the very top (rows 1..8),
-    // followed by extra facility rows of those 8 SKUs, then remaining hospital medicines.
     const bestRowPerPrioritySku = new Map<string, ForecastResult>();
     for (const row of matching) {
       if (!PRIORITY_INDEX.has(row.sku)) continue;
@@ -122,7 +123,7 @@ export const InventoryLedger: React.FC<InventoryLedgerProps> = ({
       .sort((a, b) => a.daysUntilStockout - b.daysUntilStockout);
 
     return [...topEightRows, ...extraPriorityRows, ...otherRows];
-  }, [forecasts, selectedFacilityId, allowedFacilityIds, riskFilter, search, facilities]);
+  }, [forecasts, selectedFacilityId, allowedFacilityIds, riskFilter, search, facilityMap]);
 
   const incompleteBatches = batches.filter(
     (b) =>
@@ -398,7 +399,6 @@ export const InventoryLedger: React.FC<InventoryLedgerProps> = ({
         </div>
       </div>
 
-      {/* Unverified Clinic Records */}
       <div className="bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/70 dark:border-white/10 shadow-[0_8px_32px_rgba(12,38,34,0.08)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)] rounded-3xl overflow-hidden">
         <div className="p-5 border-b border-teal-950/10 dark:border-white/10 flex items-center justify-between gap-4">
           <div className="flex items-start gap-2.5">

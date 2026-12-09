@@ -40,12 +40,8 @@ export class SupplyStateStore {
     string,
     { status: DecisionProposal['status']; executionPacket?: ExecutionPacket }
   >();
-
-  // Snapshot cache: invalidated on every mutation to avoid recomputing the
-  // forecast + optimization pipeline for repeated reads.
+  private cryoRoutePrevActive = new Map<string, boolean>();
   private cachedSnapshot: NetworkSnapshot | null = null;
-
-  // Cumulative simulation impact counters
   private currentSimDate = SIM_DATE;
   private stockoutsPrevented = 0;
   private expiryWastageSaved = 0;
@@ -71,6 +67,7 @@ export class SupplyStateStore {
     this.clinicalSignals = structuredClone(SEED_SIGNALS);
     this.executedPackets = [];
     this.decisionStatusOverrides.clear();
+    this.cryoRoutePrevActive.clear();
     this.stockoutsPrevented = 0;
     this.expiryWastageSaved = 0;
     this.approvedFulfillmentHours = [];
@@ -329,11 +326,18 @@ export class SupplyStateStore {
     }
     target.active = !target.active;
 
-    // Update cold-chain route flags visually when cold_chain_offline is active
     if (scenarioId === 'cold_chain_offline') {
       for (const r of this.routes) {
         if (r.coldChainCapable && r.carrierLabel.toLowerCase().includes('cryo')) {
-          r.active = !target.active;
+          if (target.active) {
+            if (!this.cryoRoutePrevActive.has(r.id)) {
+              this.cryoRoutePrevActive.set(r.id, r.active);
+            }
+            r.active = false;
+          } else {
+            r.active = this.cryoRoutePrevActive.get(r.id) ?? true;
+            this.cryoRoutePrevActive.delete(r.id);
+          }
         }
       }
     }
@@ -398,7 +402,12 @@ export class SupplyStateStore {
     const hardGuardRules = new Set([
       'DATA_CONFIDENCE_GUARD',
       ...(chosenOption.kind === 'inter_facility_transfer'
-        ? ['COLD_CHAIN_COMPATIBILITY', 'TRANSIT_SHELF_LIFE']
+        ? [
+            'COLD_CHAIN_COMPATIBILITY',
+            'DONOR_SAFETY_FLOOR',
+            'TRANSIT_SHELF_LIFE',
+            'FEFO_WASTE_SHIFT_GUARD',
+          ]
         : []),
     ]);
     const failedGuards = proposal.complianceChecks.filter(
@@ -412,6 +421,16 @@ export class SupplyStateStore {
       );
     }
 
+    if (
+      chosenOption.kind === 'therapeutic_substitution' &&
+      chosenOption.substitutionDetail?.requiresPharmacistSignOff &&
+      !/pharm|dr\.|clinical/i.test(approverName.trim())
+    ) {
+      throw new Error(
+        'Approval blocked by safety guardrails: therapeutic substitution requires pharmacist/clinician sign-off.'
+      );
+    }
+
     const packet = buildExecutionPacket(
       proposal,
       optionKind,
@@ -420,7 +439,6 @@ export class SupplyStateStore {
       selectedVendorName
     );
 
-    // Mutate live inventory ledger so subsequent forecasts & graph reflect the execution
     if (packet.type === 'TRANSFER_MANIFEST' && packet.legs && packet.legs.length > 0) {
       const legs = packet.legs;
       for (const leg of legs) {
@@ -485,7 +503,6 @@ export class SupplyStateStore {
         remainingToConsume -= deduct;
       }
 
-      // Credit equivalent primary coverage batch for simulation continuity
       this.batches.push({
         id: `bat-sub-${Date.now().toString(36)}`,
         facilityId: proposal.targetFacilityId,
@@ -501,7 +518,7 @@ export class SupplyStateStore {
         receivedDate: this.currentSimDate,
       });
     } else if (packet.type === 'PURCHASE_ORDER' && packet.procurementDetail) {
-      // Expedited PO adds incoming guaranteed supply stock
+
       this.batches.push({
         id: `bat-po-${Date.now().toString(36)}`,
         facilityId: proposal.targetFacilityId,
@@ -581,4 +598,3 @@ export class SupplyStateStore {
     return this.getSnapshot();
   }
 }
-

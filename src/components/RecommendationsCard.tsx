@@ -159,7 +159,6 @@ export const RecommendationsCard: React.FC<RecommendationsCardProps> = ({
   const listItems = useMemo<RecommendationListItem[]>(() => {
     const items: RecommendationListItem[] = [];
 
-    // 1. Active Digital Twin shock scenario notifications (reflecting active demo/scenario)
     for (const sc of scenarios) {
       if (!sc.active) continue;
       if (selectedFacilityId && sc.affectedFacilityId && sc.affectedFacilityId !== selectedFacilityId) {
@@ -192,12 +191,10 @@ export const RecommendationsCard: React.FC<RecommendationsCardProps> = ({
       });
     }
 
-    // 2. All pending AI recommendations sorted by urgency
     for (const prop of pending) {
       items.push(describeProposalItem(prop, onSelectProposal, onViewTransferRoute));
     }
 
-    // 3. Active clinical / demo advisories
     for (const sig of clinicalSignals) {
       if (!sig.active) continue;
       if (sig.facilityId !== 'all') {

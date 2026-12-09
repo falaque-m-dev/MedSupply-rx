@@ -41,7 +41,7 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
         copyTimerRef.current = null;
       }, 1800);
     } catch {
-      // Clipboard API may be blocked in restricted iframe contexts
+      setCopied(false);
     }
   };
 
@@ -51,19 +51,24 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="packet-modal-title"
-        onClick={onClose}
-        className="fixed inset-0 z-50 flex items-center justify-center bg-teal-950/35 dark:bg-black/65 backdrop-blur-md p-4"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4"
       >
+        <button
+          type="button"
+          aria-label="Close execution packet dialog"
+          tabIndex={-1}
+          onClick={onClose}
+          className="fixed inset-0 bg-teal-950/35 dark:bg-black/65 backdrop-blur-md cursor-default"
+        />
         <motion.div
           ref={dialogRef}
           data-print-root
           tabIndex={-1}
-          onClick={(e) => e.stopPropagation()}
           initial={{ opacity: 0, scale: 0.98, y: 8 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.98, y: 8 }}
           transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-          className="bg-white/90 dark:bg-[#0d1f1d]/90 backdrop-blur-2xl border border-white/80 dark:border-white/15 shadow-2xl rounded-3xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden text-teal-950 dark:text-slate-100"
+          className="relative z-10 bg-white/90 dark:bg-[#0d1f1d]/90 backdrop-blur-2xl border border-white/80 dark:border-white/15 shadow-2xl rounded-3xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden text-teal-950 dark:text-slate-100"
         >
           <div className="px-6 py-4 border-b border-teal-950/10 dark:border-white/10 flex items-center justify-between gap-4">
             <div className="flex items-center gap-2.5 min-w-0">

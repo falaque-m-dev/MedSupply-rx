@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { AddressInfo } from 'node:net';
-import test from 'node:test';
+import { test } from 'vitest';
 import { NetworkSnapshot } from '../../shared/types.ts';
 import { createApiApp } from '../app.ts';
 
@@ -26,7 +26,6 @@ test('API integration: snapshot, shock toggle, batch verify, and proposal approv
     assert.equal(snap.facilities.length, 19);
     assert.ok(snap.proposals.length >= 2);
 
-    // Toggle dengue scenario
     const shockRes = await fetch(`${baseUrl}/api/scenarios/dengue_cluster/toggle`, {
       method: 'POST',
     });
@@ -37,7 +36,6 @@ test('API integration: snapshot, shock toggle, batch verify, and proposal approv
       true
     );
 
-    // Verify incomplete batch at Valley Clinic
     const verifyRes = await fetch(`${baseUrl}/api/batches/bat-d-cef-inc/verify`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -49,7 +47,6 @@ test('API integration: snapshot, shock toggle, batch verify, and proposal approv
     assert.equal(verifiedBatch?.batchNumber, 'CEF-VAL-882');
     assert.equal(verifiedBatch?.confidenceScore, 1);
 
-    // Approve first pending proposal
     const pending = afterVerify.proposals.find((p) => p.status === 'pending')!;
     const approveRes = await fetch(`${baseUrl}/api/proposals/${pending.id}/approve`, {
       method: 'POST',
@@ -67,7 +64,6 @@ test('API integration: snapshot, shock toggle, batch verify, and proposal approv
     assert.ok(approveJson.packet.packetId);
     assert.equal(approveJson.snapshot.executedPackets.length, 1);
 
-    // Validation check on short signal note
     const badSignalRes = await fetch(`${baseUrl}/api/signals/parse`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -84,7 +80,6 @@ test('API integration: simulation clock, stock adjust, quarantine, vendor quotes
     const snap = (await resetRes.json()) as NetworkSnapshot;
     const startDate = snap.currentSimDate;
 
-    // 1. Advance simulation day
     const dayRes = await fetch(`${baseUrl}/api/network/advance-day`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -94,7 +89,6 @@ test('API integration: simulation clock, stock adjust, quarantine, vendor quotes
     const afterDay = (await dayRes.json()) as NetworkSnapshot;
     assert.notEqual(afterDay.currentSimDate, startDate);
 
-    // 2. Manual simulated stock adjustment
     const targetForecast = afterDay.forecasts[0];
     const adjRes = await fetch(`${baseUrl}/api/inventory/adjust`, {
       method: 'POST',
@@ -114,7 +108,6 @@ test('API integration: simulation clock, stock adjust, quarantine, vendor quotes
     assert.ok(updatedForecast);
     assert.ok(updatedForecast.currentStock <= targetForecast.currentStock);
 
-    // 3. Quarantine an incomplete/near-expiry batch
     const candidateBatch = afterAdj.batches.find((b) => !b.quarantined && b.quantity > 0)!;
     const quarRes = await fetch(`${baseUrl}/api/batches/${candidateBatch.id}/quarantine`, {
       method: 'POST',
@@ -128,7 +121,6 @@ test('API integration: simulation clock, stock adjust, quarantine, vendor quotes
       true
     );
 
-    // 4. Multi-vendor quote selection on emergency procurement PO
     const propWithQuotes = afterQuar.proposals.find((p) => {
       const po = p.options.find((o) => o.kind === 'emergency_procurement');
       return (
@@ -162,7 +154,6 @@ test('API integration: simulation clock, stock adjust, quarantine, vendor quotes
     assert.equal(appJson.packet.type, 'PURCHASE_ORDER');
     assert.equal(appJson.packet.procurementDetail?.vendorName, chosenVendor);
 
-    // 5. Zero-fail AI fallback endpoints (works with or without GEMINI_API_KEY)
     const sigRes = await fetch(`${baseUrl}/api/signals/parse`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -207,9 +198,12 @@ test('API security: defensive headers, hidden framework header, and strict input
     assert.ok(healthRes.headers.get('permissions-policy'));
     const csp = healthRes.headers.get('content-security-policy') ?? '';
     assert.ok(csp.includes("default-src 'self'"), 'CSP should default to self');
-    assert.ok(csp.includes("frame-ancestors 'none'"), 'CSP should block framing');
+    assert.ok(
+      csp.includes("frame-ancestors 'self' https://aistudio.google.com"),
+      'CSP should restrict framing to self and AI Studio preview origins'
+    );
+    assert.equal(healthRes.headers.get('x-frame-options'), null);
 
-    // Reject out-of-range simulation day jumps
     const badDayRes = await fetch(`${baseUrl}/api/network/advance-day`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -217,7 +211,6 @@ test('API security: defensive headers, hidden framework header, and strict input
     });
     assert.equal(badDayRes.status, 400);
 
-    // Reject extreme or fractional stock adjustments
     const badAdjustRes = await fetch(`${baseUrl}/api/inventory/adjust`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -225,7 +218,6 @@ test('API security: defensive headers, hidden framework header, and strict input
     });
     assert.equal(badAdjustRes.status, 400);
 
-    // Reject malformed batch date format
     const badBatchRes = await fetch(`${baseUrl}/api/batches/bat-d-cef-inc/verify`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -233,7 +225,6 @@ test('API security: defensive headers, hidden framework header, and strict input
     });
     assert.equal(badBatchRes.status, 400);
 
-    // Sanitize overly long or malformed copilot history without crashing
     const longQRes = await fetch(`${baseUrl}/api/copilot`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

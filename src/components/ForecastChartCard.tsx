@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { TrendingDown } from 'lucide-react';
 import { ForecastResult, PRIORITY_MED_SKUS } from '../../shared/types';
 
@@ -10,6 +10,8 @@ interface ForecastChartCardProps {
 
 const LINE_COLORS = ['#dc2626', '#0f766e', '#475569'];
 const PRIORITY_SET = new Set<string>(PRIORITY_MED_SKUS);
+const CHART_DAYS = [0, 3, 7, 10, 14] as const;
+const CHART_DAY_LABELS = ['Today', '3 Days', '7 Days', '10 Days', '14 Days'] as const;
 
 function shortMedicineLabel(name: string): string {
   const base = name.split(' (')[0].trim();
@@ -67,7 +69,6 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
         ? forecasts.filter((f) => allowedFacilityIds.has(f.facilityId))
         : forecasts;
 
-    // Prioritize 3 distinct medicines from Dolo, Aspirin, Pan-D, ORS, Vit A/B/D, Cetirizine
     const prioritySorted = [...scoped]
       .filter((f) => PRIORITY_SET.has(f.sku))
       .sort((a, b) => a.daysUntilStockout - b.daysUntilStockout);
@@ -99,14 +100,14 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
     return chosen;
   }, [forecasts, selectedFacilityId, allowedFacilityIds]);
 
-  const days = [0, 3, 7, 10, 14];
-  const dayLabels = ['Today', '3 Days', '7 Days', '10 Days', '14 Days'];
+  const days = CHART_DAYS;
+  const dayLabels = CHART_DAY_LABELS;
 
   const seriesData = useMemo(() => {
     return topSeries.map((item, idx) => {
       const startCoverageDays = Math.max(1, item.daysUntilStockout);
       const maxScaleDays = 16;
-      const points = days.map((d) => {
+      const points = CHART_DAYS.map((d) => {
         const remainingDays = Math.max(0, startCoverageDays - d);
         const pct = Math.min(100, Math.round((remainingDays / maxScaleDays) * 100));
         const unitsLeft = Math.max(
@@ -135,8 +136,14 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
   const plotW = Math.max(120, width - padL - padR);
   const plotH = Math.max(100, height - padT - padB);
 
-  const xForIndex = (i: number) => padL + (i / (days.length - 1)) * plotW;
-  const yForPct = (pct: number) => padT + ((100 - pct) / 100) * plotH;
+  const xForIndex = useCallback(
+    (i: number) => padL + (i / (CHART_DAYS.length - 1)) * plotW,
+    [plotW]
+  );
+  const yForPct = useCallback(
+    (pct: number) => padT + ((100 - pct) / 100) * plotH,
+    [plotH]
+  );
 
   const buildSmoothPath = (pts: Array<{ x: number; y: number }>) => {
     if (pts.length === 0) return '';
@@ -166,7 +173,7 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
       y: yForPct(primaryRisk.points[idx].pct),
       daysLeft: primaryRisk.item.daysUntilStockout,
     };
-  }, [primaryRisk, width, height]);
+  }, [primaryRisk, xForIndex, yForPct]);
 
   return (
     <div className="bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/70 dark:border-white/10 shadow-[0_8px_32px_rgba(12,38,34,0.08)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)] rounded-3xl p-4 flex flex-col justify-between h-full">

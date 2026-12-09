@@ -61,7 +61,7 @@ export interface RouteEdge {
 
 export interface TherapeuticEquivalent {
   targetSku: string;
-  conversionRatio: number; // e.g., 2 means 2 units of targetSku = 1 unit of primary SKU
+  conversionRatio: number;
   equivalenceNote: string;
   requiresPharmacistSignOff: boolean;
 }
@@ -86,11 +86,11 @@ export interface InventoryBatch {
   sku: string;
   batchNumber: string | null;
   quantity: number;
-  expiryDate: string | null; // YYYY-MM-DD or null if missing in clinic record
+  expiryDate: string | null;
   daysToExpiry: number;
   imputedExpiry: boolean;
   missingFields: string[];
-  confidenceScore: number; // 0..1
+  confidenceScore: number;
   coldChainVerified: boolean;
   receivedDate: string;
   quarantined?: boolean;
@@ -99,7 +99,7 @@ export interface InventoryBatch {
 export interface ConsumptionRecord {
   facilityId: string;
   sku: string;
-  dailySeries: Array<number | null>; // 21-day history; nulls indicate missing clinic logs
+  dailySeries: Array<number | null>;
 }
 
 export interface ClinicalContextSignal {
@@ -139,11 +139,11 @@ export interface ForecastResult {
   effectiveDailyDemand: number;
   holtLinearLevel: number;
   holtLinearTrend: number;
-  trendVelocityPct: number; // day-over-day acceleration %
+  trendVelocityPct: number;
   forecastHorizon7d: number;
   confidenceInterval95: [number, number];
   daysUntilStockout: number;
-  confidenceScore: number; // 0..1 reflecting data completeness
+  confidenceScore: number;
   riskLevel: 'critical' | 'warning' | 'nominal';
   contextSignalsApplied: string[];
   imputationNotes: string[];
@@ -182,7 +182,7 @@ export interface TransferLeg {
 export interface OptimizationOption {
   kind: 'inter_facility_transfer' | 'therapeutic_substitution' | 'emergency_procurement';
   title: string;
-  score: number; // 0..100 weighted matrix score
+  score: number;
   estimatedCost: number;
   fulfillmentHours: number;
   wasteSavedValue: number;

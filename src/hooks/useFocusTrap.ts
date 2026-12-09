@@ -13,10 +13,6 @@ let scrollLockCount = 0;
 let previousBodyOverflow = '';
 const trapStack: symbol[] = [];
 
-/**
- * Traps keyboard focus inside a dialog, closes on Escape, restores focus to the
- * previously active element on unmount, and optionally locks body scrolling.
- */
 export function useFocusTrap<T extends HTMLElement>(
   containerRef: RefObject<T | null>,
   active: boolean,
