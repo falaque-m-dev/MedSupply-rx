@@ -1,6 +1,8 @@
 # MedSupply: Clinical Supply Chain & Inventory Balancing Intelligence
 
 **MedSupply** is a production ready clinical pharmacy operations and predictive supply chain intelligence platform built for hospital networks in **Hyderabad, Telangana** (`19` hospitals, clinics, and depots across `6` city zones). It detects medicine shortages days before shelves run empty, rescues near expiry inventory through First Expired First Out (FEFO) inter hospital cascade transfers, enforces `5` hard clinical safety guardrails before any dispatch, and generates printable execution manifests backed by live street routing.
+<img width="1906" height="935" alt="Screenshot 2026-12-10 033220" src="https://github.com/user-attachments/assets/703413f8-1498-41a4-bf88-57c1f40cc5ef" />
+
 
 ## 1. Challenge Vertical & Problem Statement Alignment
 
