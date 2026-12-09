@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Check, Copy, FileCheck2, Printer, X } from 'lucide-react';
 import { ExecutionPacket } from '../../shared/types';
@@ -14,18 +14,38 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
 }) => {
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    if (!packet) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [packet, onClose]);
+
   if (!packet) return null;
 
   const handleCopyJson = async () => {
-    await navigator.clipboard.writeText(JSON.stringify(packet, null, 2));
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(packet, null, 2));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard API may be blocked in restricted iframe contexts
+    }
   };
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-teal-950/35 dark:bg-black/65 backdrop-blur-md p-4">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="packet-modal-title"
+        onClick={onClose}
+        className="fixed inset-0 z-50 flex items-center justify-center bg-teal-950/35 dark:bg-black/65 backdrop-blur-md p-4"
+      >
         <motion.div
+          onClick={(e) => e.stopPropagation()}
           initial={{ opacity: 0, scale: 0.98, y: 8 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.98, y: 8 }}
@@ -36,7 +56,10 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
             <div className="flex items-center gap-2.5 min-w-0">
               <FileCheck2 className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0" />
               <div className="min-w-0">
-                <h3 className="text-base font-semibold text-teal-950 dark:text-white truncate">
+                <h3
+                  id="packet-modal-title"
+                  className="text-base font-semibold text-teal-950 dark:text-white truncate"
+                >
                   {packet.type === 'TRANSFER_MANIFEST'
                     ? 'Hospital Transfer Manifest'
                     : packet.type === 'SUBSTITUTION_ORDER'

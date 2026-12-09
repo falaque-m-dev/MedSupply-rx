@@ -9,10 +9,18 @@ import { supplyStore } from './engine/stateStore.ts';
 
 export function createApiApp() {
   const app = express();
+  app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+    next();
+  });
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', service: 'meridian-rx-intelligence' });
+    res.json({ status: 'ok', service: 'medsupply-hyderabad-intelligence' });
   });
 
   app.get('/api/network/snapshot', (_req, res) => {
@@ -24,21 +32,36 @@ export function createApiApp() {
   });
 
   app.post('/api/network/advance-day', (req, res) => {
-    const days = typeof req.body?.days === 'number' ? req.body.days : 1;
-    res.json(supplyStore.advanceDay(days));
+    const rawDays = req.body?.days;
+    if (
+      rawDays !== undefined &&
+      (typeof rawDays !== 'number' || !Number.isInteger(rawDays) || rawDays < 1 || rawDays > 7)
+    ) {
+      res.status(400).json({ error: 'days must be an integer between 1 and 7.' });
+      return;
+    }
+    res.json(supplyStore.advanceDay(rawDays ?? 1));
   });
 
   app.post('/api/inventory/adjust', (req, res) => {
-    const facilityId = typeof req.body?.facilityId === 'string' ? req.body.facilityId : '';
-    const sku = typeof req.body?.sku === 'string' ? req.body.sku : '';
+    const facilityId = typeof req.body?.facilityId === 'string' ? req.body.facilityId.trim() : '';
+    const sku = typeof req.body?.sku === 'string' ? req.body.sku.trim() : '';
     const deltaUnits = typeof req.body?.deltaUnits === 'number' ? req.body.deltaUnits : 0;
     const reason =
       typeof req.body?.reason === 'string' && req.body.reason.trim()
         ? req.body.reason.trim().slice(0, 120)
         : undefined;
 
-    if (!facilityId || !sku || deltaUnits === 0 || !Number.isFinite(deltaUnits)) {
-      res.status(400).json({ error: 'Valid facilityId, sku, and non-zero deltaUnits required.' });
+    if (
+      !facilityId ||
+      !sku ||
+      deltaUnits === 0 ||
+      !Number.isInteger(deltaUnits) ||
+      Math.abs(deltaUnits) > 5000
+    ) {
+      res.status(400).json({
+        error: 'Valid facilityId, sku, and non-zero integer deltaUnits (-5000..5000) required.',
+      });
       return;
     }
 
@@ -111,6 +134,20 @@ export function createApiApp() {
       return;
     }
 
+    if (vendorName && optionKind === 'emergency_procurement') {
+      const snapshot = supplyStore.getSnapshot();
+      const proposal = snapshot.proposals.find((p) => p.id === req.params.id);
+      const poOpt = proposal?.options.find((o) => o.kind === 'emergency_procurement');
+      const allowedVendors = new Set<string>([
+        ...(poOpt?.procurementDetail?.vendorName ? [poOpt.procurementDetail.vendorName] : []),
+        ...(poOpt?.procurementDetail?.vendorQuotes?.map((q) => q.vendorName) ?? []),
+      ]);
+      if (allowedVendors.size > 0 && !allowedVendors.has(vendorName)) {
+        res.status(400).json({ error: 'Selected vendorName does not match available supplier quotes.' });
+        return;
+      }
+    }
+
     try {
       const result = supplyStore.approveProposal(
         req.params.id,
@@ -153,7 +190,7 @@ export function createApiApp() {
 
   app.post('/api/batches/:id/verify', (req, res) => {
     const batchNumber =
-      typeof req.body?.batchNumber === 'string' ? req.body.batchNumber.trim() : '';
+      typeof req.body?.batchNumber === 'string' ? req.body.batchNumber.trim().slice(0, 40) : '';
     const expiryDate =
       typeof req.body?.expiryDate === 'string' ? req.body.expiryDate.trim() : '';
 
@@ -192,16 +229,29 @@ export function createApiApp() {
   app.post('/api/copilot', async (req, res) => {
     const question =
       typeof req.body?.question === 'string' ? req.body.question.trim() : '';
-    const history = Array.isArray(req.body?.history) ? req.body.history : [];
+    const rawHistory = Array.isArray(req.body?.history) ? req.body.history : [];
 
-    if (!question || question.length < 3) {
-      res.status(400).json({ error: 'Please enter a valid operational question.' });
+    if (!question || question.length < 3 || question.length > 600) {
+      res.status(400).json({
+        error: 'Please enter a valid operational question between 3 and 600 characters.',
+      });
       return;
     }
 
+    const sanitizedHistory: Array<{ role: 'user' | 'model'; text: string }> = rawHistory
+      .slice(-10)
+      .flatMap((entry: unknown) => {
+        if (!entry || typeof entry !== 'object') return [];
+        const record = entry as { role?: unknown; text?: unknown };
+        if (record.role !== 'user' && record.role !== 'model') return [];
+        if (typeof record.text !== 'string') return [];
+        const trimmedText = record.text.trim().slice(0, 600);
+        return trimmedText ? [{ role: record.role, text: trimmedText }] : [];
+      });
+
     try {
       const snapshot = supplyStore.getSnapshot();
-      const answer = await askSupplyCopilot(question, snapshot, history);
+      const answer = await askSupplyCopilot(question, snapshot, sanitizedHistory);
       res.json({ answer });
     } catch (err) {
       const status = (err as { statusCode?: number }).statusCode ?? 500;

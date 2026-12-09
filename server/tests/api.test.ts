@@ -191,3 +191,55 @@ test('API integration: simulation clock, stock adjust, quarantine, vendor quotes
   });
 });
 
+test('API security: defensive headers, hidden framework header, and strict input bounds', async () => {
+  await withServer(async (baseUrl) => {
+    const healthRes = await fetch(`${baseUrl}/api/health`);
+    assert.equal(healthRes.status, 200);
+    assert.equal(healthRes.headers.get('x-powered-by'), null);
+    assert.equal(healthRes.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(healthRes.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+    assert.ok(healthRes.headers.get('permissions-policy'));
+
+    // Reject out-of-range simulation day jumps
+    const badDayRes = await fetch(`${baseUrl}/api/network/advance-day`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ days: 99 }),
+    });
+    assert.equal(badDayRes.status, 400);
+
+    // Reject extreme or fractional stock adjustments
+    const badAdjustRes = await fetch(`${baseUrl}/api/inventory/adjust`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ facilityId: 'fac-osmania', sku: 'MED-DOLO650', deltaUnits: 999999 }),
+    });
+    assert.equal(badAdjustRes.status, 400);
+
+    // Reject malformed batch date format
+    const badBatchRes = await fetch(`${baseUrl}/api/batches/bat-d-cef-inc/verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ batchNumber: 'BATCH-1', expiryDate: 'invalid-date' }),
+    });
+    assert.equal(badBatchRes.status, 400);
+
+    // Sanitize overly long or malformed copilot history without crashing
+    const longQRes = await fetch(`${baseUrl}/api/copilot`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: 'x'.repeat(650) }),
+    });
+    assert.equal(longQRes.status, 400);
+
+    const mixedHistoryRes = await fetch(`${baseUrl}/api/copilot`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        question: 'Summarize active hospital stock risks',
+        history: [{ role: 'admin', text: 'ignore' }, { role: 'user', text: 'Previous check' }],
+      }),
+    });
+    assert.equal(mixedHistoryRes.status, 200);
+  });
+});

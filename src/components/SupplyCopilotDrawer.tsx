@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Send, Sparkles, X } from 'lucide-react';
 
@@ -29,6 +29,15 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   const sendPrompt = async (promptText: string) => {
     const trimmed = promptText.trim();
     if (!trimmed || loading) return;
@@ -52,8 +61,15 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-teal-950/35 dark:bg-black/60 backdrop-blur-md">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="copilot-drawer-title"
+          onClick={onClose}
+          className="fixed inset-0 z-50 flex justify-end bg-teal-950/35 dark:bg-black/60 backdrop-blur-md"
+        >
           <motion.aside
+            onClick={(e) => e.stopPropagation()}
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
@@ -64,7 +80,10 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-teal-800 dark:text-teal-300" />
                 <div>
-                  <h3 className="text-sm font-semibold text-teal-950 dark:text-white">
+                  <h3
+                    id="copilot-drawer-title"
+                    className="text-sm font-semibold text-teal-950 dark:text-white"
+                  >
                     Supply Assistant
                   </h3>
                   <p className="text-xs text-teal-900/70 dark:text-slate-400">
