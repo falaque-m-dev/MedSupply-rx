@@ -75,13 +75,6 @@ flowchart LR
     Health --> Runtime
 ```
 
-### How a Production Grade Deployment Looks in Practice
-
-1. **Modular Backend & Clean Frontend Separation:** API concerns are cleanly split across middleware (`server/middleware/security.ts`, `server/middleware/sessionStore.ts`) and domain routers (`server/routes/networkRoutes.ts`, `inventoryRoutes.ts`, `proposalRoutes.ts`, `aiRoutes.ts`), while frontend logic separates hooks (`useTheme`, `useNetworkState`, `useLiveDemo`, `useFocusTrap`), map/geo utilities (`src/utils/geo/*`), layout panels (`src/components/layout/*`), and map widgets (`src/components/map/*`).
-2. **Stateless Container Build:** The `Dockerfile` uses a two stage `node:22-alpine` build. Stage 1 compiles the React single page application (`vite build` with split vendor and Leaflet chunks) and bundles `server.ts` into a zero transpiler ESM artifact (`dist-server/server.mjs` at roughly `145 KB`). Stage 2 installs only production `dependencies` (`npm ci --omit=dev`), copies only `dist/` and `dist-server/`, drops privileges to `USER node`, and runs an internal HTTP readiness check against `/api/health`.
-3. **Environment Controlled Edge Hardening:** Locally over Docker HTTP (`http://localhost:3000`), `TRUST_PROXY=false` blocks `X-Forwarded-For` header spoofing and `FORCE_HTTPS=false` avoids breaking local HTTP assets. Behind TLS termination in production (Nginx, Caddy, Cloudflare, AWS ALB, or Google Cloud Run), setting `TRUST_PROXY=true` and `FORCE_HTTPS=true` enables accurate per client IP rate limiting behind proxies and enforces strict HTTPS asset upgrades.
-4. **Production Upgrade Path Beyond the Digital Twin:** To keep submissions reproducible and zero config for reviewers, state currently lives in per session `SupplyStateStore` instances (`MAX_SESSIONS = 200` with LRU eviction) seeded with realistic Hyderabad data. Moving into live hospital ERP production requires only replacing the in memory store with PostgreSQL or Firestore persistence, wiring clinical OIDC/SSO authentication in place of the demo approver identity, and forwarding approved execution packets to hospital warehouse dispatch webhooks.
-
 ## 3. Algorithmic & AI Logic (`server/engine` & `server/ai`)
 
 ### A. Predictive Demand & Record Imputation Engine (`server/engine/forecaster.ts`)
