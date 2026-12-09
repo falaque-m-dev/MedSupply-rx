@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { TrendingDown } from 'lucide-react';
 import { ForecastResult, PRIORITY_MED_SKUS } from '../../shared/types';
 
@@ -28,6 +28,37 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
   allowedFacilityIds,
 }) => {
   const [hoveredDay, setHoveredDay] = useState<number | null>(null);
+  const chartWrapRef = useRef<HTMLDivElement | null>(null);
+  const [chartSize, setChartSize] = useState({ width: 420, height: 240 });
+
+  useEffect(() => {
+    const el = chartWrapRef.current;
+    if (!el) return;
+
+    const updateSize = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const nextW = Math.max(260, Math.round(rect.width));
+        const nextH = Math.max(185, Math.round(rect.height));
+        setChartSize((prev) =>
+          prev.width === nextW && prev.height === nextH
+            ? prev
+            : { width: nextW, height: nextH }
+        );
+      }
+    };
+
+    updateSize();
+
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', updateSize);
+      return () => window.removeEventListener('resize', updateSize);
+    }
+
+    const observer = new ResizeObserver(() => updateSize());
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const topSeries = useMemo(() => {
     const scoped = selectedFacilityId
@@ -95,14 +126,14 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
 
   const primaryRisk = seriesData[0];
 
-  const width = 460;
-  const height = 215;
+  const width = chartSize.width;
+  const height = chartSize.height;
   const padL = 34;
   const padR = 20;
-  const padT = 22;
+  const padT = 26;
   const padB = 28;
-  const plotW = width - padL - padR;
-  const plotH = height - padT - padB;
+  const plotW = Math.max(120, width - padL - padR);
+  const plotH = Math.max(100, height - padT - padB);
 
   const xForIndex = (i: number) => padL + (i / (days.length - 1)) * plotW;
   const yForPct = (pct: number) => padT + ((100 - pct) / 100) * plotH;
@@ -135,10 +166,10 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
       y: yForPct(primaryRisk.points[idx].pct),
       daysLeft: primaryRisk.item.daysUntilStockout,
     };
-  }, [primaryRisk]);
+  }, [primaryRisk, width, height]);
 
   return (
-    <div className="bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/70 dark:border-white/10 shadow-[0_8px_32px_rgba(12,38,34,0.08)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)] rounded-3xl p-5 flex flex-col justify-between h-full">
+    <div className="bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/70 dark:border-white/10 shadow-[0_8px_32px_rgba(12,38,34,0.08)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)] rounded-3xl p-4 flex flex-col justify-between h-full">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-full bg-teal-900/10 dark:bg-teal-400/15 flex items-center justify-center">
@@ -164,13 +195,16 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
         </div>
       </div>
 
-      <div className="mt-3 relative rounded-2xl bg-white/55 dark:bg-black/25 border border-white/70 dark:border-white/10 p-2">
-        <svg
-          viewBox={`0 0 ${width} ${height}`}
-          className="w-full h-auto block select-none"
-          role="img"
-          aria-label="14-day medicine stockout forecast chart"
-        >
+      <div className="mt-2.5 flex-1 min-h-[210px] max-h-[340px] flex flex-col relative rounded-2xl bg-white/55 dark:bg-black/25 border border-white/70 dark:border-white/10 p-2">
+        <div ref={chartWrapRef} className="flex-1 w-full min-h-[195px] relative">
+          <svg
+            width="100%"
+            height="100%"
+            viewBox={`0 0 ${width} ${height}`}
+            className="absolute inset-0 w-full h-full block select-none"
+            role="img"
+            aria-label="14-day medicine stockout forecast chart"
+          >
           <defs>
             <linearGradient id="glass-area-grad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#0f766e" stopOpacity="0.24" />
@@ -259,9 +293,12 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
           {riskCalloutPt && (
             <g
               transform={`translate(${Math.min(
-                width - 145,
-                Math.max(padL + 60, riskCalloutPt.x)
-              )}, ${Math.max(36, riskCalloutPt.y - 26)})`}
+                width - 68,
+                Math.max(padL + 64, riskCalloutPt.x)
+              )}, ${Math.min(
+                padT + plotH - 18,
+                Math.max(28, riskCalloutPt.y - 26)
+              )})`}
             >
               <rect
                 x="-64"
@@ -288,7 +325,8 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
               </text>
             </g>
           )}
-        </svg>
+          </svg>
+        </div>
       </div>
 
       <div className="pt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-teal-900/75 dark:text-slate-400">

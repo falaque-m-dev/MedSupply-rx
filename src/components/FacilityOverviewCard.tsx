@@ -772,8 +772,8 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
   };
 
   return (
-    <div className="bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/70 dark:border-white/10 shadow-[0_8px_32px_rgba(12,38,34,0.08)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)] rounded-3xl p-5 flex flex-col justify-between h-full">
-      <div className="space-y-2.5 relative z-20">
+    <div className="bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/70 dark:border-white/10 shadow-[0_8px_32px_rgba(12,38,34,0.08)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)] rounded-3xl p-4 flex flex-col justify-between h-full">
+      <div className="space-y-2 relative z-20">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-full bg-teal-900/10 dark:bg-teal-400/15 flex items-center justify-center">
@@ -906,7 +906,7 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
       <div className="mt-2 relative rounded-2xl bg-white/60 dark:bg-black/30 border border-white/75 dark:border-white/10 overflow-hidden">
         <div
           ref={mapContainerRef}
-          className="medsupply-leaflet w-full h-[235px]"
+          className="medsupply-leaflet w-full h-[180px]"
           aria-label="Interactive area-isolated Hyderabad hospital Leaflet map"
         />
 
@@ -962,42 +962,76 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
 
       {/* Compact Directions & Route Card OR Area-Synced Hospital List */}
       {activeRoute ? (
-        <div className="mt-2.5 p-3 rounded-2xl bg-white/85 dark:bg-[#091c1a]/90 border border-teal-700/20 dark:border-teal-400/25 space-y-2">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-teal-950 dark:text-white truncate">
-                <RouteIcon className="w-3.5 h-3.5 text-teal-700 dark:text-teal-300 shrink-0" />
-                <span className="truncate">{activeRoute.title}</span>
-              </div>
-              <div className="text-[11px] font-mono tabular-nums text-teal-800 dark:text-teal-300 mt-0.5">
-                {activeRoute.distanceKm} km · {activeRoute.driveMinutes} mins via{' '}
-                {activeRoute.viaLabel}
-              </div>
-              <div className="mt-1.5 space-y-0.5 rounded-xl bg-teal-950/[0.04] dark:bg-white/[0.04] px-2.5 py-1.5 text-[10.5px] leading-snug">
-                <div className="truncate text-teal-900/80 dark:text-slate-300">
-                  <span className="font-semibold text-sky-700 dark:text-sky-300">From:</span>{' '}
-                  {activeRoute.resolvedOriginAddress}
-                </div>
-                <div className="truncate text-teal-950 dark:text-slate-100">
-                  <span className="font-semibold text-emerald-700 dark:text-emerald-300">To:</span>{' '}
-                  {activeRoute.resolvedDestinationAddress}
-                </div>
-              </div>
+        <div className="mt-2 p-2.5 rounded-2xl bg-white/85 dark:bg-[#091c1a]/90 border border-teal-700/20 dark:border-teal-400/25 space-y-1.5 max-h-40 overflow-y-auto">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-teal-950 dark:text-white min-w-0">
+              <RouteIcon className="w-3.5 h-3.5 text-teal-700 dark:text-teal-300 shrink-0" />
+              <span className="truncate">{activeRoute.title}</span>
             </div>
-            <button
-              type="button"
-              aria-label="Close directions"
-              onClick={() => {
-                routeReqIdRef.current++;
-                onSetActiveRoute(null);
-              }}
-              className="p-1 rounded-lg text-teal-900/60 dark:text-slate-400 hover:bg-teal-950/10 dark:hover:bg-white/10 shrink-0"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              {activeRoute.proposalId && onReviewProposal && (
+                <button
+                  type="button"
+                  onClick={() => onReviewProposal(activeRoute.proposalId!)}
+                  className="px-2 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[10.5px] font-medium inline-flex items-center gap-1 whitespace-nowrap transition-colors cursor-pointer"
+                >
+                  <CheckCircle2 className="w-3 h-3" />
+                  Approve
+                </button>
+              )}
+              <a
+                href={activeRoute.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Open route in Google Maps"
+                className="px-2.5 py-1 rounded-lg bg-[#0b2824] dark:bg-teal-600 hover:bg-[#123d37] dark:hover:bg-teal-500 text-white text-[10.5px] font-medium inline-flex items-center gap-1 whitespace-nowrap transition-colors"
+              >
+                <span>Google Maps</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+              <button
+                type="button"
+                aria-label="Close directions"
+                onClick={() => {
+                  routeReqIdRef.current++;
+                  onSetActiveRoute(null);
+                }}
+                className="p-1 rounded-lg text-teal-900/60 dark:text-slate-400 hover:bg-teal-950/10 dark:hover:bg-white/10 shrink-0 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
 
-          <ol className="space-y-1 text-[11px] text-teal-950/85 dark:text-slate-200">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono tabular-nums text-teal-800 dark:text-teal-300">
+            <span className="truncate">
+              {activeRoute.distanceKm} km · {activeRoute.driveMinutes} mins via{' '}
+              {activeRoute.viaLabel}
+            </span>
+            <a
+              href={activeRoute.googleMapsPinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[10px] text-teal-800/80 dark:text-teal-300/80 hover:underline whitespace-nowrap shrink-0"
+            >
+              {activeRoute.isLiveRoadRoute ? 'Live · ' : ''}
+              {activeRoute.destination.lat.toFixed(4)}°N, {activeRoute.destination.lng.toFixed(4)}°E
+            </a>
+          </div>
+
+          <div className="space-y-0.5 rounded-xl bg-teal-950/[0.04] dark:bg-white/[0.04] px-2.5 py-1.5 text-[10.5px] leading-snug">
+            <div className="truncate text-teal-900/80 dark:text-slate-300">
+              <span className="font-semibold text-sky-700 dark:text-sky-300">From:</span>{' '}
+              {activeRoute.resolvedOriginAddress}
+            </div>
+            <div className="truncate text-teal-950 dark:text-slate-100">
+              <span className="font-semibold text-emerald-700 dark:text-emerald-300">To:</span>{' '}
+              {activeRoute.resolvedDestinationAddress}
+            </div>
+          </div>
+
+          <ol className="space-y-1 text-[11px] text-teal-950/85 dark:text-slate-200 pt-0.5">
             {activeRoute.steps.map((step, idx) => (
               <li key={idx} className="flex items-start justify-between gap-2 leading-snug">
                 <span className="min-w-0">
@@ -1012,42 +1046,9 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
               </li>
             ))}
           </ol>
-
-          <div className="pt-1.5 border-t border-teal-950/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
-            {activeRoute.proposalId && onReviewProposal ? (
-              <button
-                type="button"
-                onClick={() => onReviewProposal(activeRoute.proposalId!)}
-                className="px-2.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap"
-              >
-                <CheckCircle2 className="w-3 h-3" />
-                Approve Plan
-              </button>
-            ) : (
-              <a
-                href={activeRoute.googleMapsPinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[10px] font-mono text-teal-800 dark:text-teal-300 hover:underline whitespace-nowrap"
-              >
-                {activeRoute.isLiveRoadRoute ? 'Live street route · ' : ''}
-                {activeRoute.destination.lat.toFixed(4)}°N, {activeRoute.destination.lng.toFixed(4)}°E
-              </a>
-            )}
-
-            <a
-              href={activeRoute.googleMapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-3 py-1.5 rounded-xl bg-[#0b2824] dark:bg-teal-600 hover:bg-[#123d37] dark:hover:bg-teal-500 text-white text-[11px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
-            >
-              Open in Google Maps
-              <ExternalLink className="w-3 h-3" />
-            </a>
-          </div>
         </div>
       ) : (
-        <div className="mt-2.5 space-y-1.5">
+        <div className="mt-2 space-y-1.5">
           <div className="flex items-center justify-between px-0.5 text-[10.5px] font-medium text-teal-900/70 dark:text-slate-400">
             <span>
               Showing {matchingList.length}{' '}
@@ -1056,7 +1057,7 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
             </span>
           </div>
 
-          <div className="space-y-1 max-h-36 overflow-y-auto pr-1.5">
+          <div className="space-y-1 max-h-24 overflow-y-auto pr-1.5">
             {matchingList.map((item) => {
               const selected = selectedFacilityId === item.facility.id;
               const statusDot =

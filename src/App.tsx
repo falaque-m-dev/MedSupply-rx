@@ -1079,15 +1079,15 @@ export default function App() {
 
               {activeTab === 'dashboard' && (
                 <div className="space-y-6">
-                  <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
-                    <div data-tour-id="tour-forecast-chart" className="xl:col-span-4 rounded-3xl">
+                  <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+                    <div data-tour-id="tour-forecast-chart" className="xl:col-span-4 rounded-3xl h-full min-w-0">
                       <ForecastChartCard
                         forecasts={snapshot.forecasts}
                         selectedFacilityId={selectedFacilityId}
                         allowedFacilityIds={allowedFacilityIds}
                       />
                     </div>
-                    <div data-tour-id="tour-network-map" className="xl:col-span-4 rounded-3xl">
+                    <div data-tour-id="tour-network-map" className="xl:col-span-4 rounded-3xl h-full min-w-0">
                       <FacilityOverviewCard
                         facilities={snapshot.facilities}
                         routes={snapshot.routes}
@@ -1108,9 +1108,11 @@ export default function App() {
                         onViewTransferRoute={handleShowTransferRoute}
                       />
                     </div>
-                    <div data-tour-id="tour-recommendations" className="xl:col-span-4 rounded-3xl">
+                    <div data-tour-id="tour-recommendations" className="xl:col-span-4 rounded-3xl h-full min-w-0">
                       <RecommendationsCard
                         proposals={snapshot.proposals}
+                        scenarios={snapshot.scenarios}
+                        clinicalSignals={snapshot.clinicalSignals}
                         selectedFacilityId={selectedFacilityId}
                         allowedFacilityIds={allowedFacilityIds}
                         onSelectProposal={(prop) => setSelectedProposal(prop)}
