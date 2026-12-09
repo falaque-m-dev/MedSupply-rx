@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
+import { MAX_CSV_ROWS, parseClinicBatchCsv } from '../engine/csv.ts';
 import { MinHeap, SupplyGraph } from '../engine/dataStructures.ts';
 import {
   holtLinearForecast,
   imputeConsumptionSeries,
   sanitizeBatch,
 } from '../engine/forecaster.ts';
-import { SEED_FACILITIES, SEED_ROUTES, SIM_DATE } from '../engine/seedData.ts';
+import { SEED_CATALOG, SEED_FACILITIES, SEED_ROUTES, SIM_DATE } from '../engine/seedData.ts';
 import { SupplyStateStore } from '../engine/stateStore.ts';
 
 test('MinHeap maintains strict ascending FEFO order', () => {
@@ -261,4 +262,71 @@ test('Therapeutic substitution requires clinical pharmacist sign-off and cold ou
   for (const [id, wasActive] of initialCryoActive) {
     assert.equal(restored.routes.find((r) => r.id === id)?.active, wasActive);
   }
+});
+
+test('CSV batch importer validates schema, applies 18-day safety floor to incomplete rows, and rejects bad data', () => {
+  const store = new SupplyStateStore();
+  const before = store.getSnapshot();
+
+  const csvPayload = [
+    'facility,sku,quantity,batchNumber,expiryDate,coldChainVerified',
+    'HYD-D,MED-ORS,75,,,true',
+    'HYD-F,MED-DOLO650,150,DOL-CSV-101,2027-07-01,true',
+  ].join('\n');
+
+  const result = store.importBatchesFromCsv(csvPayload);
+  assert.equal(result.importedCount, 2);
+  assert.equal(result.flaggedCount, 1);
+  assert.equal(
+    result.snapshot.kpis.incompleteRecordsGuarded,
+    before.kpis.incompleteRecordsGuarded + 1
+  );
+  assert.equal(result.snapshot.auditLog[0]?.action, 'CSV_BATCH_IMPORTED');
+
+  const parsed = parseClinicBatchCsv(csvPayload, SEED_FACILITIES, SEED_CATALOG, SIM_DATE);
+  assert.equal(parsed.batches[0].imputedExpiry, true);
+  assert.equal(parsed.batches[0].daysToExpiry, 18);
+  assert.equal(parsed.batches[1].confidenceScore, 1);
+
+  assert.throws(
+    () =>
+      parseClinicBatchCsv(
+        'facility,sku,quantity\nUNKNOWN,MED-ORS,20',
+        SEED_FACILITIES,
+        SEED_CATALOG,
+        SIM_DATE
+      ),
+    /unknown facility/i
+  );
+
+  assert.throws(
+    () =>
+      parseClinicBatchCsv(
+        'facility,sku,quantity\nHYD-D,MED-FAKE,20',
+        SEED_FACILITIES,
+        SEED_CATALOG,
+        SIM_DATE
+      ),
+    /unknown medicine SKU/i
+  );
+
+  assert.throws(
+    () =>
+      parseClinicBatchCsv(
+        'facility,sku,quantity,expiryDate\nHYD-D,MED-ORS,20,2026-02-30',
+        SEED_FACILITIES,
+        SEED_CATALOG,
+        SIM_DATE
+      ),
+    /calendar date/i
+  );
+
+  const oversizedRows = [
+    'facility,sku,quantity',
+    ...Array.from({ length: MAX_CSV_ROWS + 1 }, () => 'HYD-D,MED-ORS,10'),
+  ].join('\n');
+  assert.throws(
+    () => parseClinicBatchCsv(oversizedRows, SEED_FACILITIES, SEED_CATALOG, SIM_DATE),
+    /exceed/i
+  );
 });

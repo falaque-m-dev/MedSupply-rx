@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Check, Search, ShieldAlert, X } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, Download, Search, ShieldAlert, Upload, X } from 'lucide-react';
 import {
   Facility,
   ForecastResult,
@@ -7,6 +7,11 @@ import {
   InventoryBatch,
   PRIORITY_MED_SKUS,
 } from '../../shared/types';
+import {
+  downloadCsv,
+  exportInventoryForecastsCsv,
+  SAMPLE_CLINIC_CSV,
+} from '../utils/csv';
 import { GlassSelect } from './GlassSelect';
 
 interface InventoryLedgerProps {
@@ -31,6 +36,9 @@ interface InventoryLedgerProps {
     reason?: string
   ) => Promise<void>;
   onQuarantineBatch?: (batchId: string) => Promise<void>;
+  onImportCsv?: (
+    csvText: string
+  ) => Promise<{ importedCount: number; flaggedCount: number }>;
 }
 
 const PRIORITY_INDEX = new Map<string, number>(
@@ -59,6 +67,7 @@ export const InventoryLedger: React.FC<InventoryLedgerProps> = ({
   onVerifyBatch,
   onAdjustStock,
   onQuarantineBatch,
+  onImportCsv,
 }) => {
   const [search, setSearch] = useState(initialSearch);
   const [riskFilter, setRiskFilter] = useState<'all' | 'critical' | 'warning' | 'nominal'>('all');
@@ -67,6 +76,12 @@ export const InventoryLedger: React.FC<InventoryLedgerProps> = ({
   const [expiryInput, setExpiryInput] = useState('2027-04-15');
   const [verifyError, setVerifyError] = useState<string | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [importingCsv, setImportingCsv] = useState(false);
+  const [csvFeedback, setCsvFeedback] = useState<{
+    kind: 'success' | 'error';
+    message: string;
+  } | null>(null);
+  const csvInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     setSearch(initialSearch);
@@ -147,6 +162,50 @@ export const InventoryLedger: React.FC<InventoryLedgerProps> = ({
     } catch (err) {
       setVerifyError((err as Error).message);
     }
+  };
+
+  const handleCsvFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || !onImportCsv) return;
+
+    if (file.size > 65_536) {
+      setCsvFeedback({
+        kind: 'error',
+        message: 'CSV file exceeds the 64 KB limit. Split clinic exports into smaller batches.',
+      });
+      return;
+    }
+
+    setImportingCsv(true);
+    setCsvFeedback(null);
+    try {
+      const text = await file.text();
+      const result = await onImportCsv(text);
+      const flaggedSuffix =
+        result.flaggedCount > 0
+          ? ` (${result.flaggedCount} missing batch/expiry fields placed under 18d safety limit)`
+          : '';
+      setCsvFeedback({
+        kind: 'success',
+        message: `Imported ${result.importedCount} clinic batch record${result.importedCount === 1 ? '' : 's'}${flaggedSuffix}.`,
+      });
+    } catch (err) {
+      setCsvFeedback({
+        kind: 'error',
+        message: (err as Error).message || 'Could not import CSV file.',
+      });
+    } finally {
+      setImportingCsv(false);
+    }
+  };
+
+  const handleExportInventoryCsv = () => {
+    const today = new Date().toISOString().slice(0, 10);
+    downloadCsv(
+      `medsupply-${mode}-${today}.csv`,
+      exportInventoryForecastsCsv(filteredForecasts)
+    );
   };
 
   return (
@@ -230,8 +289,69 @@ export const InventoryLedger: React.FC<InventoryLedgerProps> = ({
                 </button>
               ))}
             </div>
+
+            {mode === 'inventory' && onImportCsv && (
+              <>
+                <input
+                  ref={csvInputRef}
+                  type="file"
+                  accept=".csv,text/csv"
+                  aria-label="Import clinic batch CSV file"
+                  onChange={handleCsvFileChange}
+                  className="sr-only"
+                />
+                <button
+                  type="button"
+                  onClick={() => downloadCsv('hyderabad-clinic-sample.csv', SAMPLE_CLINIC_CSV)}
+                  className="px-3 py-1.5 text-xs font-medium bg-white/70 dark:bg-white/10 text-teal-950 dark:text-slate-100 border border-white/80 dark:border-white/15 rounded-full hover:bg-white dark:hover:bg-white/20 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Sample CSV
+                </button>
+                <button
+                  type="button"
+                  disabled={importingCsv}
+                  onClick={() => csvInputRef.current?.click()}
+                  className="px-3.5 py-1.5 text-xs font-medium text-white bg-[#0b2824] dark:bg-teal-600 rounded-full hover:bg-[#123d37] dark:hover:bg-teal-500 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  {importingCsv ? 'Importing...' : 'Import CSV'}
+                </button>
+              </>
+            )}
+
+            <button
+              type="button"
+              disabled={filteredForecasts.length === 0}
+              onClick={handleExportInventoryCsv}
+              className="px-3 py-1.5 text-xs font-medium bg-white/70 dark:bg-white/10 text-teal-950 dark:text-slate-100 border border-white/80 dark:border-white/15 rounded-full hover:bg-white dark:hover:bg-white/20 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Export CSV
+            </button>
           </div>
         </div>
+
+        {csvFeedback && (
+          <div
+            role={csvFeedback.kind === 'error' ? 'alert' : 'status'}
+            className={`px-5 py-2.5 text-xs flex items-center justify-between gap-3 border-b ${
+              csvFeedback.kind === 'error'
+                ? 'bg-rose-500/10 border-rose-500/20 text-rose-900 dark:text-rose-200'
+                : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-900 dark:text-emerald-200'
+            }`}
+          >
+            <span>{csvFeedback.message}</span>
+            <button
+              type="button"
+              aria-label="Dismiss CSV message"
+              onClick={() => setCsvFeedback(null)}
+              className="text-current opacity-70 hover:opacity-100 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
 
         <div className="overflow-x-auto rounded-b-3xl">
           <table className="w-full text-xs text-left">

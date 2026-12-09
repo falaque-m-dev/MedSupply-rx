@@ -53,4 +53,52 @@ describe('InventoryLedger', () => {
     expect(onVerifyBatch).toHaveBeenCalledTimes(1);
     expect(onVerifyBatch.mock.calls[0][1]).toBe('VER-BATCH-2026');
   });
+
+  it('uploads clinic CSV batch files and surfaces inline safety feedback', async () => {
+    const user = userEvent.setup();
+    const onVerifyBatch = vi.fn().mockResolvedValue(undefined);
+    const onImportCsv = vi
+      .fn()
+      .mockResolvedValueOnce({ importedCount: 2, flaggedCount: 1 })
+      .mockRejectedValueOnce(new Error('Row 2: unknown medicine SKU "BAD-SKU".'));
+
+    render(
+      <InventoryLedger
+        facilities={SEED_FACILITIES}
+        forecasts={forecasts}
+        batches={SEED_BATCHES}
+        selectedFacilityId={null}
+        selectedZone={null}
+        mode="inventory"
+        onVerifyBatch={onVerifyBatch}
+        onImportCsv={onImportCsv}
+      />
+    );
+
+    const fileInput = screen.getByLabelText('Import clinic batch CSV file') as HTMLInputElement;
+    const validFile = new File(
+      ['facility,sku,quantity\nHYD-D,MED-ORS,90\nHYD-F,MED-DOLO650,120'],
+      'clinic-stock.csv',
+      { type: 'text/csv' }
+    );
+    Object.defineProperty(validFile, 'text', {
+      value: async () => 'facility,sku,quantity\nHYD-D,MED-ORS,90\nHYD-F,MED-DOLO650,120',
+    });
+
+    await user.upload(fileInput, validFile);
+    expect(onImportCsv).toHaveBeenCalledTimes(1);
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      /Imported 2 clinic batch records \(1 missing batch\/expiry fields placed under 18d safety limit\)/i
+    );
+
+    const badFile = new File(['facility,sku,quantity\nHYD-D,BAD-SKU,10'], 'bad.csv', {
+      type: 'text/csv',
+    });
+    Object.defineProperty(badFile, 'text', {
+      value: async () => 'facility,sku,quantity\nHYD-D,BAD-SKU,10',
+    });
+
+    await user.upload(fileInput, badFile);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/unknown medicine SKU/i);
+  });
 });

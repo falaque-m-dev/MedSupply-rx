@@ -139,6 +139,23 @@ export function useNetworkState() {
     []
   );
 
+  const handleImportInventoryCsv = useCallback(
+    async (csvText: string) => {
+      const json = await apiJson<{
+        snapshot: NetworkSnapshot;
+        importedCount: number;
+        flaggedCount: number;
+      }>('/api/inventory/import-csv', jsonRequest('POST', { csvText }));
+      setSnapshot(json.snapshot);
+      setError(null);
+      return {
+        importedCount: json.importedCount,
+        flaggedCount: json.flaggedCount,
+      };
+    },
+    []
+  );
+
   const handleQuarantineBatch = useCallback(async (batchId: string) => {
     try {
       const json = await apiSnapshot(
@@ -204,6 +221,7 @@ export function useNetworkState() {
     handleRequestAIExplanation,
     handleVerifyBatch,
     handleAdjustStock,
+    handleImportInventoryCsv,
     handleQuarantineBatch,
     handleAdvanceDay,
     handleAskCopilot,

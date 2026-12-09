@@ -1,6 +1,11 @@
 import React from 'react';
-import { FileText } from 'lucide-react';
+import { Download, FileText } from 'lucide-react';
 import { AuditEvent, ExecutionPacket, NetworkKPIs } from '../../shared/types';
+import {
+  downloadCsv,
+  exportAuditLogCsv,
+  exportDispatchPacketsCsv,
+} from '../utils/csv';
 
 interface ExecutionPacketsViewProps {
   packets: ExecutionPacket[];
@@ -46,13 +51,30 @@ export const ExecutionPacketsView: React.FC<ExecutionPacketsViewProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/70 dark:border-white/10 shadow-[0_8px_32px_rgba(12,38,34,0.08)] rounded-3xl overflow-hidden">
-          <div className="p-5 border-b border-teal-950/10 dark:border-white/10">
-            <h2 className="text-base font-semibold text-teal-950 dark:text-white">
-              Approved Dispatch Manifests & Orders
-            </h2>
-            <p className="text-xs text-teal-900/75 dark:text-slate-400 mt-0.5">
-              Printable transfer manifests, substitution orders, and vendor purchase orders
-            </p>
+          <div className="p-5 border-b border-teal-950/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-semibold text-teal-950 dark:text-white">
+                Approved Dispatch Manifests & Orders
+              </h2>
+              <p className="text-xs text-teal-900/75 dark:text-slate-400 mt-0.5">
+                Printable transfer manifests, substitution orders, and vendor purchase orders
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={packets.length === 0}
+              onClick={() => {
+                const today = new Date().toISOString().slice(0, 10);
+                downloadCsv(
+                  `medsupply-dispatch-manifests-${today}.csv`,
+                  exportDispatchPacketsCsv(packets)
+                );
+              }}
+              className="px-3 py-1.5 text-xs font-medium bg-white/75 dark:bg-white/10 text-teal-950 dark:text-slate-100 border border-white/80 dark:border-white/15 rounded-xl hover:bg-white dark:hover:bg-white/20 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Export Manifests CSV
+            </button>
           </div>
 
           {packets.length === 0 ? (
@@ -97,13 +119,30 @@ export const ExecutionPacketsView: React.FC<ExecutionPacketsViewProps> = ({
         </div>
 
         <div className="lg:col-span-5 bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/70 dark:border-white/10 shadow-[0_8px_32px_rgba(12,38,34,0.08)] rounded-3xl overflow-hidden">
-          <div className="p-5 border-b border-teal-950/10 dark:border-white/10">
-            <h2 className="text-base font-semibold text-teal-950 dark:text-white">
-              Activity Log
-            </h2>
-            <p className="text-xs text-teal-900/75 dark:text-slate-400 mt-0.5">
-              Recent crises, clinical alerts, and pharmacist approvals
-            </p>
+          <div className="p-5 border-b border-teal-950/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-semibold text-teal-950 dark:text-white">
+                Activity Log
+              </h2>
+              <p className="text-xs text-teal-900/75 dark:text-slate-400 mt-0.5">
+                Recent crises, clinical alerts, and pharmacist approvals
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={auditLog.length === 0}
+              onClick={() => {
+                const today = new Date().toISOString().slice(0, 10);
+                downloadCsv(
+                  `medsupply-activity-log-${today}.csv`,
+                  exportAuditLogCsv(auditLog)
+                );
+              }}
+              className="px-3 py-1.5 text-xs font-medium bg-white/75 dark:bg-white/10 text-teal-950 dark:text-slate-100 border border-white/80 dark:border-white/15 rounded-xl hover:bg-white dark:hover:bg-white/20 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Export Activity CSV
+            </button>
           </div>
           <div className="divide-y divide-teal-950/10 dark:divide-white/10 max-h-[460px] overflow-y-auto mb-2 mr-1.5">
             {auditLog.map((evt) => (

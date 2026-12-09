@@ -126,8 +126,9 @@ flowchart LR
    2. Advance the simulation clock (`+1 Day` to `+7 Days`) to dispense daily FEFO consumption and decay imputed expiry windows.
    3. Adjust SKU counts (`-25u` / `+50u`), verify unverified clinic batch records with real calendar validation, or quarantine near expiry batches to recover `60%` vendor credit.
    4. Inject free text clinical notes directly into the forecaster.
-7. **Decision Queue, Inspection Modal & Audit Reports (`AgentDecisionQueue.tsx`, `ActionDetailModal.tsx`, `ExecutionPacketModal.tsx`, `ExecutionPacketsView.tsx`):** Inspect full `3` agent trace steps (`Forecaster Agent`, `Optimizer Agent`, `Compliance & Safety Critic`), compare all `3` options side by side, choose among `3` procurement vendor quotes, request an AI executive rationale, approve dispatch, and export or print formatted JSON/PDF ready manifests under **Reports**.
-8. **Supply Assistant, Guided Tour & 1 Click Live Demo (`SupplyCopilotDrawer.tsx`, `GuidedTourModal.tsx`, `DemoDock.tsx`, `useLiveDemo.ts`):** Includes a slide over operational chat drawer, a `6` step spotlight onboarding tour (`Guide`), a persisted OS synced light/dark theme toggle (`useTheme.ts`), and a `6` step automated **Live Demo** dock alongside **Reset**.
+7. **Decision Queue, Inspection Modal & Audit Reports (`AgentDecisionQueue.tsx`, `ActionDetailModal.tsx`, `ExecutionPacketModal.tsx`, `ExecutionPacketsView.tsx`):** Inspect full `3` agent trace steps (`Forecaster Agent`, `Optimizer Agent`, `Compliance & Safety Critic`), compare all `3` options side by side, choose among `3` procurement vendor quotes, request an AI executive rationale, approve dispatch, inspect or print formatted PDF manifests, and export manifests or audit activity logs to CSV under **Reports**.
+8. **Clinic CSV Import & Formula Safe CSV Export (`InventoryLedger.tsx`, `server/engine/csv.ts`, `src/utils/csv.ts`):** Download a preformatted `Sample CSV`, upload clinic stock sheets (`HYD-D`, `HYD-F`, SKUs, optional `batchNumber`, `expiryDate`, and `coldChainVerified`) directly inside **Inventory** where missing fields automatically trigger the `18` day conservative expiry floor, and export filtered inventory/prediction tables as formula safe CSV files.
+9. **Supply Assistant, Guided Tour & 1 Click Live Demo (`SupplyCopilotDrawer.tsx`, `GuidedTourModal.tsx`, `DemoDock.tsx`, `useLiveDemo.ts`):** Includes a slide over operational chat drawer, a `6` step spotlight onboarding tour (`Guide`), a persisted OS synced light/dark theme toggle (`useTheme.ts`), and a `6` step automated **Live Demo** dock alongside **Reset**.
 
 ## 5. Seeded Hyderabad Network Coverage
 
@@ -177,14 +178,15 @@ flowchart LR
 │   ├── ai/
 │   │   └── geminiService.ts         Structured Gemini prompts with timeout, concurrency & rule fallbacks
 │   ├── engine/
+│   │   ├── csv.ts                   Bounded clinic batch CSV parser & record safety validator
 │   │   ├── dataStructures.ts        FEFO MinHeap & SupplyGraph Dijkstra router
 │   │   ├── forecaster.ts            Holt linear trend model, gap imputation & batch sanitizer
 │   │   ├── optimizer.ts             Multi option optimizer, 5 constraint critic & packet builder
 │   │   ├── seedData.ts              19 Hyderabad facilities, 39 corridors, 17 SKUs, 73 batches
 │   │   └── stateStore.ts            Cached digital twin state, stock mutations & audit trail
 │   └── tests/
-│       ├── api.test.ts              End to end API workflow, security headers & session isolation tests
-│       ├── engine.test.ts           Data structure, forecasting, imputation, optimization & guard tests
+│       ├── api.test.ts              End to end API workflow, CSV upload, headers & session tests
+│       ├── engine.test.ts           Data structure, forecasting, CSV import, optimization & guard tests
 │       ├── gemini.test.ts           Environment model resolution tests
 │       └── geo.test.ts              Hyderabad coordinates, corridor math & Google Maps URL tests
 └── src/
@@ -198,6 +200,7 @@ flowchart LR
     │   └── useTheme.ts              Persisted and OS synced light/dark theme hook
     ├── utils/
     │   ├── api.ts                   Session scoped fetch client (X-Session-Id) & typed error parsing
+    │   ├── csv.ts                   Formula safe CSV serializers for inventory, manifests & logs
     │   ├── geo.ts                   Facade re exporting modular Hyderabad geo helpers
     │   └── geo/
     │       ├── distance.ts          Haversine road scaling, search matching & Google Maps URLs
@@ -207,8 +210,9 @@ flowchart LR
     │   ├── setup.ts                 Vitest jsdom & Testing Library setup (matchMedia, ResizeObserver)
     │   ├── ActionDetailModal.test.tsx    Modal dialog, Escape closing, AI rationale & approve tests
     │   ├── CrisisSimulatorBar.test.tsx   Scenario toggles, clock advance & note validation tests
-    │   ├── InventoryLedger.test.tsx      Stock adjustment & batch verification UI tests
-    │   └── KpiAndHeader.test.tsx         Header actions & KPI workspace navigation tests
+    │   ├── InventoryLedger.test.tsx      Stock adjustment, CSV upload & batch verification UI tests
+    │   ├── KpiAndHeader.test.tsx         Header actions & KPI workspace navigation tests
+    │   └── csv.test.tsx                  Formula injection escaping & Reports CSV export tests
     └── components/
         ├── ActionDetailModal.tsx    Option trade off comparison, vendor quotes & AI rationale dialog
         ├── AgentDecisionQueue.tsx   Pending and resolved proposals grid
@@ -294,7 +298,7 @@ NODE_ENV=production npm run start:prod
 | `TRUST_PROXY` | No | `false` | Set `true` behind reverse proxies (Nginx, Caddy, Cloud Run) so rate limiting reads `X-Forwarded-For` |
 | `FORCE_HTTPS` | No | `false` | Set `true` only behind HTTPS/TLS termination so CSP emits `upgrade-insecure-requests` |
 
-## 9. API Endpoint Reference (`14` Endpoints)
+## 9. API Endpoint Reference (`15` Endpoints)
 
 All mutating endpoints strictly validate inputs, bound string and integer ranges, and assign approver identity server side (`Dr. Elena Vance, PharmD`) so audit trails cannot be forged by clients.
 
@@ -305,6 +309,7 @@ All mutating endpoints strictly validate inputs, bound string and integer ranges
 | `POST` | `/api/network/reset` | Standard | Restore baseline Hyderabad simulation state |
 | `POST` | `/api/network/advance-day` | Standard | Advance simulation clock (`days` integer `1` to `7`) and deduct FEFO consumption |
 | `POST` | `/api/inventory/adjust` | Standard | Adjust facility SKU stock (`-5000` to `5000` non zero integer) |
+| `POST` | `/api/inventory/import-csv` | Standard | Validate and import clinic CSV batch logs with `18` day fallback expiry guard |
 | `POST` | `/api/scenarios/:id/toggle` | Standard | Toggle crisis shock scenario and cryo corridor states |
 | `POST` | `/api/signals/parse` | AI (`30/min`) | Parse free text advisory into multiplier and lead time buffer signal |
 | `POST` | `/api/signals/toggle/:id` | Standard | Enable or mute an active clinical signal |
@@ -324,6 +329,7 @@ All mutating endpoints strictly validate inputs, bound string and integer ranges
 3. **Bounded Per IP Rate Limiting:** Standard API limit `300` requests/min and AI endpoint limit `30` requests/min returning `429` with `Retry-After` and automatic map pruning (`2000` to `5000` entry caps) to prevent memory exhaustion.
 4. **Session Isolation:** Clients pass an alphanumeric `X-Session-Id` (`6` to `64` chars); malformed IDs return `400`, and up to `200` concurrent `SupplyStateStore` sessions run in LRU isolation.
 5. **XSS & JSON Hardening:** React escapes all UI output, Leaflet markers and tooltips populate DOM `textContent` directly without `dangerouslySetInnerHTML`, JSON payloads cap at `1mb`, and malformed JSON returns a clean `400`.
+6. **CSV Upload Bounds & Formula Escaping:** `POST /api/inventory/import-csv` enforces `64 KB` payload limits, `200` batch rows max, `1` to `10,000` quantity bounds, real calendar ISO date verification, and strict facility/SKU allowlists, while client CSV exports prefix leading `=`, `+`, `-`, `@`, tab, or carriage return cells against spreadsheet formula injection.
 
 ### Efficiency & Performance
 
@@ -337,14 +343,14 @@ All mutating endpoints strictly validate inputs, bound string and integer ranges
 2. **Assistive Visualization Labels:** Every forecast chart data point is focusable with individual `aria-label` values alongside SVG `<title>` and `<desc>` summaries; table headers use `scope="col"`; error banners and assistant updates use ARIA live regions.
 3. **Theme & Motion Preferences:** Respects `prefers-reduced-motion` and tracks OS `prefers-color-scheme` changes automatically until a user explicitly saves a light/dark override.
 
-## 11. Automated Testing (`25` Unit, API & UI Tests + Playwright E2E)
+## 11. Automated Testing (`30` Unit, API & UI Tests + Playwright E2E)
 
-1. **`npm test` (Vitest dual project workspace, `8` files / `25` passing checks):**
-   1. `server/tests/api.test.ts` (`4` tests): API integration flows, CSP/security headers, input bounds, and session isolation.
-   2. `server/tests/engine.test.ts` (`11` tests): `MinHeap`, Dijkstra routing, Holt trend acceleration, record imputation, `7` day donor safety floor, partial/late rejection, confidence guard, snapshot caching, and substitution sign off.
+1. **`npm test` (Vitest dual project workspace, `9` files / `30` passing checks):**
+   1. `server/tests/api.test.ts` (`5` tests): API integration flows, clinic CSV upload, CSP/security headers, input bounds, and session isolation.
+   2. `server/tests/engine.test.ts` (`12` tests): `MinHeap`, Dijkstra routing, Holt trend acceleration, record imputation, `7` day donor safety floor, CSV schema validation, partial/late rejection, confidence guard, snapshot caching, and substitution sign off.
    3. `server/tests/gemini.test.ts` (`1` test): `GEMINI_MODEL` resolution and fallback behavior.
    4. `server/tests/geo.test.ts` (`4` tests): Hyderabad verified coordinates, road scaling math, Google Maps URL generation, and facility/SKU search.
-   5. `src/tests/ActionDetailModal.test.tsx`, `CrisisSimulatorBar.test.tsx`, `InventoryLedger.test.tsx`, `KpiAndHeader.test.tsx` (`5` tests): React Testing Library + JSDOM UI rendering, modal Escape handling, advisory validation, stock adjustments, batch verification, and navigation state updates.
+   5. `src/tests/ActionDetailModal.test.tsx`, `CrisisSimulatorBar.test.tsx`, `InventoryLedger.test.tsx`, `KpiAndHeader.test.tsx`, `csv.test.tsx` (`8` tests across `5` files): React Testing Library + JSDOM UI rendering, modal Escape handling, advisory validation, stock adjustments, CSV upload & formula escaping, Reports exports, batch verification, and navigation state updates.
 2. **`npm run test:e2e` (`e2e/medsupply.spec.ts`):** Launches the full Vite/Express server against Chromium, exercises zone/advisory injection, redistribution inspection, proposal approval, and reports, and verifies zero critical or serious `@axe-core/playwright` WCAG 2.0 A/AA violations.
 
 ## 12. Contributing Guide
@@ -378,7 +384,7 @@ npm run clean
 npm run typecheck
 npm run lint
 
-# 3. Run all 25 unit, API, engine, security, geo, and React component tests
+# 3. Run all 30 unit, API, engine, security, geo, and React component tests
 npm test
 
 # 4. Verify production client and server bundles

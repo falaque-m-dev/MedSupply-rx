@@ -36,6 +36,21 @@ export function createInventoryRouter(): Router {
     }
   });
 
+  router.post('/inventory/import-csv', (req, res) => {
+    const csvText = typeof req.body?.csvText === 'string' ? req.body.csvText : '';
+    if (!csvText.trim()) {
+      res.status(400).json({ error: 'csvText payload is required.' });
+      return;
+    }
+
+    try {
+      const result = getStore(req).importBatchesFromCsv(csvText);
+      res.json(result);
+    } catch (err) {
+      res.status(400).json({ error: (err as Error).message });
+    }
+  });
+
   router.post('/scenarios/:id/toggle', (req, res) => {
     const scenarioId = req.params.id as ShockScenario['id'];
     try {

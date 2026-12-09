@@ -279,3 +279,38 @@ test('API sessions isolate network state between clients', async () => {
     );
   });
 });
+
+test('API integration: POST /api/inventory/import-csv imports clinic batches and rejects invalid rows', async () => {
+  await withServer(async (baseUrl) => {
+    const csvRes = await fetch(`${baseUrl}/api/inventory/import-csv`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        csvText: 'facility,sku,quantity,batchNumber,expiryDate,coldChainVerified\nHYD-D,MED-ORS,80,,,true',
+      }),
+    });
+    assert.equal(csvRes.status, 200);
+    const csvJson = (await csvRes.json()) as {
+      snapshot: NetworkSnapshot;
+      importedCount: number;
+      flaggedCount: number;
+    };
+    assert.equal(csvJson.importedCount, 1);
+    assert.equal(csvJson.flaggedCount, 1);
+    assert.equal(csvJson.snapshot.auditLog[0]?.action, 'CSV_BATCH_IMPORTED');
+
+    const badEmptyRes = await fetch(`${baseUrl}/api/inventory/import-csv`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ csvText: '   ' }),
+    });
+    assert.equal(badEmptyRes.status, 400);
+
+    const badRowRes = await fetch(`${baseUrl}/api/inventory/import-csv`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ csvText: 'facility,sku,quantity\nHYD-D,BAD-SKU,10' }),
+    });
+    assert.equal(badRowRes.status, 400);
+  });
+});

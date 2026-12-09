@@ -13,6 +13,7 @@ import {
   RouteEdge,
   ShockScenario,
 } from '../../shared/types.ts';
+import { parseClinicBatchCsv } from './csv.ts';
 import { computeForecasts, sanitizeBatch } from './forecaster.ts';
 import { buildExecutionPacket, generateProposals } from './optimizer.ts';
 import {
@@ -596,5 +597,35 @@ export class SupplyStateStore {
 
     this.invalidateSnapshot();
     return this.getSnapshot();
+  }
+
+  importBatchesFromCsv(csvText: string): {
+    snapshot: NetworkSnapshot;
+    importedCount: number;
+    flaggedCount: number;
+  } {
+    const { batches, flaggedCount } = parseClinicBatchCsv(
+      csvText,
+      this.facilities,
+      this.catalog,
+      this.currentSimDate
+    );
+
+    this.batches.push(...batches);
+
+    this.auditLog.unshift({
+      id: `evt-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      timestamp: new Date().toISOString(),
+      actor: 'Clinic CSV Import',
+      action: 'CSV_BATCH_IMPORTED',
+      detail: `Imported ${batches.length} clinic batch record${batches.length === 1 ? '' : 's'} via CSV (${flaggedCount} flagged for pharmacist safety review).`,
+    });
+
+    this.invalidateSnapshot();
+    return {
+      snapshot: this.getSnapshot(),
+      importedCount: batches.length,
+      flaggedCount,
+    };
   }
 }

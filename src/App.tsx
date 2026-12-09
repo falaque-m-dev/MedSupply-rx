@@ -84,6 +84,7 @@ export default function App() {
     handleRequestAIExplanation,
     handleVerifyBatch,
     handleAdjustStock,
+    handleImportInventoryCsv,
     handleQuarantineBatch,
     handleAdvanceDay,
     handleAskCopilot,
@@ -569,6 +570,7 @@ export default function App() {
                       mode={activeTab}
                       onVerifyBatch={handleVerifyBatch}
                       onAdjustStock={handleAdjustStock}
+                      onImportCsv={handleImportInventoryCsv}
                       onQuarantineBatch={handleQuarantineBatch}
                     />
                   )}
