@@ -131,30 +131,36 @@ test('API integration: simulation clock, stock adjust, quarantine, vendor quotes
     // 4. Multi-vendor quote selection on emergency procurement PO
     const propWithQuotes = afterQuar.proposals.find((p) => {
       const po = p.options.find((o) => o.kind === 'emergency_procurement');
-      return po && po.procurementDetail?.vendorQuotes && po.procurementDetail.vendorQuotes.length >= 2;
+      return (
+        po?.feasible === true &&
+        p.complianceChecks.every((check) => check.passed) &&
+        (po.procurementDetail?.vendorQuotes?.length ?? 0) >= 2
+      );
     });
-    if (propWithQuotes) {
-      const poOpt = propWithQuotes.options.find((o) => o.kind === 'emergency_procurement')!;
-      const chosenVendor = poOpt.procurementDetail!.vendorQuotes![1].vendorName;
-      const appRes = await fetch(`${baseUrl}/api/proposals/${propWithQuotes.id}/approve`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          optionKind: 'emergency_procurement',
-          approverName: 'Quote Test PharmD',
-          vendorName: chosenVendor,
-        }),
-      });
-      assert.equal(appRes.status, 200);
-      const appJson = (await appRes.json()) as {
-        packet: {
-          type: string;
-          procurementDetail?: { vendorName: string };
-        };
+    assert.ok(
+      propWithQuotes,
+      'Expected an approvable proposal with multi-vendor procurement quotes'
+    );
+    const poOpt = propWithQuotes.options.find((o) => o.kind === 'emergency_procurement')!;
+    const chosenVendor = poOpt.procurementDetail!.vendorQuotes![1].vendorName;
+    const appRes = await fetch(`${baseUrl}/api/proposals/${propWithQuotes.id}/approve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        optionKind: 'emergency_procurement',
+        approverName: 'Quote Test PharmD',
+        vendorName: chosenVendor,
+      }),
+    });
+    assert.equal(appRes.status, 200);
+    const appJson = (await appRes.json()) as {
+      packet: {
+        type: string;
+        procurementDetail?: { vendorName: string };
       };
-      assert.equal(appJson.packet.type, 'PURCHASE_ORDER');
-      assert.equal(appJson.packet.procurementDetail?.vendorName, chosenVendor);
-    }
+    };
+    assert.equal(appJson.packet.type, 'PURCHASE_ORDER');
+    assert.equal(appJson.packet.procurementDetail?.vendorName, chosenVendor);
 
     // 5. Zero-fail AI fallback endpoints (works with or without GEMINI_API_KEY)
     const sigRes = await fetch(`${baseUrl}/api/signals/parse`, {
@@ -199,6 +205,9 @@ test('API security: defensive headers, hidden framework header, and strict input
     assert.equal(healthRes.headers.get('x-content-type-options'), 'nosniff');
     assert.equal(healthRes.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
     assert.ok(healthRes.headers.get('permissions-policy'));
+    const csp = healthRes.headers.get('content-security-policy') ?? '';
+    assert.ok(csp.includes("default-src 'self'"), 'CSP should default to self');
+    assert.ok(csp.includes("frame-ancestors 'none'"), 'CSP should block framing');
 
     // Reject out-of-range simulation day jumps
     const badDayRes = await fetch(`${baseUrl}/api/network/advance-day`, {
@@ -241,5 +250,41 @@ test('API security: defensive headers, hidden framework header, and strict input
       }),
     });
     assert.equal(mixedHistoryRes.status, 200);
+  });
+});
+
+test('API sessions isolate network state between clients', async () => {
+  await withServer(async (baseUrl) => {
+    const headersA = { 'x-session-id': 'session-alpha-001' };
+    const headersB = { 'x-session-id': 'session-beta-002' };
+
+    const resetA = await fetch(`${baseUrl}/api/network/reset`, {
+      method: 'POST',
+      headers: headersA,
+    });
+    assert.equal(resetA.status, 200);
+
+    const toggleA = await fetch(`${baseUrl}/api/scenarios/dengue_cluster/toggle`, {
+      method: 'POST',
+      headers: headersA,
+    });
+    assert.equal(toggleA.status, 200);
+
+    const snapBRes = await fetch(`${baseUrl}/api/network/snapshot`, { headers: headersB });
+    assert.equal(snapBRes.status, 200);
+    const snapB = (await snapBRes.json()) as NetworkSnapshot;
+    assert.equal(
+      snapB.scenarios.find((s) => s.id === 'dengue_cluster')?.active,
+      false,
+      'session B must not inherit session A mutations'
+    );
+
+    const snapARes = await fetch(`${baseUrl}/api/network/snapshot`, { headers: headersA });
+    const snapA = (await snapARes.json()) as NetworkSnapshot;
+    assert.equal(
+      snapA.scenarios.find((s) => s.id === 'dengue_cluster')?.active,
+      true,
+      'session A should retain its own mutation'
+    );
   });
 });

@@ -120,7 +120,7 @@ export function generateProposals(
           surplusUnits: availableSurplus,
           dailyDemand: donorForecast.effectiveDailyDemand,
           safetyFloorUnits,
-          currentStock: donorForecast.currentStock - alreadyAllocated,
+          currentStock: donorForecast.currentStock,
         });
       }
     }
@@ -140,12 +140,13 @@ export function generateProposals(
     }
 
     const fefoHeap = new MinHeap<DonorBatchNode>((a, b) => {
-      // Push imputed expiry behind verified expiry unless desperate, then earliest expiry first
-      if (a.batch.imputedExpiry !== b.batch.imputedExpiry) {
-        return a.batch.imputedExpiry ? 1 : -1;
-      }
+      // FEFO first: earliest expiry wins regardless of whether it was imputed.
       if (a.batch.daysToExpiry !== b.batch.daysToExpiry) {
         return a.batch.daysToExpiry - b.batch.daysToExpiry;
+      }
+      // Then prefer verified expiry over imputed, then the fastest corridor.
+      if (a.batch.imputedExpiry !== b.batch.imputedExpiry) {
+        return a.batch.imputedExpiry ? 1 : -1;
       }
       return a.pathResult.totalTransitHours - b.pathResult.totalTransitHours;
     });
@@ -271,7 +272,14 @@ export function generateProposals(
     }
 
     const totalTransferred = legs.reduce((s, l) => s + l.quantity, 0);
-    const transferFeasible = totalTransferred >= Math.min(10, neededUnits);
+    const partialCoverage = totalTransferred > 0 && totalTransferred < neededUnits;
+    const transferFeasible = totalTransferred >= neededUnits;
+
+    if (partialCoverage) {
+      transferRejections.push(
+        `Partial coverage only: ${totalTransferred}/${neededUnits} units secured; shortfall of ${neededUnits - totalTransferred} units cannot be auto-approved`
+      );
+    }
 
     if (!transferFeasible && legs.length === 0 && transferRejections.length === 0) {
       transferRejections.push('No donor facility has surplus above its 7-day critical safety floor');
@@ -280,7 +288,7 @@ export function generateProposals(
     const transferSpeedScore = Math.max(0, 100 - maxTransitHours * 2.2);
     const transferCostScore = Math.max(0, 100 - (totalTransferFreight / Math.max(1, totalTransferred)) * 0.8);
     const transferWasteScore = totalWasteSaved > 0 ? Math.min(100, 50 + totalWasteSaved * 0.005) : 35;
-    const transferResilienceScore = transferFeasible ? (totalTransferred >= neededUnits ? 95 : 78) : 0;
+    const transferResilienceScore = transferFeasible ? 95 : 0;
 
     const transferScore = transferFeasible
       ? Math.round(
@@ -305,6 +313,8 @@ export function generateProposals(
       wasteSavedValue: Number(totalWasteSaved.toFixed(2)),
       feasible: transferFeasible,
       rejectionReasons: transferRejections,
+      partialCoverage,
+      unmetUnits: Math.max(0, neededUnits - totalTransferred),
       legs,
     });
 
@@ -313,6 +323,7 @@ export function generateProposals(
     // =========================================================================
     let bestSubOption: OptimizationOption | null = null;
     for (const eq of med.therapeuticEquivalents) {
+      if (!Number.isFinite(eq.conversionRatio) || eq.conversionRatio <= 0) continue;
       const subMed = catalogMap.get(eq.targetSku);
       const subForecast = forecastMap.get(`${targetFac.id}::${eq.targetSku}`);
       if (!subMed || !subForecast) continue;
@@ -324,6 +335,7 @@ export function generateProposals(
       if (subSurplus >= eq.conversionRatio * 5) {
         const usableSubUnits = Math.min(subSurplus, unitsNeededInSub);
         const equivPrimary = Math.floor(usableSubUnits / eq.conversionRatio);
+        const fullyCoversNeed = equivPrimary >= neededUnits;
         const incrementalCost = Number(
           Math.max(0, usableSubUnits * subMed.unitCost - equivPrimary * med.unitCost).toFixed(2)
         );
@@ -331,18 +343,24 @@ export function generateProposals(
           98 * 0.35 + // Immediate (1h internal pharmacy check)
             Math.max(50, 95 - incrementalCost * 0.02) * 0.25 +
             45 * 0.25 +
-            (equivPrimary >= neededUnits ? 92 : 74) * 0.15
+            (fullyCoversNeed ? 92 : 74) * 0.15
         );
 
-        bestSubOption = {
+        const candidate: OptimizationOption = {
           kind: 'therapeutic_substitution',
           title: `Local Therapeutic Substitution (${subMed.name})`,
           score: subScore,
           estimatedCost: incrementalCost,
           fulfillmentHours: 1,
           wasteSavedValue: 0,
-          feasible: true,
-          rejectionReasons: [],
+          feasible: fullyCoversNeed,
+          rejectionReasons: fullyCoversNeed
+            ? []
+            : [
+                `Partial substitution only: covers ${equivPrimary}/${neededUnits} equivalent units; remainder must be sourced separately`,
+              ],
+          partialCoverage: !fullyCoversNeed,
+          unmetUnits: Math.max(0, neededUnits - equivPrimary),
           substitutionDetail: {
             sourceSku: subMed.sku,
             sourceName: subMed.name,
@@ -353,7 +371,10 @@ export function generateProposals(
             requiresPharmacistSignOff: eq.requiresPharmacistSignOff,
           },
         };
-        break;
+
+        if (!bestSubOption || candidate.score > bestSubOption.score) {
+          bestSubOption = candidate;
+        }
       }
     }
 
@@ -420,6 +441,19 @@ export function generateProposals(
     const procSpeedScore = Math.max(5, 100 - fulfillmentHours * 0.75);
     const procCostScore = Math.max(10, 100 - (procurementCost / Math.max(1, orderQty)) * 0.1);
     const procScore = Math.round(procSpeedScore * 0.35 + procCostScore * 0.25 + 20 * 0.25 + 80 * 0.15);
+    const arrivalDays = fulfillmentHours / 24;
+    const arrivesBeforeStockout = arrivalDays <= targetForecast.daysUntilStockout;
+    const procurementRejections: string[] = [];
+    if (supplierDelayDays > 0 || holidayBufferDays > 0) {
+      procurementRejections.push(
+        `Includes +${supplierDelayDays + holidayBufferDays}d supply-corridor delay buffer`
+      );
+    }
+    if (!arrivesBeforeStockout) {
+      procurementRejections.push(
+        `WILL_STOCKOUT_BEFORE_ARRIVAL: ETA ${arrivalDays.toFixed(1)}d exceeds ${targetForecast.daysUntilStockout}d remaining coverage`
+      );
+    }
 
     options.push({
       kind: 'emergency_procurement',
@@ -428,13 +462,8 @@ export function generateProposals(
       estimatedCost: procurementCost,
       fulfillmentHours,
       wasteSavedValue: 0,
-      feasible: true,
-      rejectionReasons:
-        supplierDelayDays > 0 || holidayBufferDays > 0
-          ? [
-              `Includes +${supplierDelayDays + holidayBufferDays}d supply-corridor delay buffer`,
-            ]
-          : [],
+      feasible: arrivesBeforeStockout,
+      rejectionReasons: procurementRejections,
       procurementDetail: {
         vendorName: med.vendorName,
         leadTimeDays: med.baseVendorLeadDays,
@@ -447,7 +476,10 @@ export function generateProposals(
 
     // Sort options descending by score among feasible options
     const feasibleOptions = options.filter((o) => o.feasible).sort((a, b) => b.score - a.score);
-    const recommended = feasibleOptions[0] ?? options[2];
+    const recommended =
+      feasibleOptions[0] ??
+      [...options].sort((a, b) => b.score - a.score)[0] ??
+      options[0];
 
     // Build explicit Compliance & Safety Critic audit checks
     complianceChecks.push(
@@ -491,7 +523,7 @@ export function generateProposals(
     const agentTrace: AgentTraceStep[] = [
       {
         agent: 'Forecaster Agent',
-        summary: `Holt-Winters detected ${targetForecast.trendVelocityPct >= 0 ? '+' : ''}${targetForecast.trendVelocityPct}% demand velocity at ${targetFac.name}; projected stockout in ${targetForecast.daysUntilStockout} days.`,
+        summary: `Holt linear-trend detected ${targetForecast.trendVelocityPct >= 0 ? '+' : ''}${targetForecast.trendVelocityPct}% demand velocity at ${targetFac.name}; projected stockout in ${targetForecast.daysUntilStockout} days.`,
         findings: [
           `Effective demand ${targetForecast.effectiveDailyDemand}/day vs static baseline ${targetForecast.baselineAvgDaily}/day`,
           `7-day forecast ${targetForecast.forecastHorizon7d} units (95% CI: ${targetForecast.confidenceInterval95[0]}–${targetForecast.confidenceInterval95[1]})`,

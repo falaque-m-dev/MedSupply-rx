@@ -90,13 +90,37 @@ export function imputeConsumptionSeries(
   const localMean = validValues.reduce((a, b) => a + b, 0) / validValues.length;
   const blendedAnchor = missingCount > 3 ? (localMean + peerFallbackDaily) / 2 : localMean;
 
+  const isValidValue = (value: number | null | undefined): value is number =>
+    typeof value === 'number' && Number.isFinite(value) && value >= 0;
+
   const filled = rawSeries.map((val, idx) => {
-    if (val !== null && Number.isFinite(val) && val >= 0) return val;
-    const prev = idx > 0 ? rawSeries[idx - 1] : null;
-    const next = idx < rawSeries.length - 1 ? rawSeries[idx + 1] : null;
+    if (isValidValue(val)) return val;
+
+    let prev: number | null = null;
+    for (let i = idx - 1; i >= 0; i--) {
+      if (isValidValue(rawSeries[i])) {
+        prev = rawSeries[i];
+        break;
+      }
+    }
+
+    let next: number | null = null;
+    for (let i = idx + 1; i < rawSeries.length; i++) {
+      if (isValidValue(rawSeries[i])) {
+        next = rawSeries[i];
+        break;
+      }
+    }
+
     if (prev !== null && next !== null) return Number(((prev + next) / 2).toFixed(1));
+    if (prev !== null) return prev;
+    if (next !== null) return next;
     return Number(blendedAnchor.toFixed(1));
   });
+
+  const safeFilled = filled.map((value) =>
+    Number.isFinite(value) ? Math.max(0, value) : Math.max(1, peerFallbackDaily)
+  );
 
   const notes: string[] = [];
   if (missingCount > 0) {
@@ -106,14 +130,14 @@ export function imputeConsumptionSeries(
   }
 
   return {
-    series: filled,
+    series: safeFilled,
     completeness,
     missingCount,
     notes,
   };
 }
 
-export interface HoltWintersOutput {
+export interface HoltLinearOutput {
   level: number;
   trend: number;
   nextDayForecast: number;
@@ -127,11 +151,11 @@ export interface HoltWintersOutput {
  * Holt's Linear Trend (Double Exponential Smoothing)
  * Captures sudden acceleration in daily clinical consumption before 30-day static averages react.
  */
-export function holtWintersForecast(
+export function holtLinearForecast(
   series: number[],
   alpha = 0.42,
   beta = 0.28
-): HoltWintersOutput {
+): HoltLinearOutput {
   if (series.length === 0) {
     return {
       level: 0,
@@ -144,9 +168,12 @@ export function holtWintersForecast(
     };
   }
 
-  const baselineAvg = series.reduce((a, b) => a + b, 0) / series.length;
-  if (series.length === 1) {
-    const val = Math.max(0.5, series[0]);
+  const cleanSeries = series.map((value) =>
+    Number.isFinite(value) ? Math.max(0, value) : 0
+  );
+  const baselineAvg = cleanSeries.reduce((a, b) => a + b, 0) / cleanSeries.length;
+  if (cleanSeries.length === 1) {
+    const val = Math.max(0.5, cleanSeries[0]);
     return {
       level: val,
       trend: 0,
@@ -158,13 +185,13 @@ export function holtWintersForecast(
     };
   }
 
-  let level = series[0];
-  let trend = series[1] - series[0];
+  let level = cleanSeries[0];
+  let trend = cleanSeries[1] - cleanSeries[0];
   const squaredErrors: number[] = [];
 
-  for (let t = 1; t < series.length; t++) {
+  for (let t = 1; t < cleanSeries.length; t++) {
     const forecast = Math.max(0.1, level + trend);
-    const actual = series[t];
+    const actual = cleanSeries[t];
     squaredErrors.push((actual - forecast) ** 2);
 
     const prevLevel = level;
@@ -178,10 +205,12 @@ export function holtWintersForecast(
     horizon7d += Math.max(0.5, level + h * trend);
   }
 
-  const rmse =
+  const rmse = Math.max(
+    0.5,
     squaredErrors.length > 0
       ? Math.sqrt(squaredErrors.reduce((a, b) => a + b, 0) / squaredErrors.length)
-      : nextDayForecast * 0.15;
+      : nextDayForecast * 0.15
+  );
 
   const margin = 1.96 * rmse * Math.sqrt(7);
   const ciLow = Math.max(0, Number((horizon7d - margin).toFixed(1)));
@@ -237,7 +266,7 @@ export function computeForecasts(
     const peerMedian = sortedPeers[Math.floor(sortedPeers.length / 2)] ?? 10;
 
     const imputed = imputeConsumptionSeries(rec.dailySeries, peerMedian);
-    const hw = holtWintersForecast(imputed.series);
+    const hw = holtLinearForecast(imputed.series);
 
     // Apply clinical signals + active Digital Twin shock scenarios
     let demandMultiplier = 1.0;
@@ -326,8 +355,8 @@ export function computeForecasts(
       currentStock,
       baselineAvgDaily: hw.baselineAvg,
       effectiveDailyDemand,
-      holtWintersLevel: hw.level,
-      holtWintersTrend: hw.trend,
+      holtLinearLevel: hw.level,
+      holtLinearTrend: hw.trend,
       trendVelocityPct: hw.trendVelocityPct,
       forecastHorizon7d: adjustedHorizon7d,
       confidenceInterval95: adjustedCi,

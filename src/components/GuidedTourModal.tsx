@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Play } from 'lucide-react';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 interface GuidedTourModalProps {
   open: boolean;
@@ -108,6 +109,9 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
 
   const step = COACH_STEPS[stepIdx] ?? COACH_STEPS[0];
   const isLast = stepIdx === COACH_STEPS.length - 1;
+  const tourActive = open && ready && Boolean(targetRect);
+
+  useFocusTrap(calloutRef, tourActive, onClose, false, stepIdx);
 
   // Always reset to Step 1 whenever the guide opens
   useEffect(() => {
@@ -194,18 +198,6 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
       setCalloutHeight(h);
     }
   }, [open, stepIdx, targetRect, calloutHeight]);
-
-  // Close cleanly on Escape key
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
 
   if (!open || !ready || !targetRect) return null;
 
@@ -330,6 +322,7 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
         {/* Compact Floating Coach-Mark Bubble (290px width, 16px radius, pointer arrow) */}
         <motion.div
           ref={calloutRef}
+          tabIndex={-1}
           key={stepIdx}
           initial={{ opacity: 0, scale: 0.96, y: 4 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -411,6 +404,7 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
 
               <button
                 type="button"
+                data-autofocus
                 onClick={handleNextOrRun}
                 className="px-3.5 py-1.5 text-xs font-semibold rounded-full bg-[#0b2824] dark:bg-teal-600 hover:bg-[#123d37] dark:hover:bg-teal-500 text-white inline-flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer whitespace-nowrap"
               >

@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Send, Sparkles, X } from 'lucide-react';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 interface ChatMessage {
   role: 'user' | 'model';
@@ -28,15 +29,9 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const drawerRef = useRef<HTMLElement | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  useFocusTrap(drawerRef, open, onClose);
 
   const sendPrompt = async (promptText: string) => {
     const trimmed = promptText.trim();
@@ -69,6 +64,8 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
           className="fixed inset-0 z-50 flex justify-end bg-teal-950/35 dark:bg-black/60 backdrop-blur-md"
         >
           <motion.aside
+            ref={drawerRef}
+            tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
@@ -101,7 +98,12 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-5 space-y-4">
+            <div
+              role="log"
+              aria-live="polite"
+              aria-relevant="additions"
+              className="flex-1 overflow-y-auto p-5 space-y-4"
+            >
               {messages.length === 0 && (
                 <div className="space-y-3">
                   <p className="text-xs text-teal-900/80 dark:text-slate-300 leading-relaxed">
@@ -168,6 +170,8 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
+                aria-label="Ask the supply assistant a question"
+                data-autofocus
                 placeholder="Ask about stockouts, delays, or cheapest transfer plans..."
                 className="flex-1 min-w-0 px-4 py-2.5 text-xs bg-white/80 dark:bg-black/30 border border-white/90 dark:border-white/15 rounded-2xl text-teal-950 dark:text-white placeholder:text-teal-900/50 dark:placeholder:text-slate-400 focus:outline-none focus:border-teal-700 dark:focus:border-teal-400"
               />

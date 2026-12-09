@@ -593,7 +593,9 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
           opacity: matchesQuery ? 0.96 : 0.45,
         });
       } else {
-        marker.bindTooltip(facility.name, {
+        const fallbackTip = document.createElement('div');
+        fallbackTip.textContent = facility.name;
+        marker.bindTooltip(fallbackTip, {
           direction: 'top',
           offset: [0, -6],
           opacity: 0.92,
@@ -607,6 +609,25 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
       marker.on('mouseout', () => setHoveredFacilityId(null));
 
       marker.addTo(markersLayer);
+      const markerElement = (
+        marker as unknown as { getElement?: () => SVGElement | null }
+      ).getElement?.();
+      if (markerElement) {
+        markerElement.setAttribute('tabindex', '0');
+        markerElement.setAttribute('role', 'button');
+        markerElement.setAttribute(
+          'aria-label',
+          `${facility.name}, ${meta.label}. Press Enter to open facility details.`
+        );
+        markerElement.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            handlersRef.current.onSelectFacility(facility.id);
+          }
+        });
+        markerElement.addEventListener('focus', () => setHoveredFacilityId(facility.id));
+        markerElement.addEventListener('blur', () => setHoveredFacilityId(null));
+      }
       markerMapRef.current.set(facility.id, marker);
     }
 
@@ -864,6 +885,7 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
             type="text"
             value={searchQuery}
             onChange={(e) => onChangeSearch(e.target.value)}
+            aria-label="Search hospitals, areas, or medicines on the map"
             placeholder="Search hospital, area, or medicine (Dolo 650)..."
             className="w-full pl-8 pr-7 py-1.5 text-[11px] rounded-xl bg-white/75 dark:bg-black/30 border border-white/80 dark:border-white/15 text-teal-950 dark:text-slate-100 placeholder:text-teal-900/50 dark:placeholder:text-slate-400 focus:outline-none focus:border-teal-700 dark:focus:border-teal-400"
           />

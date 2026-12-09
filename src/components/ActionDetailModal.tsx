@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 import {
   CheckCircle2,
   ChevronDown,
@@ -47,6 +48,9 @@ export const ActionDetailModal: React.FC<ActionDetailModalProps> = ({
   const [aiText, setAiText] = useState<string | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+
+  useFocusTrap(dialogRef, Boolean(proposal), onClose);
 
   useEffect(() => {
     if (proposal?.recommendedOptionKind) {
@@ -58,15 +62,6 @@ export const ActionDetailModal: React.FC<ActionDetailModalProps> = ({
     setAiError(null);
     setShowTechnicalDetails(false);
   }, [proposal?.id, proposal?.recommendedOptionKind]);
-
-  useEffect(() => {
-    if (!proposal) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [proposal, onClose]);
 
   if (!proposal) return null;
 
@@ -112,6 +107,8 @@ export const ActionDetailModal: React.FC<ActionDetailModalProps> = ({
         className="fixed inset-0 z-50 flex items-center justify-center bg-teal-950/35 dark:bg-black/65 backdrop-blur-md p-4"
       >
         <motion.div
+          ref={dialogRef}
+          tabIndex={-1}
           onClick={(e) => e.stopPropagation()}
           initial={{ opacity: 0, scale: 0.98, y: 8 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}

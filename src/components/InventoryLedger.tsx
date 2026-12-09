@@ -197,6 +197,7 @@ export const InventoryLedger: React.FC<InventoryLedgerProps> = ({
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                aria-label="Search medicines, areas, or hospitals"
                 placeholder="Search medicine, area, or hospital..."
                 className="pl-9 pr-7 py-2 text-xs bg-white/70 dark:bg-black/25 border border-white/80 dark:border-white/15 rounded-full text-teal-950 dark:text-slate-100 placeholder:text-teal-900/50 dark:placeholder:text-slate-400 focus:outline-none focus:border-teal-700 dark:focus:border-teal-400 w-56"
               />
@@ -235,19 +236,19 @@ export const InventoryLedger: React.FC<InventoryLedgerProps> = ({
           <table className="w-full text-xs text-left">
             <thead className="bg-white/45 dark:bg-black/20 text-teal-900/75 dark:text-slate-400 border-b border-teal-950/10 dark:border-white/10">
               <tr>
-                <th className="py-3 px-4 font-medium">Medicine & Hospital</th>
-                <th className="py-3 px-4 font-medium text-right">In Stock</th>
-                <th className="py-3 px-4 font-medium text-right">Daily Usage</th>
-                <th className="py-3 px-4 font-medium text-right">Usage Trend</th>
+                <th scope="col" className="py-3 px-4 font-medium">Medicine & Hospital</th>
+                <th scope="col" className="py-3 px-4 font-medium text-right">In Stock</th>
+                <th scope="col" className="py-3 px-4 font-medium text-right">Daily Usage</th>
+                <th scope="col" className="py-3 px-4 font-medium text-right">Usage Trend</th>
                 {mode === 'predictions' && (
-                  <th className="py-3 px-4 font-medium text-right">7-Day Range</th>
+                  <th scope="col" className="py-3 px-4 font-medium text-right">7-Day Range</th>
                 )}
-                <th className="py-3 px-4 font-medium text-right">Days Left</th>
-                <th className="py-3 px-4 font-medium text-right">Expiring Value</th>
-                <th className="py-3 px-4 font-medium text-right">Record Quality</th>
-                <th className="py-3 px-4 font-medium">Status</th>
+                <th scope="col" className="py-3 px-4 font-medium text-right">Days Left</th>
+                <th scope="col" className="py-3 px-4 font-medium text-right">Expiring Value</th>
+                <th scope="col" className="py-3 px-4 font-medium text-right">Record Quality</th>
+                <th scope="col" className="py-3 px-4 font-medium">Status</th>
                 {onAdjustStock && (
-                  <th className="py-3 px-4 font-medium text-right">Simulate Stock</th>
+                  <th scope="col" className="py-3 px-4 font-medium text-right">Simulate Stock</th>
                 )}
               </tr>
             </thead>
@@ -444,6 +445,7 @@ export const InventoryLedger: React.FC<InventoryLedgerProps> = ({
                       type="text"
                       value={batchNoInput}
                       onChange={(e) => setBatchNoInput(e.target.value)}
+                      aria-label="Batch number"
                       placeholder="Batch # (e.g. CEF-CHM-882)"
                       className="px-3 py-1.5 bg-white/80 dark:bg-black/30 border border-teal-950/15 dark:border-white/15 rounded-xl text-xs font-mono text-teal-950 dark:text-white w-44"
                     />
@@ -451,6 +453,7 @@ export const InventoryLedger: React.FC<InventoryLedgerProps> = ({
                       type="date"
                       value={expiryInput}
                       onChange={(e) => setExpiryInput(e.target.value)}
+                      aria-label="Batch expiry date"
                       className="px-3 py-1.5 bg-white/80 dark:bg-black/30 border border-teal-950/15 dark:border-white/15 rounded-xl text-xs font-mono text-teal-950 dark:text-white"
                     />
                     <button

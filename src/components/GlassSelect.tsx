@@ -137,7 +137,7 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-            className={`absolute z-50 mt-1.5 left-0 right-0 w-full rounded-2xl p-1.5 bg-white/95 dark:bg-[#0b1f1c]/95 backdrop-blur-2xl border border-teal-950/10 dark:border-white/15 shadow-[0_14px_38px_rgba(12,38,34,0.18)] dark:shadow-[0_18px_42px_rgba(0,0,0,0.6)] ${menuClassName}`}
+            className={`absolute z-50 mt-1.5 left-0 right-0 w-full rounded-2xl p-1.5 bg-white/95 dark:bg-[#0b1f1c]/95 backdrop-blur-2xl border border-teal-950/10 dark:border-white/15 shadow-[0_14px_38px_rgba(12,38,34,0.18)] dark:shadow-[0_18px_42px_rgba(0,0,0,0.6)] ${align === 'right' ? 'origin-top-right' : 'origin-top-left'} ${menuClassName}`}
           >
             <ul
               id={listboxId}

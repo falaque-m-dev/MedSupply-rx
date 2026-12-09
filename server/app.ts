@@ -1,34 +1,185 @@
-import express from 'express';
+import express, {
+  type NextFunction,
+  type Request,
+  type RequestHandler,
+  type Response,
+} from 'express';
+import helmet from 'helmet';
 import { OptimizationOption, ShockScenario } from '../shared/types.ts';
 import {
   askSupplyCopilot,
   explainProposalWithAI,
   parseClinicalContextSignal,
 } from './ai/geminiService.ts';
-import { supplyStore } from './engine/stateStore.ts';
+import { SupplyStateStore } from './engine/stateStore.ts';
+
+const DEFAULT_SESSION = 'default';
+const MAX_SESSIONS = 200;
+const DEMO_APPROVER = 'Dr. Elena Vance, PharmD';
+
+const sessionStores = new Map<string, SupplyStateStore>();
+
+function getSessionId(req: Request): string {
+  const raw = req.header('x-session-id');
+  if (raw === undefined || raw.trim() === '') {
+    return DEFAULT_SESSION;
+  }
+  if (/^[A-Za-z0-9_-]{6,64}$/.test(raw)) {
+    return raw;
+  }
+  const error = new Error('Invalid X-Session-Id header.') as Error & { statusCode?: number };
+  error.statusCode = 400;
+  throw error;
+}
+
+function getStore(req: Request): SupplyStateStore {
+  const sessionId = getSessionId(req);
+  const existing = sessionStores.get(sessionId);
+  if (existing) {
+    // Refresh insertion order so the oldest *unused* session is evicted first.
+    sessionStores.delete(sessionId);
+    sessionStores.set(sessionId, existing);
+    return existing;
+  }
+
+  if (sessionStores.size >= MAX_SESSIONS) {
+    const oldest = sessionStores.keys().next().value;
+    if (oldest !== undefined) sessionStores.delete(oldest);
+  }
+
+  const created = new SupplyStateStore();
+  sessionStores.set(sessionId, created);
+  return created;
+}
+
+function isValidIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function sendRouteError(res: Response, err: unknown): void {
+  const status = (err as { statusCode?: number }).statusCode;
+  if (typeof status === 'number' && status >= 400 && status < 500) {
+    res.status(status).json({ error: (err as Error).message });
+    return;
+  }
+  console.error(err);
+  res.status(500).json({ error: 'Unexpected server error.' });
+}
+
+interface RateLimitOptions {
+  windowMs: number;
+  max: number;
+  message: string;
+}
+
+function createRateLimiter({ windowMs, max, message }: RateLimitOptions): RequestHandler {
+  const hits = new Map<string, { count: number; resetAt: number }>();
+
+  return (req, res, next) => {
+    const now = Date.now();
+    const key = req.ip ?? 'unknown';
+    const entry = hits.get(key);
+
+    if (!entry || entry.resetAt <= now) {
+      hits.set(key, { count: 1, resetAt: now + windowMs });
+      if (hits.size > 2000) {
+        for (const [ip, value] of hits) {
+          if (value.resetAt <= now) hits.delete(ip);
+        }
+      }
+      while (hits.size > 5000) {
+        const oldest = hits.keys().next().value;
+        if (oldest === undefined) break;
+        hits.delete(oldest);
+      }
+      next();
+      return;
+    }
+
+    entry.count += 1;
+    if (entry.count > max) {
+      res.setHeader('Retry-After', Math.ceil((entry.resetAt - now) / 1000).toString());
+      res.status(429).json({ error: message });
+      return;
+    }
+
+    next();
+  };
+}
 
 export function createApiApp() {
   const app = express();
+  const isProduction = process.env.NODE_ENV === 'production';
+
+  app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? 1 : false);
   app.disable('x-powered-by');
+
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: isProduction
+            ? ["'self'"]
+            : ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+          styleSrc: [
+            "'self'",
+            "'unsafe-inline'",
+            'https://fonts.googleapis.com',
+          ],
+          fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+          imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+          connectSrc: [
+            "'self'",
+            'https://router.project-osrm.org',
+            ...(isProduction ? [] : ['ws:', 'wss:']),
+          ],
+          objectSrc: ["'none'"],
+          frameAncestors: ["'none'"],
+          baseUri: ["'self'"],
+          formAction: ["'self'"],
+          upgradeInsecureRequests: isProduction ? [] : null,
+        },
+      },
+      crossOriginEmbedderPolicy: false,
+      referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    })
+  );
+
   app.use((_req, res, next) => {
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-    res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
     next();
   });
+
   app.use(express.json({ limit: '1mb' }));
+
+  app.use(
+    '/api',
+    createRateLimiter({
+      windowMs: 60_000,
+      max: 300,
+      message: 'Too many requests. Please slow down and try again shortly.',
+    })
+  );
+
+  const aiLimiter = createRateLimiter({
+    windowMs: 60_000,
+    max: 30,
+    message: 'AI request limit reached. Please wait a minute before retrying.',
+  });
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', service: 'medsupply-hyderabad-intelligence' });
   });
 
-  app.get('/api/network/snapshot', (_req, res) => {
-    res.json(supplyStore.getSnapshot());
+  app.get('/api/network/snapshot', (req, res) => {
+    res.json(getStore(req).getSnapshot());
   });
 
-  app.post('/api/network/reset', (_req, res) => {
-    res.json(supplyStore.reset());
+  app.post('/api/network/reset', (req, res) => {
+    res.json(getStore(req).reset());
   });
 
   app.post('/api/network/advance-day', (req, res) => {
@@ -40,7 +191,7 @@ export function createApiApp() {
       res.status(400).json({ error: 'days must be an integer between 1 and 7.' });
       return;
     }
-    res.json(supplyStore.advanceDay(rawDays ?? 1));
+    res.json(getStore(req).advanceDay(rawDays ?? 1));
   });
 
   app.post('/api/inventory/adjust', (req, res) => {
@@ -66,7 +217,7 @@ export function createApiApp() {
     }
 
     try {
-      res.json(supplyStore.adjustInventoryStock(facilityId, sku, deltaUnits, reason));
+      res.json(getStore(req).adjustInventoryStock(facilityId, sku, deltaUnits, reason));
     } catch (err) {
       res.status(404).json({ error: (err as Error).message });
     }
@@ -75,7 +226,7 @@ export function createApiApp() {
   app.post('/api/scenarios/:id/toggle', (req, res) => {
     const scenarioId = req.params.id as ShockScenario['id'];
     try {
-      const snapshot = supplyStore.toggleScenario(scenarioId);
+      const snapshot = getStore(req).toggleScenario(scenarioId);
       res.json(snapshot);
     } catch (err) {
       res.status(404).json({ error: (err as Error).message });
@@ -84,14 +235,14 @@ export function createApiApp() {
 
   app.post('/api/signals/toggle/:id', (req, res) => {
     try {
-      const snapshot = supplyStore.toggleClinicalSignal(req.params.id);
+      const snapshot = getStore(req).toggleClinicalSignal(req.params.id);
       res.json(snapshot);
     } catch (err) {
       res.status(404).json({ error: (err as Error).message });
     }
   });
 
-  app.post('/api/signals/parse', async (req, res) => {
+  app.post('/api/signals/parse', aiLimiter, async (req, res) => {
     const rawText = typeof req.body?.rawText === 'string' ? req.body.rawText.trim() : '';
     if (!rawText || rawText.length < 5) {
       res.status(400).json({ error: 'Please provide a clinical or operational advisory note (min 5 characters).' });
@@ -103,22 +254,18 @@ export function createApiApp() {
     }
 
     try {
-      const current = supplyStore.getSnapshot();
+      const store = getStore(req);
+      const current = store.getSnapshot();
       const parsed = await parseClinicalContextSignal(rawText, current.facilities);
-      const updated = supplyStore.addClinicalSignal(parsed);
+      const updated = store.addClinicalSignal(parsed);
       res.json({ signal: parsed, snapshot: updated });
     } catch (err) {
-      const status = (err as { statusCode?: number }).statusCode ?? 500;
-      res.status(status).json({ error: (err as Error).message });
+      sendRouteError(res, err);
     }
   });
 
   app.post('/api/proposals/:id/approve', (req, res) => {
     const optionKind = req.body?.optionKind as OptimizationOption['kind'];
-    const approverName =
-      typeof req.body?.approverName === 'string' && req.body.approverName.trim()
-        ? req.body.approverName.trim().slice(0, 80)
-        : 'Dr. Elena Vance, PharmD';
     const vendorName =
       typeof req.body?.vendorName === 'string' && req.body.vendorName.trim()
         ? req.body.vendorName.trim().slice(0, 100)
@@ -134,8 +281,10 @@ export function createApiApp() {
       return;
     }
 
+    const store = getStore(req);
+
     if (vendorName && optionKind === 'emergency_procurement') {
-      const snapshot = supplyStore.getSnapshot();
+      const snapshot = store.getSnapshot();
       const proposal = snapshot.proposals.find((p) => p.id === req.params.id);
       const poOpt = proposal?.options.find((o) => o.kind === 'emergency_procurement');
       const allowedVendors = new Set<string>([
@@ -149,12 +298,8 @@ export function createApiApp() {
     }
 
     try {
-      const result = supplyStore.approveProposal(
-        req.params.id,
-        optionKind,
-        approverName,
-        vendorName
-      );
+      // Approver identity is assigned server-side; the client cannot spoof the audit trail.
+      const result = store.approveProposal(req.params.id, optionKind, DEMO_APPROVER, vendorName);
       res.json(result);
     } catch (err) {
       res.status(400).json({ error: (err as Error).message });
@@ -165,26 +310,26 @@ export function createApiApp() {
     const reason =
       typeof req.body?.reason === 'string' ? req.body.reason.trim().slice(0, 200) : undefined;
     try {
-      const snapshot = supplyStore.rejectProposal(req.params.id, reason);
+      const snapshot = getStore(req).rejectProposal(req.params.id, reason);
       res.json(snapshot);
     } catch (err) {
       res.status(404).json({ error: (err as Error).message });
     }
   });
 
-  app.post('/api/proposals/:id/explain', async (req, res) => {
-    const snapshot = supplyStore.getSnapshot();
-    const proposal = snapshot.proposals.find((p) => p.id === req.params.id);
-    if (!proposal) {
-      res.status(404).json({ error: 'Proposal not found' });
-      return;
-    }
+  app.post('/api/proposals/:id/explain', aiLimiter, async (req, res) => {
     try {
+      const store = getStore(req);
+      const snapshot = store.getSnapshot();
+      const proposal = snapshot.proposals.find((p) => p.id === req.params.id);
+      if (!proposal) {
+        res.status(404).json({ error: 'Proposal not found' });
+        return;
+      }
       const explanation = await explainProposalWithAI(proposal);
       res.json({ explanation });
     } catch (err) {
-      const status = (err as { statusCode?: number }).statusCode ?? 500;
-      res.status(status).json({ error: (err as Error).message });
+      sendRouteError(res, err);
     }
   });
 
@@ -194,7 +339,7 @@ export function createApiApp() {
     const expiryDate =
       typeof req.body?.expiryDate === 'string' ? req.body.expiryDate.trim() : '';
 
-    if (!batchNumber || !/^\d{4}-\d{2}-\d{2}$/.test(expiryDate)) {
+    if (!batchNumber || !isValidIsoDate(expiryDate)) {
       res.status(400).json({
         error: 'Valid batchNumber and expiryDate (YYYY-MM-DD) are required.',
       });
@@ -202,7 +347,7 @@ export function createApiApp() {
     }
 
     try {
-      const snapshot = supplyStore.verifyIncompleteBatch(
+      const snapshot = getStore(req).verifyIncompleteBatch(
         req.params.id,
         batchNumber,
         expiryDate
@@ -219,14 +364,14 @@ export function createApiApp() {
         ? req.body.reason.trim().slice(0, 120)
         : undefined;
     try {
-      const snapshot = supplyStore.quarantineBatch(req.params.id, reason);
+      const snapshot = getStore(req).quarantineBatch(req.params.id, reason);
       res.json(snapshot);
     } catch (err) {
       res.status(404).json({ error: (err as Error).message });
     }
   });
 
-  app.post('/api/copilot', async (req, res) => {
+  app.post('/api/copilot', aiLimiter, async (req, res) => {
     const question =
       typeof req.body?.question === 'string' ? req.body.question.trim() : '';
     const rawHistory = Array.isArray(req.body?.history) ? req.body.history : [];
@@ -238,25 +383,36 @@ export function createApiApp() {
       return;
     }
 
-    const sanitizedHistory: Array<{ role: 'user' | 'model'; text: string }> = rawHistory
+    const sanitizedHistory: Array<{ role: 'user'; text: string }> = rawHistory
       .slice(-10)
       .flatMap((entry: unknown) => {
         if (!entry || typeof entry !== 'object') return [];
         const record = entry as { role?: unknown; text?: unknown };
-        if (record.role !== 'user' && record.role !== 'model') return [];
+        if (record.role !== 'user') return [];
         if (typeof record.text !== 'string') return [];
         const trimmedText = record.text.trim().slice(0, 600);
-        return trimmedText ? [{ role: record.role, text: trimmedText }] : [];
+        return trimmedText ? [{ role: 'user' as const, text: trimmedText }] : [];
       });
 
     try {
-      const snapshot = supplyStore.getSnapshot();
+      const snapshot = getStore(req).getSnapshot();
       const answer = await askSupplyCopilot(question, snapshot, sanitizedHistory);
       res.json({ answer });
     } catch (err) {
-      const status = (err as { statusCode?: number }).statusCode ?? 500;
-      res.status(status).json({ error: (err as Error).message });
+      sendRouteError(res, err);
     }
+  });
+
+  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    if ((err as { type?: string })?.type === 'entity.parse.failed') {
+      res.status(400).json({ error: 'Malformed JSON request body.' });
+      return;
+    }
+    if ((err as { statusCode?: number })?.statusCode === 400) {
+      res.status(400).json({ error: (err as Error).message });
+      return;
+    }
+    res.status(500).json({ error: 'Unexpected server error.' });
   });
 
   return app;

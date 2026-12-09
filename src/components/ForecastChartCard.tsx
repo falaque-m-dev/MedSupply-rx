@@ -205,6 +205,17 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
             role="img"
             aria-label="14-day medicine stockout forecast chart"
           >
+            <title>14-day medicine stockout forecast</title>
+            <desc>
+              {seriesData.length > 0
+                ? seriesData
+                    .map(
+                      (s) =>
+                        `${s.shortLabel}: ${s.item.currentStock} units on hand, projected stockout in ${s.item.daysUntilStockout} days`
+                    )
+                    .join('. ')
+                : 'No forecast data is available for the selected scope.'}
+            </desc>
           <defs>
             <linearGradient id="glass-area-grad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#0f766e" stopOpacity="0.24" />
@@ -282,8 +293,13 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
                     r={hoveredDay === idx ? 4.5 : 2.8}
                     fill={s.color}
                     className="cursor-pointer transition-all"
+                    tabIndex={0}
+                    role="img"
+                    aria-label={`${s.item.medicineName} at ${s.item.facilityName}, ${dayLabels[idx]}: ${s.points[idx].unitsLeft} units remaining`}
                     onMouseEnter={() => setHoveredDay(idx)}
                     onMouseLeave={() => setHoveredDay(null)}
+                    onFocus={() => setHoveredDay(idx)}
+                    onBlur={() => setHoveredDay(null)}
                   />
                 ))}
               </g>

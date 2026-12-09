@@ -41,17 +41,26 @@ export class SupplyStateStore {
     { status: DecisionProposal['status']; executionPacket?: ExecutionPacket }
   >();
 
+  // Snapshot cache: invalidated on every mutation to avoid recomputing the
+  // forecast + optimization pipeline for repeated reads.
+  private cachedSnapshot: NetworkSnapshot | null = null;
+
   // Cumulative simulation impact counters
   private currentSimDate = SIM_DATE;
-  private stockoutsPrevented = 3;
-  private expiryWastageSaved = 42500;
-  private approvedFulfillmentHours: number[] = [4.0, 1.0, 5.5];
+  private stockoutsPrevented = 0;
+  private expiryWastageSaved = 0;
+  private approvedFulfillmentHours: number[] = [];
 
   constructor() {
     this.reset();
   }
 
+  private invalidateSnapshot(): void {
+    this.cachedSnapshot = null;
+  }
+
   reset(): NetworkSnapshot {
+    this.invalidateSnapshot();
     this.currentSimDate = SIM_DATE;
     this.facilities = structuredClone(SEED_FACILITIES);
     this.routes = structuredClone(SEED_ROUTES);
@@ -62,22 +71,26 @@ export class SupplyStateStore {
     this.clinicalSignals = structuredClone(SEED_SIGNALS);
     this.executedPackets = [];
     this.decisionStatusOverrides.clear();
-    this.stockoutsPrevented = 3;
-    this.expiryWastageSaved = 42500;
-    this.approvedFulfillmentHours = [4.0, 1.0, 5.5];
+    this.stockoutsPrevented = 0;
+    this.expiryWastageSaved = 0;
+    this.approvedFulfillmentHours = [];
     this.auditLog = [
       {
         id: 'evt-init-1',
         timestamp: new Date().toISOString(),
         actor: 'Supply Intelligence Engine',
         action: 'NETWORK_INITIALIZED',
-        detail: 'Loaded 19 Hyderabad facilities across 6 zones, 39 corridors, and Holt-Winters multi-signal forecaster.',
+        detail: 'Loaded 19 Hyderabad facilities across 6 zones, 39 corridors, and Holt linear-trend multi-signal forecaster.',
       },
     ];
     return this.getSnapshot();
   }
 
   getSnapshot(): NetworkSnapshot {
+    if (this.cachedSnapshot) {
+      return this.cachedSnapshot;
+    }
+
     const sanitizedBatches = this.batches.map((b) => sanitizeBatch(b, this.currentSimDate));
     const forecasts = computeForecasts(
       this.facilities,
@@ -122,7 +135,7 @@ export class SupplyStateStore {
               this.approvedFulfillmentHours.length
             ).toFixed(1)
           )
-        : 4.5;
+        : 0;
 
     const coldChainOffline = this.scenarios.some(
       (s) => s.id === 'cold_chain_offline' && s.active
@@ -147,7 +160,7 @@ export class SupplyStateStore {
       approvedActionsCount: this.executedPackets.length,
     };
 
-    return {
+    const snapshot: NetworkSnapshot = {
       currentSimDate: this.currentSimDate,
       currencySymbol: '₹',
       facilities: this.facilities,
@@ -162,6 +175,8 @@ export class SupplyStateStore {
       auditLog: [...this.auditLog].slice(0, 25),
       executedPackets: [...this.executedPackets],
     };
+    this.cachedSnapshot = snapshot;
+    return snapshot;
   }
 
   advanceDay(days = 1): NetworkSnapshot {
@@ -198,7 +213,7 @@ export class SupplyStateStore {
 
     for (const batch of this.batches) {
       if (!batch.expiryDate && batch.imputedExpiry) {
-        batch.daysToExpiry = Math.max(1, batch.daysToExpiry - stepDays);
+        batch.daysToExpiry = Math.max(0, batch.daysToExpiry - stepDays);
       }
     }
 
@@ -210,6 +225,7 @@ export class SupplyStateStore {
       detail: `Advanced simulation to ${this.currentSimDate} (+${stepDays}d); dispensed ${totalDispensed} units via FEFO across Hyderabad.`,
     });
 
+    this.invalidateSnapshot();
     return this.getSnapshot();
   }
 
@@ -273,6 +289,7 @@ export class SupplyStateStore {
       detail: `${delta > 0 ? '+' : ''}${delta} units of ${med.name} at ${fac.name} (${reason}).`,
     });
 
+    this.invalidateSnapshot();
     return this.getSnapshot();
   }
 
@@ -301,6 +318,7 @@ export class SupplyStateStore {
       detail: `Quarantined ${recoveredQty}u of ${med?.name ?? batch.sku} at ${fac?.name ?? batch.facilityId} (₹${creditSaved.toLocaleString('en-IN')} vendor credit recovered; ${reason}).`,
     });
 
+    this.invalidateSnapshot();
     return this.getSnapshot();
   }
 
@@ -328,6 +346,7 @@ export class SupplyStateStore {
       detail: `${target.active ? 'Activated' : 'Cleared'} scenario: ${target.name}`,
     });
 
+    this.invalidateSnapshot();
     return this.getSnapshot();
   }
 
@@ -344,6 +363,7 @@ export class SupplyStateStore {
       action: 'SIGNAL_APPLIED',
       detail: `Applied "${created.title}" (×${created.demandMultiplier.toFixed(2)} demand, +${created.leadTimeBufferDays}d lead buffer)`,
     });
+    this.invalidateSnapshot();
     return this.getSnapshot();
   }
 
@@ -351,6 +371,7 @@ export class SupplyStateStore {
     const sig = this.clinicalSignals.find((s) => s.id === signalId);
     if (!sig) throw new Error(`Signal not found: ${signalId}`);
     sig.active = !sig.active;
+    this.invalidateSnapshot();
     return this.getSnapshot();
   }
 
@@ -374,6 +395,23 @@ export class SupplyStateStore {
       throw new Error(`Selected option ${optionKind} is not feasible under current constraints`);
     }
 
+    const hardGuardRules = new Set([
+      'DATA_CONFIDENCE_GUARD',
+      ...(chosenOption.kind === 'inter_facility_transfer'
+        ? ['COLD_CHAIN_COMPATIBILITY', 'TRANSIT_SHELF_LIFE']
+        : []),
+    ]);
+    const failedGuards = proposal.complianceChecks.filter(
+      (check) => hardGuardRules.has(check.rule) && !check.passed
+    );
+    if (failedGuards.length > 0) {
+      throw new Error(
+        `Approval blocked by safety guardrails: ${failedGuards
+          .map((check) => `${check.rule} (${check.detail})`)
+          .join('; ')}`
+      );
+    }
+
     const packet = buildExecutionPacket(
       proposal,
       optionKind,
@@ -383,33 +421,62 @@ export class SupplyStateStore {
     );
 
     // Mutate live inventory ledger so subsequent forecasts & graph reflect the execution
-    if (packet.type === 'TRANSFER_MANIFEST' && packet.legs) {
-      for (const leg of packet.legs) {
+    if (packet.type === 'TRANSFER_MANIFEST' && packet.legs && packet.legs.length > 0) {
+      const legs = packet.legs;
+      for (const leg of legs) {
         const donorBatch = this.batches.find((b) => b.id === leg.batchId);
-        if (donorBatch && donorBatch.quantity >= leg.quantity) {
-          donorBatch.quantity -= leg.quantity;
-          this.batches.push({
-            id: `bat-trf-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
-            facilityId: leg.toFacilityId,
-            sku: proposal.sku,
-            batchNumber: donorBatch.batchNumber,
-            quantity: leg.quantity,
-            expiryDate: donorBatch.expiryDate,
-            daysToExpiry: donorBatch.daysToExpiry,
-            imputedExpiry: donorBatch.imputedExpiry,
-            missingFields: [...donorBatch.missingFields],
-            confidenceScore: donorBatch.confidenceScore,
-            coldChainVerified: donorBatch.coldChainVerified,
-            receivedDate: this.currentSimDate,
-          });
+        if (!donorBatch) {
+          throw new Error(`Execution blocked: donor batch ${leg.batchId} no longer exists.`);
         }
+        if (donorBatch.quarantined) {
+          throw new Error(
+            `Execution blocked: donor batch ${donorBatch.batchNumber} is quarantined.`
+          );
+        }
+        if (donorBatch.quantity < leg.quantity) {
+          throw new Error(
+            `Execution blocked: donor batch ${donorBatch.batchNumber} has ${donorBatch.quantity} units, need ${leg.quantity}.`
+          );
+        }
+      }
+
+      for (const leg of legs) {
+        const donorBatch = this.batches.find((b) => b.id === leg.batchId)!;
+        donorBatch.quantity -= leg.quantity;
+        this.batches.push({
+          id: `bat-trf-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
+          facilityId: leg.toFacilityId,
+          sku: proposal.sku,
+          batchNumber: donorBatch.batchNumber,
+          quantity: leg.quantity,
+          expiryDate: donorBatch.expiryDate,
+          daysToExpiry: donorBatch.daysToExpiry,
+          imputedExpiry: donorBatch.imputedExpiry,
+          missingFields: [...donorBatch.missingFields],
+          confidenceScore: donorBatch.confidenceScore,
+          coldChainVerified: donorBatch.coldChainVerified,
+          receivedDate: this.currentSimDate,
+        });
       }
     } else if (packet.type === 'SUBSTITUTION_ORDER' && packet.substitutionDetail) {
       const subDetail = packet.substitutionDetail;
       let remainingToConsume = subDetail.unitsConsumed;
       const subBatches = this.batches
-        .filter((b) => b.facilityId === proposal.targetFacilityId && b.sku === subDetail.sourceSku && b.quantity > 0)
+        .filter(
+          (b) =>
+            b.facilityId === proposal.targetFacilityId &&
+            b.sku === subDetail.sourceSku &&
+            b.quantity > 0 &&
+            !b.quarantined
+        )
         .sort((a, b) => a.daysToExpiry - b.daysToExpiry);
+
+      const availableSubUnits = subBatches.reduce((sum, batch) => sum + batch.quantity, 0);
+      if (availableSubUnits < subDetail.unitsConsumed) {
+        throw new Error(
+          `Execution blocked: only ${availableSubUnits}/${subDetail.unitsConsumed} non-quarantined ${subDetail.sourceName} units available for substitution.`
+        );
+      }
 
       for (const b of subBatches) {
         if (remainingToConsume <= 0) break;
@@ -471,6 +538,7 @@ export class SupplyStateStore {
       detail: `Approved ${packet.packetId} for ${proposal.targetFacilityName} (${packet.totalPrimaryUnits} units of ${proposal.medicineName})`,
     });
 
+    this.invalidateSnapshot();
     return { snapshot: this.getSnapshot(), packet };
   }
 
@@ -488,6 +556,7 @@ export class SupplyStateStore {
       detail: `Deferred ${proposal.medicineName} at ${proposal.targetFacilityName}: ${reason}`,
     });
 
+    this.invalidateSnapshot();
     return this.getSnapshot();
   }
 
@@ -508,8 +577,8 @@ export class SupplyStateStore {
       detail: `Verified batch ${batch.batchNumber} (expiry ${expiryDate}) at ${batch.facilityId}`,
     });
 
+    this.invalidateSnapshot();
     return this.getSnapshot();
   }
 }
 
-export const supplyStore = new SupplyStateStore();

@@ -7,6 +7,48 @@
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  [data-print-root],
+  [data-print-root] * {
+    visibility: visible !important;
+  }
+
+  [data-print-root] {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    color-scheme: light !important;
+  }
+
+  [data-print-root] *,
+  [data-print-root] *::before,
+  [data-print-root] *::after {
+    color: #0f172a !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  [data-print-root] button,
+  [data-print-root] [data-no-print] {
+    display: none !important;
+  }
+}
+
 @layer base {
   html {
     font-family: var(--font-sans);

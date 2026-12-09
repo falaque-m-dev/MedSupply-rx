@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeftRight,
@@ -35,7 +35,6 @@ import { AgentDecisionQueue } from './components/AgentDecisionQueue';
 import { CrisisSimulatorBar } from './components/CrisisSimulatorBar';
 import { ExecutionPacketModal } from './components/ExecutionPacketModal';
 import { ExecutionPacketsView } from './components/ExecutionPacketsView';
-import { FacilityOverviewCard } from './components/FacilityOverviewCard';
 import { ForecastChartCard } from './components/ForecastChartCard';
 import { GlassSelect } from './components/GlassSelect';
 import { GuidedTourModal } from './components/GuidedTourModal';
@@ -51,6 +50,14 @@ import {
   fetchOsrmHyderabadRoute,
   getMatchingMedicinesForFacility,
 } from './utils/geo';
+import { apiFetch, apiJson, jsonRequest } from './utils/api';
+
+// Leaflet + map rendering is heavy; load it as a separate async chunk.
+const FacilityOverviewCard = lazy(() =>
+  import('./components/FacilityOverviewCard').then((module) => ({
+    default: module.FacilityOverviewCard,
+  }))
+);
 
 type NavTab =
   | 'dashboard'
@@ -77,7 +84,19 @@ export default function App() {
   const [activeRoute, setActiveRoute] = useState<ComputedHyderabadRoute | null>(null);
   const [injectingSignal, setInjectingSignal] = useState(false);
   const [advancingDay, setAdvancingDay] = useState(false);
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const storedThemeRef = useRef<'light' | 'dark' | null>(null);
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      const stored = window.localStorage.getItem('medsupply_theme');
+      if (stored === 'light' || stored === 'dark') {
+        storedThemeRef.current = stored;
+        return stored;
+      }
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  });
   const [tourOpen, setTourOpen] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem('medsupply_tour_completed_v1') !== '1';
@@ -101,19 +120,36 @@ export default function App() {
   const routeSeqRef = React.useRef(0);
   const demoSeqRef = React.useRef(0);
 
-  // Sync Tailwind dark class on <html> cleanly
+  // Sync Tailwind dark class on <html> and persist the preference
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
+    if (storedThemeRef.current === null) return;
+    try {
+      window.localStorage.setItem('medsupply_theme', theme);
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
   }, [theme]);
 
-  const loadSnapshot = useCallback(async () => {
+  useEffect(() => {
+    const mediaQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+    if (!mediaQuery) return;
+    const handleChange = (event: MediaQueryListEvent) => {
+      if (storedThemeRef.current === null) {
+        setTheme(event.matches ? 'dark' : 'light');
+      }
+    };
+    mediaQuery.addEventListener?.('change', handleChange);
+    return () => mediaQuery.removeEventListener?.('change', handleChange);
+  }, []);
+
+  const loadSnapshot = useCallback(async (signal?: AbortSignal) => {
     try {
-      const res = await fetch('/api/network/snapshot');
-      if (!res.ok) throw new Error('Failed to load supply network state');
-      const data = (await res.json()) as NetworkSnapshot;
+      const data = await apiJson<NetworkSnapshot>('/api/network/snapshot', { signal });
       setSnapshot(data);
       setError(null);
     } catch (err) {
+      if ((err as Error).name === 'AbortError') return;
       setError((err as Error).message);
     } finally {
       setLoading(false);
@@ -121,36 +157,42 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    loadSnapshot();
+    const controller = new AbortController();
+    loadSnapshot(controller.signal);
+    return () => controller.abort();
   }, [loadSnapshot]);
 
   const handleToggleScenario = async (id: ShockScenario['id']) => {
-    const res = await fetch(`/api/scenarios/${id}/toggle`, { method: 'POST' });
-    if (res.ok) {
-      setSnapshot(await res.json());
+    try {
+      setSnapshot(await apiJson<NetworkSnapshot>(`/api/scenarios/${id}/toggle`, { method: 'POST' }));
+      setError(null);
+    } catch (err) {
+      setError((err as Error).message);
     }
   };
 
   const handleInjectSignal = async (rawText: string) => {
     setInjectingSignal(true);
     try {
-      const res = await fetch('/api/signals/parse', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ rawText }),
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to parse signal');
+      const json = await apiJson<{ snapshot: NetworkSnapshot }>(
+        '/api/signals/parse',
+        jsonRequest('POST', { rawText })
+      );
       setSnapshot(json.snapshot);
+      setError(null);
+    } catch (err) {
+      setError((err as Error).message);
     } finally {
       setInjectingSignal(false);
     }
   };
 
   const handleToggleSignal = async (id: string) => {
-    const res = await fetch(`/api/signals/toggle/${id}`, { method: 'POST' });
-    if (res.ok) {
-      setSnapshot(await res.json());
+    try {
+      setSnapshot(await apiJson<NetworkSnapshot>(`/api/signals/toggle/${id}`, { method: 'POST' }));
+      setError(null);
+    } catch (err) {
+      setError((err as Error).message);
     }
   };
 
@@ -159,42 +201,40 @@ export default function App() {
     optionKind: OptimizationOption['kind'],
     vendorName?: string
   ) => {
-    const res = await fetch(`/api/proposals/${proposalId}/approve`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        optionKind,
-        approverName: 'Dr. Elena Vance, PharmD',
-        vendorName,
-      }),
-    });
-    const json = await res.json();
-    if (!res.ok) {
-      setError(json.error || 'Failed to approve plan');
-      return;
+    try {
+      const json = await apiJson<{ snapshot: NetworkSnapshot; packet: ExecutionPacket }>(
+        `/api/proposals/${proposalId}/approve`,
+        jsonRequest('POST', { optionKind, vendorName })
+      );
+      setSnapshot(json.snapshot);
+      setError(null);
+      return json.packet;
+    } catch (err) {
+      setError((err as Error).message);
+      return undefined;
     }
-    setSnapshot(json.snapshot);
-    return json.packet as ExecutionPacket;
   };
 
   const handleRejectProposal = async (proposalId: string) => {
-    const res = await fetch(`/api/proposals/${proposalId}/reject`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ reason: 'Dismissed by pharmacist' }),
-    });
-    if (res.ok) {
-      setSnapshot(await res.json());
+    try {
+      setSnapshot(
+        await apiJson<NetworkSnapshot>(
+          `/api/proposals/${proposalId}/reject`,
+          jsonRequest('POST', { reason: 'Dismissed by pharmacist' })
+        )
+      );
+      setError(null);
+    } catch (err) {
+      setError((err as Error).message);
     }
   };
 
   const handleRequestAIExplanation = async (proposalId: string): Promise<string> => {
-    const res = await fetch(`/api/proposals/${proposalId}/explain`, {
-      method: 'POST',
-    });
-    const json = await res.json();
-    if (!res.ok) throw new Error(json.error || 'Failed to generate AI explanation');
-    return json.explanation as string;
+    const json = await apiJson<{ explanation: string }>(
+      `/api/proposals/${proposalId}/explain`,
+      { method: 'POST' }
+    );
+    return json.explanation;
   };
 
   const handleVerifyBatch = async (
@@ -202,14 +242,12 @@ export default function App() {
     batchNumber: string,
     expiryDate: string
   ) => {
-    const res = await fetch(`/api/batches/${batchId}/verify`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ batchNumber, expiryDate }),
-    });
-    const json = await res.json();
-    if (!res.ok) throw new Error(json.error || 'Batch verification failed');
+    const json = await apiJson<NetworkSnapshot>(
+      `/api/batches/${batchId}/verify`,
+      jsonRequest('POST', { batchNumber, expiryDate })
+    );
     setSnapshot(json);
+    setError(null);
   };
 
   const handleAdjustStock = async (
@@ -218,49 +256,44 @@ export default function App() {
     deltaUnits: number,
     reason?: string
   ) => {
-    const res = await fetch('/api/inventory/adjust', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ facilityId, sku, deltaUnits, reason }),
-    });
-    const json = await res.json();
-    if (!res.ok) {
-      setError(json.error || 'Failed to adjust simulated stock');
-      return;
+    try {
+      const json = await apiJson<NetworkSnapshot>(
+        '/api/inventory/adjust',
+        jsonRequest('POST', { facilityId, sku, deltaUnits, reason })
+      );
+      setSnapshot(json);
+      setError(null);
+    } catch (err) {
+      setError((err as Error).message);
     }
-    setSnapshot(json);
   };
 
   const handleQuarantineBatch = async (batchId: string) => {
-    const res = await fetch(`/api/batches/${batchId}/quarantine`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        reason: 'Quarantined for vendor credit return before clinical expiry',
-      }),
-    });
-    const json = await res.json();
-    if (!res.ok) {
-      setError(json.error || 'Failed to quarantine batch');
-      return;
+    try {
+      const json = await apiJson<NetworkSnapshot>(
+        `/api/batches/${batchId}/quarantine`,
+        jsonRequest('POST', {
+          reason: 'Quarantined for vendor credit return before clinical expiry',
+        })
+      );
+      setSnapshot(json);
+      setError(null);
+    } catch (err) {
+      setError((err as Error).message);
     }
-    setSnapshot(json);
   };
 
   const handleAdvanceDay = async () => {
     setAdvancingDay(true);
     try {
-      const res = await fetch('/api/network/advance-day', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ days: 1 }),
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        setError(json.error || 'Failed to advance simulation day');
-        return;
-      }
+      const json = await apiJson<NetworkSnapshot>(
+        '/api/network/advance-day',
+        jsonRequest('POST', { days: 1 })
+      );
       setSnapshot(json);
+      setError(null);
+    } catch (err) {
+      setError((err as Error).message);
     } finally {
       setAdvancingDay(false);
     }
@@ -270,14 +303,11 @@ export default function App() {
     question: string,
     history: Array<{ role: 'user' | 'model'; text: string }>
   ): Promise<string> => {
-    const res = await fetch('/api/copilot', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question, history }),
-    });
-    const json = await res.json();
-    if (!res.ok) throw new Error(json.error || 'Assistant request failed');
-    return json.answer as string;
+    const json = await apiJson<{ answer: string }>(
+      '/api/copilot',
+      jsonRequest('POST', { question, history })
+    );
+    return json.answer;
   };
 
   const handleCloseTour = () => {
@@ -302,12 +332,15 @@ export default function App() {
 
   const handleResetNetwork = async () => {
     stopLiveDemo();
-    const res = await fetch('/api/network/reset', { method: 'POST' });
-    if (res.ok) {
-      setSnapshot(await res.json());
+    try {
+      const next = await apiJson<NetworkSnapshot>('/api/network/reset', { method: 'POST' });
+      setSnapshot(next);
       setSelectedFacilityId(null);
       setFacilitySearch('');
       setActiveRoute(null);
+      setError(null);
+    } catch (err) {
+      setError((err as Error).message);
     }
   };
 
@@ -481,7 +514,7 @@ export default function App() {
       setSelectedFacilityId(null);
       setFacilitySearch('');
       setActiveRoute(null);
-      const resetRes = await fetch('/api/network/reset', { method: 'POST' });
+      const resetRes = await apiFetch('/api/network/reset', { method: 'POST' });
       if (!resetRes.ok || demoSeqRef.current !== seq) return;
       let latestSnap = (await resetRes.json()) as NetworkSnapshot;
       setSnapshot(latestSnap);
@@ -495,7 +528,7 @@ export default function App() {
         label: 'Simulating Dengue / Viral Fever Surge across Hyderabad…',
         completedPacket: null,
       });
-      const shockRes = await fetch('/api/scenarios/dengue_cluster/toggle', {
+      const shockRes = await apiFetch('/api/scenarios/dengue_cluster/toggle', {
         method: 'POST',
       });
       if (!shockRes.ok || demoSeqRef.current !== seq) return;
@@ -511,14 +544,13 @@ export default function App() {
         label: 'Applying clinical ward advisory to shortage forecasts…',
         completedPacket: null,
       });
-      const sigRes = await fetch('/api/signals/parse', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const sigRes = await apiFetch(
+        '/api/signals/parse',
+        jsonRequest('POST', {
           rawText:
             'Dengue fever cluster escalating in Charminar & Old City wards; prioritize Paracetamol and ORS replenishment for 48 hours.',
-        }),
-      });
+        })
+      );
       if (sigRes.ok && demoSeqRef.current === seq) {
         const sigJson = (await sigRes.json()) as { snapshot: NetworkSnapshot };
         latestSnap = sigJson.snapshot;
@@ -563,14 +595,10 @@ export default function App() {
           label: `Approving dispatch manifest for ${approveTarget.targetFacilityName}…`,
           completedPacket: null,
         });
-        const appRes = await fetch(`/api/proposals/${approveTarget.id}/approve`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            optionKind: approveTarget.recommendedOptionKind,
-            approverName: 'Dr. Elena Vance, PharmD (Live Demo)',
-          }),
-        });
+        const appRes = await apiFetch(
+          `/api/proposals/${approveTarget.id}/approve`,
+          jsonRequest('POST', { optionKind: approveTarget.recommendedOptionKind })
+        );
         if (appRes.ok && demoSeqRef.current === seq) {
           const appJson = (await appRes.json()) as {
             snapshot: NetworkSnapshot;
@@ -591,11 +619,10 @@ export default function App() {
         label: 'Advancing simulation clock +1 Day to verify impact…',
         completedPacket: issuedPacket,
       });
-      const dayRes = await fetch('/api/network/advance-day', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ days: 1 }),
-      });
+      const dayRes = await apiFetch(
+        '/api/network/advance-day',
+        jsonRequest('POST', { days: 1 })
+      );
       if (dayRes.ok && demoSeqRef.current === seq) {
         latestSnap = (await dayRes.json()) as NetworkSnapshot;
         setSnapshot(latestSnap);
@@ -636,14 +663,17 @@ export default function App() {
   const currentArea =
     SIMULATED_AREAS.find((a) => a.id === currentAreaId) ?? SIMULATED_AREAS[0];
 
-  const allowedFacilityIds =
-    snapshot && selectedZone
-      ? new Set(
-          snapshot.facilities
-            .filter((f) => f.zone === selectedZone)
-            .map((f) => f.id)
-        )
-      : null;
+  const allowedFacilityIds = useMemo(
+    () =>
+      snapshot && selectedZone
+        ? new Set(
+            snapshot.facilities
+              .filter((f) => f.zone === selectedZone)
+              .map((f) => f.id)
+          )
+        : null,
+    [snapshot, selectedZone]
+  );
 
   const sidebarFacilities = snapshot
     ? snapshot.facilities
@@ -697,6 +727,13 @@ export default function App() {
 
   return (
     <div className="theme-transition relative min-h-screen flex overflow-x-hidden bg-[#c5d4d0] dark:bg-[#071312] text-teal-950 dark:text-slate-100">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[3000] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[#0b2824] focus:text-white focus:text-sm focus:font-medium"
+      >
+        Skip to main content
+      </a>
+
       {/* Blurred Atmospheric Sage-Eucalyptus Backdrop (light & dark) */}
       <div
         aria-hidden="true"
@@ -799,6 +836,7 @@ export default function App() {
                   type="text"
                   value={facilitySearch}
                   onChange={(e) => setFacilitySearch(e.target.value)}
+                  aria-label="Search hospitals, areas, or medicines"
                   placeholder="Hospital, area, or Dolo 650..."
                   className="w-full pl-7 pr-6 py-1.5 text-[11px] rounded-xl bg-white/75 dark:bg-black/25 border border-white/80 dark:border-white/15 text-teal-950 dark:text-slate-100 placeholder:text-teal-900/50 dark:placeholder:text-slate-400 focus:outline-none focus:border-teal-700 dark:focus:border-teal-400"
                 />
@@ -918,7 +956,13 @@ export default function App() {
             {/* Smooth Light / Dark Mode Toggle */}
             <button
               type="button"
-              onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+              onClick={() =>
+                setTheme((t) => {
+                  const next = t === 'light' ? 'dark' : 'light';
+                  storedThemeRef.current = next;
+                  return next;
+                })
+              }
               aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
               className="px-3 py-1.5 text-xs font-medium rounded-full bg-white/75 dark:bg-white/10 border border-white/80 dark:border-white/15 text-teal-950 dark:text-slate-100 hover:bg-white dark:hover:bg-white/20 flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer"
             >
@@ -946,9 +990,17 @@ export default function App() {
           </div>
         </header>
 
-        <main className="flex-1 px-6 pt-4 pb-20 max-w-[1440px] w-full mx-auto space-y-5">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 px-6 pt-4 pb-20 max-w-[1440px] w-full mx-auto space-y-5 focus:outline-none"
+        >
           {error && (
-            <div className="p-3.5 bg-rose-50/90 dark:bg-rose-950/70 backdrop-blur-md border border-rose-200 dark:border-rose-800 rounded-2xl text-xs text-rose-800 dark:text-rose-200 flex items-center justify-between">
+            <div
+              role="alert"
+              aria-live="polite"
+              className="p-3.5 bg-rose-50/90 dark:bg-rose-950/70 backdrop-blur-md border border-rose-200 dark:border-rose-800 rounded-2xl text-xs text-rose-800 dark:text-rose-200 flex items-center justify-between"
+            >
               <span>{error}</span>
               <button
                 type="button"
@@ -1088,25 +1140,34 @@ export default function App() {
                       />
                     </div>
                     <div data-tour-id="tour-network-map" className="xl:col-span-4 rounded-3xl h-full min-w-0">
-                      <FacilityOverviewCard
-                        facilities={snapshot.facilities}
-                        routes={snapshot.routes}
-                        forecasts={snapshot.forecasts}
-                        proposals={snapshot.proposals}
-                        selectedFacilityId={selectedFacilityId}
-                        selectedZone={selectedZone}
-                        currentArea={currentArea}
-                        searchQuery={facilitySearch}
-                        theme={theme}
-                        activeRoute={activeRoute}
-                        onSelectFacility={setSelectedFacilityId}
-                        onSelectZone={handleSelectZone}
-                        onChangeArea={handleChangeArea}
-                        onChangeSearch={setFacilitySearch}
-                        onSetActiveRoute={setActiveRoute}
-                        onReviewProposal={handleReviewProposalFromRoute}
-                        onViewTransferRoute={handleShowTransferRoute}
-                      />
+                      <Suspense
+                        fallback={
+                          <div
+                            aria-hidden="true"
+                            className="h-full min-h-[360px] rounded-3xl bg-white/60 dark:bg-[#0d1f1d]/60 backdrop-blur-xl border border-white/70 dark:border-white/10 animate-pulse"
+                          />
+                        }
+                      >
+                        <FacilityOverviewCard
+                          facilities={snapshot.facilities}
+                          routes={snapshot.routes}
+                          forecasts={snapshot.forecasts}
+                          proposals={snapshot.proposals}
+                          selectedFacilityId={selectedFacilityId}
+                          selectedZone={selectedZone}
+                          currentArea={currentArea}
+                          searchQuery={facilitySearch}
+                          theme={theme}
+                          activeRoute={activeRoute}
+                          onSelectFacility={setSelectedFacilityId}
+                          onSelectZone={handleSelectZone}
+                          onChangeArea={handleChangeArea}
+                          onChangeSearch={setFacilitySearch}
+                          onSetActiveRoute={setActiveRoute}
+                          onReviewProposal={handleReviewProposalFromRoute}
+                          onViewTransferRoute={handleShowTransferRoute}
+                        />
+                      </Suspense>
                     </div>
                     <div data-tour-id="tour-recommendations" className="xl:col-span-4 rounded-3xl h-full min-w-0">
                       <RecommendationsCard
@@ -1239,7 +1300,11 @@ export default function App() {
 
       {/* Live Demo Progress / Completion Banner */}
       {(demoState.active || demoState.label) && (
-        <div className="fixed bottom-20 right-6 z-30 max-w-sm rounded-2xl px-4 py-3 bg-white/95 dark:bg-[#0b1f1c]/95 backdrop-blur-2xl border border-teal-950/15 dark:border-white/15 shadow-[0_14px_38px_rgba(12,38,34,0.2)] dark:shadow-[0_18px_42px_rgba(0,0,0,0.6)] flex items-center gap-3">
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-20 right-6 z-30 max-w-sm rounded-2xl px-4 py-3 bg-white/95 dark:bg-[#0b1f1c]/95 backdrop-blur-2xl border border-teal-950/15 dark:border-white/15 shadow-[0_14px_38px_rgba(12,38,34,0.2)] dark:shadow-[0_18px_42px_rgba(0,0,0,0.6)] flex items-center gap-3"
+        >
           {demoState.active ? (
             <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping shrink-0" />
           ) : (

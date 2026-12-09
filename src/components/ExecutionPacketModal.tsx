@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Check, Copy, FileCheck2, Printer, X } from 'lucide-react';
 import { ExecutionPacket } from '../../shared/types';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 interface ExecutionPacketModalProps {
   packet: ExecutionPacket | null;
@@ -13,15 +14,18 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
   onClose,
 }) => {
   const [copied, setCopied] = useState(false);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useFocusTrap(dialogRef, Boolean(packet), onClose);
 
   useEffect(() => {
-    if (!packet) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [packet, onClose]);
+  }, []);
 
   if (!packet) return null;
 
@@ -29,7 +33,13 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
     try {
       await navigator.clipboard.writeText(JSON.stringify(packet, null, 2));
       setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopied(false);
+        copyTimerRef.current = null;
+      }, 1800);
     } catch {
       // Clipboard API may be blocked in restricted iframe contexts
     }
@@ -45,6 +55,9 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
         className="fixed inset-0 z-50 flex items-center justify-center bg-teal-950/35 dark:bg-black/65 backdrop-blur-md p-4"
       >
         <motion.div
+          ref={dialogRef}
+          data-print-root
+          tabIndex={-1}
           onClick={(e) => e.stopPropagation()}
           initial={{ opacity: 0, scale: 0.98, y: 8 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -118,11 +131,11 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
                   <table className="w-full text-xs text-left">
                     <thead className="bg-white/50 dark:bg-black/25 text-teal-900/70 dark:text-slate-400 border-b border-teal-950/10 dark:border-white/10">
                       <tr>
-                        <th className="py-2 px-3 font-medium">From</th>
-                        <th className="py-2 px-3 font-medium">Batch ID</th>
-                        <th className="py-2 px-3 font-medium text-right">Qty</th>
-                        <th className="py-2 px-3 font-medium text-right">Expiry</th>
-                        <th className="py-2 px-3 font-medium text-right">ETA</th>
+                        <th scope="col" className="py-2 px-3 font-medium">From</th>
+                        <th scope="col" className="py-2 px-3 font-medium">Batch ID</th>
+                        <th scope="col" className="py-2 px-3 font-medium text-right">Qty</th>
+                        <th scope="col" className="py-2 px-3 font-medium text-right">Expiry</th>
+                        <th scope="col" className="py-2 px-3 font-medium text-right">ETA</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-teal-950/10 dark:divide-white/10">

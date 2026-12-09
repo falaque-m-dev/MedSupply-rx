@@ -7,7 +7,7 @@ import { createApiApp } from './server/app.ts';
 
 async function startServer() {
   const app = createApiApp();
-  const port = 3000;
+  const port = Number(process.env.PORT) || 3000;
 
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
@@ -28,9 +28,20 @@ async function startServer() {
     });
   }
 
-  app.listen(port, '0.0.0.0', () => {
-    console.log(`Meridian Rx server running at http://localhost:${port}`);
+  const server = app.listen(port, '0.0.0.0', () => {
+    console.log(`MedSupply server running at http://localhost:${port}`);
   });
+
+  const shutdown = (signal: string) => {
+    console.log(`Received ${signal}; shutting down MedSupply server...`);
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(1), 10_000).unref();
+  };
+  process.once('SIGINT', () => shutdown('SIGINT'));
+  process.once('SIGTERM', () => shutdown('SIGTERM'));
 }
 
-startServer();
+startServer().catch((error) => {
+  console.error('Failed to start MedSupply server:', error);
+  process.exit(1);
+});

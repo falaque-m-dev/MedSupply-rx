@@ -137,8 +137,8 @@ export interface ForecastResult {
   currentStock: number;
   baselineAvgDaily: number;
   effectiveDailyDemand: number;
-  holtWintersLevel: number;
-  holtWintersTrend: number;
+  holtLinearLevel: number;
+  holtLinearTrend: number;
   trendVelocityPct: number; // day-over-day acceleration %
   forecastHorizon7d: number;
   confidenceInterval95: [number, number];
@@ -188,6 +188,8 @@ export interface OptimizationOption {
   wasteSavedValue: number;
   feasible: boolean;
   rejectionReasons: string[];
+  partialCoverage?: boolean;
+  unmetUnits?: number;
   legs?: TransferLeg[];
   substitutionDetail?: {
     sourceSku: string;
