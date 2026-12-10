@@ -214,19 +214,23 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
           </p>
 
           <div className="mt-4 pt-2.5 border-t border-teal-950/10 dark:border-white/10 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5" aria-label={`Step ${stepIdx + 1} of ${COACH_STEPS.length}`}>
+            <div className="flex items-center" aria-label={`Step ${stepIdx + 1} of ${COACH_STEPS.length}`}>
               {COACH_STEPS.map((s, idx) => (
                 <button
                   key={s.targetId}
                   type="button"
                   aria-label={`Go to ${s.title}`}
                   onClick={() => setStepIdx(idx)}
-                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                    idx === stepIdx
-                      ? 'w-4 bg-teal-600 dark:bg-teal-400'
-                      : 'w-1.5 bg-teal-950/20 dark:bg-white/25 hover:bg-teal-950/40 dark:hover:bg-white/45'
-                  }`}
-                />
+                  className="group flex h-6 min-w-6 items-center justify-center cursor-pointer"
+                >
+                  <span
+                    className={`h-1.5 rounded-full transition-all ${
+                      idx === stepIdx
+                        ? 'w-4 bg-teal-600 dark:bg-teal-400'
+                        : 'w-1.5 bg-teal-950/20 dark:bg-white/25 group-hover:bg-teal-950/40 dark:group-hover:bg-white/45'
+                    }`}
+                  />
+                </button>
               ))}
             </div>
 

@@ -109,7 +109,7 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
     <div ref={containerRef} className="relative">
       <button
         type="button"
-        aria-label={ariaLabel}
+        aria-label={`${ariaLabel}: ${selectedOption?.buttonLabel ?? selectedOption?.label ?? ''}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listboxId}

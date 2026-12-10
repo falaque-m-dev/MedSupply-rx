@@ -144,7 +144,12 @@ export const ExecutionPacketsView: React.FC<ExecutionPacketsViewProps> = ({
               Export Activity CSV
             </button>
           </div>
-          <div className="divide-y divide-teal-950/10 dark:divide-white/10 max-h-[460px] overflow-y-auto mb-2 mr-1.5">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Activity log entries"
+            className="divide-y divide-teal-950/10 dark:divide-white/10 max-h-[460px] overflow-y-auto mb-2 mr-1.5"
+          >
             {auditLog.map((evt) => (
               <div key={evt.id} className="p-3.5 text-xs">
                 <div className="flex items-center justify-between gap-2 text-teal-900/80 dark:text-slate-400 font-mono text-[11px]">

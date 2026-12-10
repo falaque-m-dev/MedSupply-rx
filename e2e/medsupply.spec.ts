@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
 test.describe('MedSupply End-to-End Clinical Operations & Accessibility', () => {
   test('dashboard loads, handles crisis simulation, advisory injection, proposal approval, and passes axe audit', async ({
     page,
@@ -18,7 +20,7 @@ test.describe('MedSupply End-to-End Clinical Operations & Accessibility', () => 
       await expect(page.locator('html')).toHaveClass(colorScheme === 'dark' ? /dark/ : /^((?!dark).)*$/);
       await page.waitForTimeout(600);
       const accessibilityScan = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa'])
+        .withTags(WCAG_TAGS)
         .analyze();
       const seriousViolations = accessibilityScan.violations
         .filter((v) => v.impact === 'critical' || v.impact === 'serious')
@@ -58,7 +60,7 @@ test.describe('MedSupply End-to-End Clinical Operations & Accessibility', () => 
     await expect(page.getByText('Activity Log')).toBeVisible();
   });
 
-  test('every workspace passes axe (WCAG A/AA, incl. colour contrast) in light and dark themes', async ({
+  test('every workspace passes axe (WCAG 2.2 A/AA, incl. colour contrast) in light and dark themes', async ({
     page,
   }) => {
     await page.addInitScript(() => {
@@ -74,7 +76,7 @@ test.describe('MedSupply End-to-End Clinical Operations & Accessibility', () => 
       for (const view of views) {
         await page.getByRole('button', { name: view, exact: true }).first().click();
         await page.waitForTimeout(600);
-        const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+        const scan = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
         const serious = scan.violations
           .filter((v) => v.impact === 'critical' || v.impact === 'serious')
           .map((v) => ({ colorScheme, view, id: v.id, nodes: v.nodes.map((n) => n.html.slice(0, 120)) }));
@@ -115,7 +117,7 @@ test.describe('MedSupply End-to-End Clinical Operations & Accessibility', () => 
         await page.emulateMedia({ colorScheme });
         await expect(page.locator('html')).toHaveClass(colorScheme === 'dark' ? /dark/ : /^((?!dark).)*$/);
         await page.waitForTimeout(600);
-        const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+        const scan = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
         const serious = scan.violations
           .filter((v) => v.impact === 'critical' || v.impact === 'serious')
           .map((v) => ({
@@ -126,6 +128,22 @@ test.describe('MedSupply End-to-End Clinical Operations & Accessibility', () => 
           }));
         expect(serious).toEqual([]);
       }
+    }
+  });
+
+  test('the guided tour dialog passes axe (WCAG 2.2 A/AA) in light and dark themes', async ({ page }) => {
+    await page.goto('/');
+    const tour = page.getByRole('dialog');
+    await expect(tour).toBeVisible();
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await expect(page.locator('html')).toHaveClass(colorScheme === 'dark' ? /dark/ : /^((?!dark).)*$/);
+      await page.waitForTimeout(600);
+      const scan = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      const serious = scan.violations
+        .filter((v) => v.impact === 'critical' || v.impact === 'serious')
+        .map((v) => ({ colorScheme, id: v.id, nodes: v.nodes.map((n) => n.html.slice(0, 120)) }));
+      expect(serious).toEqual([]);
     }
   });
 });
