@@ -6,15 +6,7 @@ import type {
 } from '../../shared/types.ts';
 import { sanitizeBatch } from './imputation.ts';
 import { deductFefo } from './inventoryOps.ts';
-import {
-  SEED_BATCHES,
-  SEED_CATALOG,
-  SEED_CONSUMPTION,
-  SEED_FACILITIES,
-  SEED_ROUTES,
-  SEED_SCENARIOS,
-  SEED_SIGNALS,
-} from './seedData.ts';
+import type { CityPack } from './cities/cityPack.ts';
 
 export function makeAuditEvent(actor: string, action: string, detail: string): AuditEvent {
   return {
@@ -26,15 +18,16 @@ export function makeAuditEvent(actor: string, action: string, detail: string): A
   };
 }
 
-export function createSeedState(simDate: string) {
+export function createSeedState(pack: CityPack, simDate: string) {
   return {
-    facilities: structuredClone(SEED_FACILITIES),
-    routes: structuredClone(SEED_ROUTES),
-    catalog: structuredClone(SEED_CATALOG),
-    batches: SEED_BATCHES.map((b) => sanitizeBatch(structuredClone(b), simDate)),
-    consumption: structuredClone(SEED_CONSUMPTION),
-    scenarios: structuredClone(SEED_SCENARIOS),
-    clinicalSignals: structuredClone(SEED_SIGNALS),
+    city: structuredClone(pack.info),
+    facilities: structuredClone(pack.facilities),
+    routes: structuredClone(pack.routes),
+    catalog: structuredClone(pack.catalog),
+    batches: pack.batches.map((b) => sanitizeBatch(structuredClone(b), simDate)),
+    consumption: structuredClone(pack.consumption),
+    scenarios: structuredClone(pack.scenarios),
+    clinicalSignals: structuredClone(pack.signals),
   };
 }
 

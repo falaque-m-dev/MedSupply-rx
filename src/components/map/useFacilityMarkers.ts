@@ -1,4 +1,5 @@
 import { MutableRefObject, useEffect, useRef, useState } from 'react';
+import { localityOf } from '../../context/CityContext';
 import L from 'leaflet';
 import { Facility, ForecastResult, Zone } from '../../../shared/types';
 import { ComputedRoute, SimulatedArea } from '../../utils/geo';
@@ -81,7 +82,7 @@ export function useFacilityMarkers({
 
       const metaEl = document.createElement('div');
       metaEl.className = 'text-[11px] font-medium opacity-85';
-      metaEl.textContent = `${meta.label} · ${facility.city.replace(', Hyderabad', '')}`;
+      metaEl.textContent = `${meta.label} · ${localityOf(facility.city)}`;
       popupNode.appendChild(metaEl);
 
       if (facility.fullAddress) {

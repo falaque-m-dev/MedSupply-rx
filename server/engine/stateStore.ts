@@ -7,6 +7,7 @@ import {
 } from '../../shared/types.ts';
 import { applyPacketToBatches, assertApprovalAllowed } from './approval.ts';
 import { adjustStock, importCsvBatches, quarantineBatch, verifyBatch } from './batchOps.ts';
+import { getCityPack } from './cities/index.ts';
 import { buildExecutionPacket } from './optimizer.ts';
 import { SIM_DATE } from './seedData.ts';
 import { buildSnapshot, type StoreState } from './snapshotBuilder.ts';
@@ -23,7 +24,7 @@ export class SupplyStateStore {
   private cryoRoutePrevActive = new Map<string, boolean>();
   private cachedSnapshot: NetworkSnapshot | null = null;
 
-  constructor() {
+  constructor(private readonly cityId = 'hyderabad') {
     this.reset();
   }
 
@@ -40,8 +41,9 @@ export class SupplyStateStore {
   reset(): NetworkSnapshot {
     this.invalidateSnapshot();
     this.cryoRoutePrevActive.clear();
+    const pack = getCityPack(this.cityId);
     this.s = {
-      ...createSeedState(SIM_DATE),
+      ...createSeedState(pack, SIM_DATE),
       currentSimDate: SIM_DATE,
       executedPackets: [],
       decisionStatusOverrides: new Map(),
@@ -53,7 +55,7 @@ export class SupplyStateStore {
           ...makeAuditEvent(
             'Supply Intelligence Engine',
             'NETWORK_INITIALIZED',
-            'Loaded 19 Hyderabad facilities across 6 zones, 39 corridors, and Holt linear-trend multi-signal forecaster.'
+            `Loaded ${pack.facilities.length} ${pack.info.name} facilities across ${pack.info.zones.length} zones, ${pack.routes.length} corridors, and Holt linear-trend multi-signal forecaster.`
           ),
           id: 'evt-init-1',
         },
@@ -78,7 +80,7 @@ export class SupplyStateStore {
       makeAuditEvent(
         'Simulation Clock',
         'SIMULATION_DAY_ADVANCED',
-        `Advanced simulation to ${this.s.currentSimDate} (+${stepDays}d); dispensed ${totalDispensed} units via FEFO across Hyderabad.`
+        `Advanced simulation to ${this.s.currentSimDate} (+${stepDays}d); dispensed ${totalDispensed} units via FEFO across ${this.s.city.name}.`
       )
     );
   }

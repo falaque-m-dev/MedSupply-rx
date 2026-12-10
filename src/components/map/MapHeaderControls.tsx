@@ -1,12 +1,8 @@
 import React from 'react';
 import { MapPin, Navigation, Search, X } from 'lucide-react';
 import { Facility, Zone } from '../../../shared/types';
-import {
-  ComputedRoute,
-  HYDERABAD_ZONES,
-  SIMULATED_AREAS,
-  SimulatedArea,
-} from '../../utils/geo';
+import { useCity } from '../../context/CityContext';
+import { ComputedRoute, SimulatedArea } from '../../utils/geo';
 import { GlassSelect } from '../GlassSelect';
 
 interface MapHeaderControlsProps {
@@ -40,6 +36,7 @@ export const MapHeaderControls: React.FC<MapHeaderControlsProps> = ({
   onSetActiveRoute,
   onFitLocalZone,
 }) => {
+  const city = useCity();
   return (
     <div className="space-y-2 relative z-20">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -49,7 +46,7 @@ export const MapHeaderControls: React.FC<MapHeaderControlsProps> = ({
           </div>
           <div>
             <h2 className="text-sm font-semibold text-teal-950 dark:text-slate-100 leading-tight">
-              Hyderabad Network Map
+              {city.name} Network Map
             </h2>
             <div className="text-[10px] text-teal-900/80 dark:text-slate-400">
               {selectedZone
@@ -94,9 +91,9 @@ export const MapHeaderControls: React.FC<MapHeaderControlsProps> = ({
             {
               value: '',
               label: `All Zones (${facilities.length})`,
-              sublabel: 'Show all Hyderabad hospitals',
+              sublabel: `Show all ${city.name} hospitals`,
             },
-            ...HYDERABAD_ZONES.map((z) => {
+            ...city.zones.map((z) => {
               const zoneCount = facilities.filter((f) => f.zone === z.value).length;
               return {
                 value: z.value,
@@ -114,7 +111,7 @@ export const MapHeaderControls: React.FC<MapHeaderControlsProps> = ({
           align="right"
           icon={<Navigation className="w-3 h-3 text-teal-800 dark:text-teal-300" />}
           buttonClassName="py-1.5 text-[11px] rounded-lg"
-          options={SIMULATED_AREAS.map((area) => ({
+          options={city.areas.map((area) => ({
             value: area.id,
             label: area.label,
             buttonLabel: `My Area: ${area.label}`,

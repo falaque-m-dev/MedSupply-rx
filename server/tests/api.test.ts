@@ -24,6 +24,7 @@ test('API integration: snapshot, shock toggle, batch verify, and proposal approv
     assert.equal(resetRes.status, 200);
     const snap = (await resetRes.json()) as NetworkSnapshot;
     assert.equal(snap.facilities.length, 19);
+    assert.equal(snap.city.id, 'hyderabad');
     assert.ok(snap.proposals.length >= 2);
 
     const shockRes = await fetch(`${baseUrl}/api/scenarios/dengue_cluster/toggle`, {

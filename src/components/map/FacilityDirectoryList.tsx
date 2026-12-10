@@ -1,4 +1,5 @@
 import React from 'react';
+import { localityOf } from '../../context/CityContext';
 import { Facility, ForecastResult, Zone } from '../../../shared/types';
 import { FacilityPinStatus } from './mapConfig';
 
@@ -73,7 +74,7 @@ export const FacilityDirectoryList: React.FC<FacilityDirectoryListProps> = ({
                       selected ? 'text-teal-200' : 'text-teal-900/80 dark:text-slate-400'
                     }`}
                   >
-                    {item.facility.city.replace(', Hyderabad', '')}
+                    {localityOf(item.facility.city)}
                     {item.matchedMeds.length > 0
                       ? ` · ${item.matchedMeds[0].medicineName.split(' (')[0]} (${item.matchedMeds[0].currentStock}u)`
                       : ''}

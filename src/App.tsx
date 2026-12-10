@@ -3,6 +3,8 @@ import { DecisionProposal, ExecutionPacket } from '../shared/types';
 import { useTour } from './hooks/useTour';
 import { useTheme } from './hooks/useTheme';
 import { useNetworkState } from './hooks/useNetworkState';
+import { useCities } from './hooks/useCities';
+import { CityContext, DEFAULT_CITY } from './context/CityContext';
 import { useMapNavigation } from './hooks/useMapNavigation';
 import { useScopedNetwork } from './hooks/useScopedNetwork';
 import { NavTab, useLiveDemo } from './hooks/useLiveDemo';
@@ -11,6 +13,7 @@ import { AppSidebar, BottomNav } from './components/layout/AppSidebar';
 import { SubTabs } from './components/layout/SubTabs';
 import { NetworkView } from './components/views/NetworkView';
 import { KpiStrip } from './components/layout/KpiStrip';
+import { LoadingSkeleton } from './components/layout/LoadingSkeleton';
 import { DemoDock } from './components/layout/DemoDock';
 import { ErrorBanner } from './components/layout/ErrorBanner';
 import { DashboardView } from './components/views/DashboardView';
@@ -45,7 +48,10 @@ export default function App() {
     handleAdvanceDay,
     handleAskCopilot,
     resetSnapshot,
+    changeCity,
   } = useNetworkState();
+  const cities = useCities();
+  const city = snapshot?.city ?? DEFAULT_CITY;
 
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
   const [copilotOpen, setCopilotOpen] = useState(false);
@@ -71,30 +77,25 @@ export default function App() {
   } = useMapNavigation({ snapshot, setSelectedProposal, setActiveTab });
 
   const { demoState, runAutomaticLiveDemo, stopLiveDemo } = useLiveDemo({
+    city,
     setSnapshot,
     setError,
     setTourOpen,
-    setSelectedProposal,
-    setActivePacket,
-    setActiveTab,
-    setSelectedZone,
-    setCurrentAreaId,
-    setSelectedFacilityId,
-    setFacilitySearch,
-    setActiveRoute,
+    setSelectedProposal, setActivePacket, setActiveTab,
+    setSelectedZone, setCurrentAreaId, setSelectedFacilityId, setFacilitySearch, setActiveRoute,
     plotTransferRouteFromSnapshot,
   });
 
   const handleResetNetwork = useCallback(async () => {
     stopLiveDemo();
-    try {
-      await resetSnapshot();
-      setSelectedFacilityId(null);
-      setFacilitySearch('');
-      setActiveRoute(null);
-    } catch {
-      return;
-    }
+    await resetSnapshot().then(
+      () => {
+        setSelectedFacilityId(null);
+        setFacilitySearch('');
+        setActiveRoute(null);
+      },
+      () => undefined
+    );
   }, [resetSnapshot, stopLiveDemo, setSelectedFacilityId, setFacilitySearch, setActiveRoute]);
 
   const handleReviewProposalFromRoute = useCallback(
@@ -106,8 +107,6 @@ export default function App() {
     [snapshot]
   );
 
-  const handleViewAllDecisions = useCallback(() => setActiveTab('redistribution'), []);
-
   const {
     allowedFacilityIds,
     sidebarFacilities,
@@ -118,7 +117,19 @@ export default function App() {
     pendingTransfersCount,
   } = useScopedNetwork({ snapshot, selectedZone, selectedFacilityId, facilitySearch, currentArea });
 
+  const searchProps = {
+    totalFacilities: snapshot?.facilities.length ?? 0,
+    sidebarFacilities,
+    facilitySearch,
+    onChangeSearch: setFacilitySearch,
+    selectedFacilityId,
+    onSelectFacility: setSelectedFacilityId,
+    selectedZone,
+    onSelectZone: handleSelectZone,
+  };
+
   return (
+    <CityContext.Provider value={{ city, cities: cities.length ? cities : [city], changeCity }}>
     <div className="theme-transition relative flex min-h-screen bg-background text-foreground">
       <a
         href="#main-content"
@@ -131,6 +142,7 @@ export default function App() {
         onSelectTab={setActiveTab}
         areaId={currentArea.id}
         onChangeArea={handleChangeArea}
+        {...searchProps}
       />
       <div className="flex min-w-0 flex-1 flex-col">
       <AppHeader
@@ -155,11 +167,7 @@ export default function App() {
           {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
 
           {loading || !snapshot ? (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="h-24 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl animate-pulse" />
-              ))}
-            </div>
+            <LoadingSkeleton />
           ) : (
             <>
               {activeTab === 'dashboard' && (
@@ -191,21 +199,13 @@ export default function App() {
                   onReviewProposal={handleReviewProposalFromRoute}
                   onViewTransferRoute={handleShowTransferRoute}
                   onSelectProposal={setSelectedProposal}
-                  onViewAllDecisions={handleViewAllDecisions}
+                  onViewAllDecisions={() => setActiveTab('redistribution')}
                 />
                 </>
               )}
-
               {activeTab === 'network' && (
                 <NetworkView
-                  totalFacilities={snapshot.facilities.length}
-                  sidebarFacilities={sidebarFacilities}
-                  facilitySearch={facilitySearch}
-                  onChangeSearch={setFacilitySearch}
-                  selectedFacilityId={selectedFacilityId}
-                  onSelectFacility={setSelectedFacilityId}
-                  selectedZone={selectedZone}
-                  onSelectZone={handleSelectZone}
+                  {...searchProps}
                   crisis={{
                     scenarios: snapshot.scenarios,
                     clinicalSignals: snapshot.clinicalSignals,
@@ -294,5 +294,6 @@ export default function App() {
         onOpenPacket={setActivePacket}
       />
     </div>
+    </CityContext.Provider>
   );
 }

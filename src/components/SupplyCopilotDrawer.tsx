@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { useCity } from '../context/CityContext';
 import { AnimatePresence, motion } from 'motion/react';
 import { Send, Sparkles, X } from 'lucide-react';
 import { useFocusTrap } from '../hooks/useFocusTrap';
@@ -14,10 +15,10 @@ interface SupplyCopilotDrawerProps {
   onAsk: (question: string, history: ChatMessage[]) => Promise<string>;
 }
 
-const STARTER_PROMPTS = [
-  'Which Hyderabad facilities are exposed if our IV fluid & ORS supplier delays shipments until Friday, and what is our cheapest mitigation plan?',
-  'How are we preventing near-expiry Ceftriaxone waste between KIMS Secunderabad and Apollo Jubilee Hills?',
-  'Check stockout risk for Dolo 650, Pan-D, and incomplete clinic logs at Old City PHC Charminar.',
+const starterPrompts = (city: string, zone: string) => [
+  `Which ${city} facilities are exposed if our IV fluid & ORS supplier delays shipments until Friday, and what is our cheapest mitigation plan?`,
+  `How are we preventing near-expiry Ceftriaxone waste across ${city} hospitals?`,
+  `Check stockout risk for Dolo 650, Pan-D, and incomplete clinic logs in ${zone}.`,
 ];
 
 export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
@@ -25,6 +26,8 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
   onClose,
   onAsk,
 }) => {
+  const city = useCity();
+  const homeZone = (city.areas.find((a) => a.id === city.defaultAreaId) ?? city.areas[0]).zone;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -112,13 +115,13 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
               {messages.length === 0 && (
                 <div className="space-y-3">
                   <p className="text-xs text-teal-900/80 dark:text-slate-300 leading-relaxed">
-                    Try asking a question below—answers use live Hyderabad hospital stock levels, ₹ costs, and safety rules.
+                    Try asking a question below—answers use live {city.name} hospital stock levels, ₹ costs, and safety rules.
                   </p>
                   <div className="space-y-2">
                     <div className="text-[11px] font-semibold text-teal-900/80 dark:text-slate-400">
                       Quick Questions
                     </div>
-                    {STARTER_PROMPTS.map((q, idx) => (
+                    {starterPrompts(city.name, homeZone).map((q, idx) => (
                       <button
                         key={idx}
                         type="button"
@@ -153,7 +156,7 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
 
               {loading && (
                 <div className="text-xs text-teal-900/80 dark:text-slate-400">
-                  Checking Hyderabad facility inventory and transport routes...
+                  Checking {city.name} facility inventory and transport routes...
                 </div>
               )}
 

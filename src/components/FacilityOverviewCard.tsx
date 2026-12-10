@@ -1,4 +1,5 @@
 import React, { useMemo, useRef } from 'react';
+import { useCity } from '../context/CityContext';
 import { ArrowLeft } from 'lucide-react';
 import {
   DecisionProposal,
@@ -66,7 +67,7 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
   onReviewProposal,
   onViewTransferRoute,
 }) => {
-
+  const city = useCity();
   const facilityById = useMemo(
     () => new Map<string, Facility>(facilities.map((f) => [f.id, f])),
     [facilities]
@@ -206,7 +207,7 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
         <div
           ref={mapContainerRef}
           className="medsupply-leaflet w-full h-[280px] md:h-[400px]"
-          aria-label="Interactive area-isolated Hyderabad hospital Leaflet map"
+          aria-label={`Interactive area-isolated ${city.name} hospital Leaflet map`}
         />
 
         {incomingCrossZoneTransfers.length > 0 && (

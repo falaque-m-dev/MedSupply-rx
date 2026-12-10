@@ -40,6 +40,18 @@ export function getStore(req: Request): SupplyStateStore {
   return created;
 }
 
+export function setCity(req: Request, cityId: string): SupplyStateStore {
+  const sessionId = getSessionId(req);
+  const created = new SupplyStateStore(cityId);
+  sessionStores.delete(sessionId);
+  if (sessionStores.size >= MAX_SESSIONS) {
+    const oldest = sessionStores.keys().next().value;
+    if (oldest !== undefined) sessionStores.delete(oldest);
+  }
+  sessionStores.set(sessionId, created);
+  return created;
+}
+
 export function isValidIsoDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const parsed = new Date(`${value}T00:00:00Z`);

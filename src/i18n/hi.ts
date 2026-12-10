@@ -2,8 +2,8 @@ import type { MessageKey } from './en';
 
 export const hi: Record<MessageKey, string> = {
   zoneActive: 'सक्रिय क्षेत्र:',
-  allZones: 'हैदराबाद के सभी क्षेत्र',
-  liveNetwork: 'लाइव हैदराबाद नेटवर्क',
+  allZones: '{city} के सभी क्षेत्र',
+  liveNetwork: 'लाइव {city} नेटवर्क',
   selectedHospital: 'चयनित अस्पताल',
   guide: 'मार्गदर्शिका',
   dark: 'डार्क',
@@ -26,7 +26,7 @@ export const hi: Record<MessageKey, string> = {
   navProcurement: 'खरीद',
   navReports: 'रिपोर्ट',
   tagline: 'अनुमान · योजना · रोकथाम',
-  network: 'हैदराबाद नेटवर्क',
+  network: '{city} नेटवर्क',
   simulateArea: 'मेरा वर्तमान क्षेत्र चुनें',
   myArea: 'मेरा क्षेत्र: {area}',
   searchLabel: 'अस्पताल, क्षेत्र या दवा खोजें',

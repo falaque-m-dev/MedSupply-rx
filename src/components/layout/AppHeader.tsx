@@ -1,9 +1,11 @@
 import React from 'react';
+import { useCity } from '../../context/CityContext';
 import { Compass, MapPin, Moon, Sparkles, Sun } from 'lucide-react';
 import { Zone, NetworkSnapshot } from '../../../shared/types';
 import { useLanguage } from '../../hooks/useLanguage';
 import { Button } from '../ui/button';
 import { AreaSelect } from './AreaSelect';
+import { CitySelect } from './CitySelect';
 import { PreferencesMenu } from './PreferencesMenu';
 
 interface AppHeaderProps {
@@ -30,6 +32,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onChangeArea,
 }) => {
   const { t } = useLanguage();
+  const city = useCity();
   const facilityName = selectedFacilityId
     ? snapshot?.facilities.find((f) => f.id === selectedFacilityId)?.name
     : null;
@@ -45,13 +48,16 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         <span className="font-display text-base font-bold text-foreground">MedSupply</span>
       </div>
 
-      <AreaSelect areaId={areaId} onChangeArea={onChangeArea} className="ms-auto w-44 sm:w-56 lg:hidden" />
+      <div className="ms-auto grid basis-full grid-cols-2 gap-2 sm:basis-auto sm:w-96 lg:hidden">
+        <CitySelect />
+        <AreaSelect areaId={areaId} onChangeArea={onChangeArea} />
+      </div>
 
       <div className="hidden min-w-0 items-center gap-1.5 text-sm text-muted-foreground lg:flex">
         <MapPin className="size-4 shrink-0" aria-hidden="true" />
         <span className="truncate">
-          {t('zoneActive')} <strong className="font-semibold text-foreground">{selectedZone ?? t('allZones')}</strong>
-          {facilityName ? ` · ${facilityName}` : ` · ${t('liveNetwork')}`}
+          {t('zoneActive')} <strong className="font-semibold text-foreground">{selectedZone ?? t('allZones', { city: city.name })}</strong>
+          {facilityName ? ` · ${facilityName}` : ` · ${t('liveNetwork', { city: city.name })}`}
         </span>
       </div>
 

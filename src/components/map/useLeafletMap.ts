@@ -3,6 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Facility, Zone, RouteEdge } from '../../../shared/types';
 import { ComputedRoute, SimulatedArea } from '../../utils/geo';
+import { useCity } from '../../context/CityContext';
 import { EnrichedFacility } from './facilityMapData';
 import { renderTilesForTheme } from './mapConfig';
 
@@ -29,6 +30,9 @@ export function useLeafletMap({
   selectedZone,
   currentArea,
 }: UseLeafletMapArgs) {
+  const city = useCity();
+  const cityRef = useRef(city);
+  cityRef.current = city;
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const tileGroupRef = useRef<L.LayerGroup | null>(null);
@@ -42,8 +46,8 @@ export function useLeafletMap({
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
     const map = L.map(mapContainerRef.current, {
-      center: [17.3616, 78.4747],
-      zoom: 13,
+      center: [cityRef.current.center.lat, cityRef.current.center.lng],
+      zoom: cityRef.current.zoom,
       zoomControl: true,
       attributionControl: true,
       zoomAnimation: true,
@@ -91,6 +95,10 @@ export function useLeafletMap({
     if (!tileGroup) return;
     renderTilesForTheme(tileGroup, theme);
   }, [theme]);
+
+  useEffect(() => {
+    mapInstanceRef.current?.setView([city.center.lat, city.center.lng], city.zoom, { animate: false });
+  }, [city.id, city.center.lat, city.center.lng, city.zoom]);
 
   useEffect(() => {
     const bgLayer = backgroundEdgesLayerRef.current;

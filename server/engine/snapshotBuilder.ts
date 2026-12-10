@@ -1,5 +1,6 @@
 import type {
   AuditEvent,
+  CityInfo,
   ClinicalContextSignal,
   ConsumptionRecord,
   DecisionProposal,
@@ -16,6 +17,7 @@ import { computeForecasts, sanitizeBatch } from './forecaster.ts';
 import { generateProposals } from './optimizer.ts';
 
 export interface StoreState {
+  city: CityInfo;
   facilities: Facility[];
   routes: RouteEdge[];
   catalog: MedicineCatalogItem[];
@@ -106,6 +108,7 @@ export function buildSnapshot(s: StoreState): NetworkSnapshot {
   };
 
   const snapshot: NetworkSnapshot = {
+    city: s.city,
     currentSimDate: s.currentSimDate,
     currencySymbol: '₹',
     facilities: s.facilities,

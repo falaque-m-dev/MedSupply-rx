@@ -1,12 +1,14 @@
 import { Dispatch, SetStateAction, useCallback, useRef, useState } from 'react';
-import { DecisionProposal, Zone, NetworkSnapshot } from '../../shared/types';
+import { CityArea, DecisionProposal, Zone, NetworkSnapshot } from '../../shared/types';
 import {
   ComputedRoute,
-  SIMULATED_AREAS,
   computeRoute,
   fetchOsrmRoute,
 } from '../utils/geo';
 import type { NavTab } from './useLiveDemo';
+
+const NO_AREAS: CityArea[] = [];
+const EMPTY_AREA: CityArea = { id: '', label: '', fullAddress: '', zone: '', lat: 0, lng: 0 };
 
 interface UseMapNavigationArgs {
   snapshot: NetworkSnapshot | null;
@@ -20,14 +22,24 @@ export function useMapNavigation({
   setActiveTab,
 }: UseMapNavigationArgs) {
   const [selectedFacilityId, setSelectedFacilityId] = useState<string | null>(null);
-  const [selectedZone, setSelectedZone] = useState<Zone | null>(
-    'Charminar & Old City'
-  );
-  const [currentAreaId, setCurrentAreaId] = useState<string>('charminar');
+  const [selectedZone, setSelectedZone] = useState<Zone | null>(null);
+  const [currentAreaId, setCurrentAreaId] = useState<string>('');
+  const [syncedCityId, setSyncedCityId] = useState<string | null>(null);
+  const areas = snapshot?.city.areas ?? NO_AREAS;
   const [facilitySearch, setFacilitySearch] = useState('');
   const [activeRoute, setActiveRoute] = useState<ComputedRoute | null>(null);
 
   const routeSeqRef = useRef(0);
+
+  if (snapshot && snapshot.city.id !== syncedCityId) {
+    const home = areas.find((a) => a.id === snapshot.city.defaultAreaId) ?? areas[0];
+    setSyncedCityId(snapshot.city.id);
+    setCurrentAreaId(home?.id ?? '');
+    setSelectedZone(home?.zone ?? null);
+    setSelectedFacilityId(null);
+    setFacilitySearch('');
+    setActiveRoute(null);
+  }
 
   const plotTransferRouteFromSnapshot = useCallback(
     (snap: NetworkSnapshot, proposal: DecisionProposal) => {
@@ -101,9 +113,9 @@ export function useMapNavigation({
     (zone: Zone | null) => {
       setSelectedZone(zone);
       if (zone) {
-        const curr = SIMULATED_AREAS.find((a) => a.id === currentAreaId);
+        const curr = areas.find((a) => a.id === currentAreaId);
         if (!curr || curr.zone !== zone) {
-          const zoneArea = SIMULATED_AREAS.find((a) => a.zone === zone);
+          const zoneArea = areas.find((a) => a.zone === zone);
           if (zoneArea) setCurrentAreaId(zoneArea.id);
         }
         if (selectedFacilityId && snapshot) {
@@ -117,13 +129,13 @@ export function useMapNavigation({
         }
       }
     },
-    [activeRoute, currentAreaId, selectedFacilityId, snapshot]
+    [activeRoute, areas, currentAreaId, selectedFacilityId, snapshot]
   );
 
   const handleChangeArea = useCallback(
     (areaId: string) => {
       setCurrentAreaId(areaId);
-      const nextArea = SIMULATED_AREAS.find((a) => a.id === areaId);
+      const nextArea = areas.find((a) => a.id === areaId);
       if (!nextArea) return;
 
       setSelectedZone(nextArea.zone);
@@ -165,7 +177,7 @@ export function useMapNavigation({
         }
       }
     },
-    [activeRoute, selectedFacilityId, snapshot]
+    [activeRoute, areas, selectedFacilityId, snapshot]
   );
 
   const handleShowTransferRoute = useCallback(
@@ -176,8 +188,7 @@ export function useMapNavigation({
     [snapshot, plotTransferRouteFromSnapshot]
   );
 
-  const currentArea =
-    SIMULATED_AREAS.find((a) => a.id === currentAreaId) ?? SIMULATED_AREAS[0];
+  const currentArea: CityArea = areas.find((a) => a.id === currentAreaId) ?? areas[0] ?? EMPTY_AREA;
 
   return {
     selectedFacilityId,

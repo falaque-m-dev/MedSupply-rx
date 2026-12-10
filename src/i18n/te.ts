@@ -2,8 +2,8 @@ import type { MessageKey } from './en';
 
 export const te: Record<MessageKey, string> = {
   zoneActive: 'సక్రియ ప్రాంతం:',
-  allZones: 'హైదరాబాద్ అన్ని ప్రాంతాలు',
-  liveNetwork: 'లైవ్ హైదరాబాద్ నెట్‌వర్క్',
+  allZones: '{city} అన్ని ప్రాంతాలు',
+  liveNetwork: 'లైవ్ {city} నెట్‌వర్క్',
   selectedHospital: 'ఎంచుకున్న ఆసుపత్రి',
   guide: 'గైడ్',
   dark: 'డార్క్',
@@ -26,7 +26,7 @@ export const te: Record<MessageKey, string> = {
   navProcurement: 'కొనుగోళ్లు',
   navReports: 'నివేదికలు',
   tagline: 'అంచనా · ప్రణాళిక · నివారణ',
-  network: 'హైదరాబాద్ నెట్‌వర్క్',
+  network: '{city} నెట్‌వర్క్',
   simulateArea: 'నా ప్రస్తుత ప్రాంతాన్ని ఎంచుకోండి',
   myArea: 'నా ప్రాంతం: {area}',
   searchLabel: 'ఆసుపత్రులు, ప్రాంతాలు లేదా మందులను వెతకండి',

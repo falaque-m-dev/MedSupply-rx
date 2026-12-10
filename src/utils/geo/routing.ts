@@ -7,7 +7,8 @@ import {
 } from './distance';
 import {
   ComputedRoute,
-  getCorridorDef,
+  CorridorDef,
+  getCorridorDef as lookupCorridorDef,
   RoadDirectionStep,
   RouteWaypoint,
 } from './hyderabadData';
@@ -38,6 +39,19 @@ interface OsrmResponse {
   }>;
 }
 
+function corridorBetween(a: RouteWaypoint, b: RouteWaypoint): CorridorDef {
+  return (
+    lookupCorridorDef(a.zone, b.zone) ?? {
+      viaLabel: `Main road via ${b.zone}`,
+      primaryArterial: `${b.zone} main road`,
+      connectorRoad: `${b.label} access road`,
+      junctionName: `${b.zone} junction`,
+      junctionLat: (a.lat + b.lat) / 2,
+      junctionLng: (a.lng + b.lng) / 2,
+    }
+  );
+}
+
 export function computeRoute(params: {
   mode: 'directions' | 'transfer';
   title: string;
@@ -62,12 +76,12 @@ export function computeRoute(params: {
   let totalDistanceKm = 0;
   let totalMinutes = 0;
 
-  const firstCorridor = getCorridorDef(origin.zone, stops[1].zone);
+  const firstCorridor = corridorBetween(origin, stops[1]);
 
   for (let i = 0; i < stops.length - 1; i++) {
     const a = stops[i];
     const b = stops[i + 1];
-    const corridor = getCorridorDef(a.zone, b.zone);
+    const corridor = corridorBetween(a, b);
     const seg = computeRoadDistanceAndDrive(a.lat, a.lng, b.lat, b.lng);
     totalDistanceKm += seg.distanceKm;
     totalMinutes += seg.driveMinutes;
@@ -87,17 +101,10 @@ export function computeRoute(params: {
   const steps: RoadDirectionStep[] = [];
 
   if (intermediateStops.length > 0) {
-    const hop1Corridor = getCorridorDef(origin.zone, intermediateStops[0].zone);
-    const hop1Dist = computeRoadDistanceAndDrive(
-      origin.lat,
-      origin.lng,
-      intermediateStops[0].lat,
-      intermediateStops[0].lng
-    ).distanceKm;
-    const hop2Corridor = getCorridorDef(
-      intermediateStops[intermediateStops.length - 1].zone,
-      destination.zone
-    );
+    const hop1Corridor = corridorBetween(origin, intermediateStops[0]);
+    const [first] = intermediateStops;
+    const hop1Dist = computeRoadDistanceAndDrive(origin.lat, origin.lng, first.lat, first.lng).distanceKm;
+    const hop2Corridor = corridorBetween(intermediateStops[intermediateStops.length - 1], destination);
     const hop2Dist = Number(Math.max(0.5, distanceKm - hop1Dist).toFixed(1));
 
     steps.push({

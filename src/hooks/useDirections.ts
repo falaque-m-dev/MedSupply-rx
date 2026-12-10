@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { localityOf } from '../context/CityContext';
 import { Facility } from '../../shared/types';
 import {
   ComputedRoute,
@@ -20,7 +21,7 @@ export function useDirections(
     const baseRoute = computeRoute({
       mode: 'directions',
       title: `Directions to ${facility.name}`,
-      subtitle: `From ${currentArea.label} · ${facility.city.replace(', Hyderabad', '')}`,
+      subtitle: `From ${currentArea.label} · ${localityOf(facility.city)}`,
       origin: {
         label: currentArea.label,
         fullAddress: currentArea.fullAddress,

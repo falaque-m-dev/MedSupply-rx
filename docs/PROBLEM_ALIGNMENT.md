@@ -2,7 +2,7 @@
 
 **Problem.** Hospital pharmacy networks suffer preventable stockouts and preventable expiry waste at the same time, in neighbouring hospitals that do not see each other's stock.
 
-**User.** The Chief Pharmacist or Hospital Supply Director of a hospital network (demo: 19 sites across Hyderabad).
+**User.** The Chief Pharmacist or Hospital Supply Director of a hospital network (demo: seeded networks for Hyderabad, Delhi, Mumbai and Bengaluru).
 
 **What the assistant does with context.** It reads stock, batches, consumption history, active shocks (dengue surge, supplier delay, cold-chain outage, holiday) and free-text advisories, then proposes the safest of three actions per risk: an inter-hospital FEFO transfer, a therapeutic substitution, or an emergency purchase. Five hard guardrails (cold chain, donor safety floor, transit shelf life, FEFO waste shift, data confidence) must pass before anything is approved. A pharmacist approves, stock moves atomically, and a printable manifest is produced.
 

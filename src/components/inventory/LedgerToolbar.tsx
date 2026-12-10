@@ -2,17 +2,9 @@ import React, { useRef, useState } from 'react';
 import { Download, Search, Upload, X } from 'lucide-react';
 import { Facility, Zone } from '../../../shared/types';
 import { downloadCsv, SAMPLE_CLINIC_CSV } from '../../utils/csv';
+import { useCity } from '../../context/CityContext';
 import { GlassSelect } from '../GlassSelect';
 import { RiskFilter } from './filterForecasts';
-
-const HYDERABAD_ZONES: Zone[] = [
-  'Charminar & Old City',
-  'Jubilee & Banjara Hills',
-  'Secunderabad & Begumpet',
-  'Somajiguda & Ameerpet',
-  'Gachibowli & HITEC City',
-  'Balanagar & Kukatpally',
-];
 
 interface LedgerToolbarProps {
   mode: 'inventory' | 'predictions';
@@ -41,6 +33,7 @@ export const LedgerToolbar: React.FC<LedgerToolbarProps> = ({
   onExportCsv,
   onImportCsv,
 }) => {
+  const city = useCity();
   const [importingCsv, setImportingCsv] = useState(false);
   const [csvFeedback, setCsvFeedback] = useState<{
     kind: 'success' | 'error';
@@ -96,7 +89,7 @@ export const LedgerToolbar: React.FC<LedgerToolbarProps> = ({
           <p className="text-xs text-teal-900/80 dark:text-slate-400 mt-0.5">
             {mode === 'predictions'
               ? 'Tracks accelerating daily usage and clinical outbreak signals ahead of static averages'
-              : 'Current stock counts, days of supply remaining, and expiring batches across Hyderabad'}
+              : 'Current stock counts, days of supply remaining, and expiring batches across the network'}
           </p>
         </div>
 
@@ -104,7 +97,7 @@ export const LedgerToolbar: React.FC<LedgerToolbarProps> = ({
           {onSelectZone && (
             <div className="min-w-[185px]">
               <GlassSelect
-                ariaLabel="Filter by Hyderabad Zone"
+                ariaLabel={`Filter by ${city.name} Zone`}
                 value={selectedZone ?? ''}
                 onChange={(val) =>
                   onSelectZone((val || null) as Zone | null)
@@ -113,13 +106,13 @@ export const LedgerToolbar: React.FC<LedgerToolbarProps> = ({
                 options={[
                   {
                     value: '',
-                    label: 'All 6 Zones',
-                    sublabel: `${facilities.length} Hyderabad facilities`,
+                    label: `All ${city.zones.length} Zones`,
+                    sublabel: `${facilities.length} ${city.name} facilities`,
                   },
-                  ...HYDERABAD_ZONES.map((z) => ({
-                    value: z,
-                    label: z,
-                    sublabel: `${facilities.filter((f) => f.zone === z).length} facilities`,
+                  ...city.zones.map((z) => ({
+                    value: z.value,
+                    label: z.label,
+                    sublabel: `${facilities.filter((f) => f.zone === z.value).length} facilities`,
                   })),
                 ]}
               />

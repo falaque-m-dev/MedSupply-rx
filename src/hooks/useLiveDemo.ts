@@ -4,6 +4,7 @@ import {
   ExecutionPacket,
   Zone,
   NetworkSnapshot,
+  CityInfo,
 } from '../../shared/types';
 import { apiJson, apiSnapshot, getErrorMessage, jsonRequest } from '../utils/api';
 import { ComputedRoute } from '../utils/geo';
@@ -26,6 +27,7 @@ export interface DemoState {
 }
 
 interface UseLiveDemoParams {
+  city: CityInfo;
   setSnapshot: (snap: NetworkSnapshot) => void;
   setError: (err: string | null) => void;
   setTourOpen: (open: boolean) => void;
@@ -44,6 +46,7 @@ interface UseLiveDemoParams {
 }
 
 export function useLiveDemo({
+  city,
   setSnapshot,
   setError,
   setTourOpen,
@@ -79,6 +82,7 @@ export function useLiveDemo({
 
   const runAutomaticLiveDemo = useCallback(async () => {
     const seq = ++demoSeqRef.current;
+    const home = city.areas.find((a) => a.id === city.defaultAreaId) ?? city.areas[0];
     const pause = (ms: number) =>
       new Promise<boolean>((resolve) => {
         window.setTimeout(() => resolve(demoSeqRef.current === seq), ms);
@@ -94,12 +98,12 @@ export function useLiveDemo({
         active: true,
         step: 1,
         total: 6,
-        label: 'Restoring baseline Hyderabad network & Old City focus…',
+        label: `Restoring baseline ${city.name} network & ${home.label} focus…`,
         completedPacket: null,
       });
       setActiveTab('dashboard');
-      setSelectedZone('Charminar & Old City');
-      setCurrentAreaId('charminar');
+      setSelectedZone(home.zone);
+      setCurrentAreaId(home.id);
       setSelectedFacilityId(null);
       setFacilitySearch('');
       setActiveRoute(null);
@@ -112,7 +116,7 @@ export function useLiveDemo({
         active: true,
         step: 2,
         total: 6,
-        label: 'Simulating Dengue / Viral Fever Surge across Hyderabad…',
+        label: `Simulating Dengue / Viral Fever Surge across ${city.name}…`,
         completedPacket: null,
       });
       latestSnap = await apiSnapshot('/api/scenarios/dengue_cluster/toggle', {
@@ -133,7 +137,7 @@ export function useLiveDemo({
         '/api/signals/parse',
         jsonRequest('POST', {
           rawText:
-            'Dengue fever cluster escalating in Charminar & Old City wards; prioritize Paracetamol and ORS replenishment for 48 hours.',
+            `Dengue fever cluster escalating in ${home.zone} wards; prioritize Paracetamol and ORS replenishment for 48 hours.`,
         })
       );
       if (demoSeqRef.current !== seq) return;
@@ -226,6 +230,7 @@ export function useLiveDemo({
       }
     }
   }, [
+    city,
     plotTransferRouteFromSnapshot,
     setActivePacket,
     setActiveRoute,

@@ -82,7 +82,7 @@ export function resolveGoogleEndpoint(wp: RouteWaypoint): string {
   }
   const exactPlace = EXACT_GOOGLE_MAPS_HOSPITAL_QUERIES[wp.label];
   if (exactPlace) return exactPlace;
-  return `${wp.label}, ${wp.zone.split(' & ')[0]}, Hyderabad, Telangana`;
+  return `${wp.label}, ${wp.zone.split(' & ')[0]}`;
 }
 
 export function buildGoogleMapsDirectionsUrl(

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  CityId,
   ExecutionPacket,
   NetworkSnapshot,
   OptimizationOption,
@@ -205,7 +206,17 @@ export function useNetworkState() {
     return next;
   }, []);
 
+  const changeCity = useCallback(async (cityId: CityId) => {
+    try {
+      setSnapshot(await apiSnapshot('/api/network/city', jsonRequest('POST', { cityId })));
+      setError(null);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }, []);
+
   return {
+    changeCity,
     snapshot,
     setSnapshot,
     loading,

@@ -1,7 +1,7 @@
 export const en = {
   zoneActive: 'Active Zone:',
-  allZones: 'All Hyderabad Zones',
-  liveNetwork: 'Live Hyderabad Network',
+  allZones: 'All {city} Zones',
+  liveNetwork: 'Live {city} Network',
   selectedHospital: 'Selected Hospital',
   guide: 'Guide',
   dark: 'Dark',
@@ -24,7 +24,7 @@ export const en = {
   navProcurement: 'Procurement',
   navReports: 'Reports',
   tagline: 'Predict · Plan · Prevent',
-  network: 'Hyderabad Network',
+  network: '{city} Network',
   simulateArea: 'Simulate My Current Area',
   myArea: 'My Area: {area}',
   searchLabel: 'Search hospitals, areas, or medicines',

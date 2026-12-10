@@ -15,6 +15,7 @@ const copilotCache = createResponseCache<string>();
 
 function buildCompactContext(snapshot: NetworkSnapshot) {
   return {
+    city: snapshot.city.name,
     simDate: snapshot.currentSimDate,
     kpis: snapshot.kpis,
     activeScenarios: snapshot.scenarios.filter((s) => s.active).map((s) => s.name),

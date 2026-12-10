@@ -2,8 +2,8 @@ import type { MessageKey } from './en';
 
 export const ur: Record<MessageKey, string> = {
   zoneActive: 'فعال علاقہ:',
-  allZones: 'حیدرآباد کے تمام علاقے',
-  liveNetwork: 'لائیو حیدرآباد نیٹ ورک',
+  allZones: '{city} کے تمام علاقے',
+  liveNetwork: 'لائیو {city} نیٹ ورک',
   selectedHospital: 'منتخب ہسپتال',
   guide: 'رہنما',
   dark: 'ڈارک',
@@ -26,7 +26,7 @@ export const ur: Record<MessageKey, string> = {
   navProcurement: 'خریداری',
   navReports: 'رپورٹس',
   tagline: 'پیش گوئی · منصوبہ · روک تھام',
-  network: 'حیدرآباد نیٹ ورک',
+  network: '{city} نیٹ ورک',
   simulateArea: 'میرا موجودہ علاقہ منتخب کریں',
   myArea: 'میرا علاقہ: {area}',
   searchLabel: 'ہسپتال، علاقے یا ادویات تلاش کریں',

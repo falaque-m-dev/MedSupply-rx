@@ -1,18 +1,26 @@
 # MedSupply: Clinical Supply Chain & Inventory Balancing Intelligence
 
-**MedSupply** is a clinical pharmacy operations and predictive supply chain intelligence platform built for hospital networks in **Hyderabad, Telangana** (`19` hospitals, clinics, and depots across `6` city zones). It detects medicine shortages days before shelves run empty, rescues near expiry inventory through First Expired First Out (FEFO) inter hospital cascade transfers, enforces `5` hard clinical safety guardrails before any dispatch, and generates printable execution manifests backed by live street routing.
+**MedSupply** is a clinical pharmacy operations and predictive supply chain intelligence platform built for hospital networks in four Indian metros: **Hyderabad** (default), **Delhi**, **Mumbai** and **Bengaluru**. Pick a city, then an area, and every map, zone, forecast, recommendation and AI answer re-scopes to that network. It detects medicine shortages days before shelves run empty, rescues near expiry inventory through First Expired First Out (FEFO) inter hospital cascade transfers, enforces `5` hard clinical safety guardrails before any dispatch, and generates printable execution manifests backed by live street routing.
 
 ## Screenshots
 
 ### Web
 
-![Today: KPIs, 14-day stockout forecast, AI recommendations and the Hyderabad network map](docs/screenshots/web-today.png)
+![Today: KPIs, 14-day stockout forecast, AI recommendations and the city network map](docs/screenshots/web-today.png)
+
+### Multiple cities and search
+
+| City switcher (Mumbai) | Sidebar medicine and hospital search |
+| --- | --- |
+| <img src="docs/screenshots/web-city-mumbai.png" alt="Mumbai network selected via the city and area dropdowns" width="400"> | <img src="docs/screenshots/web-search.png" alt="Sidebar search listing hospitals that stock Dolo 650 with distance and drive time" width="400"> |
 
 | Stock | AI Recommendations | Reports | Network |
 | --- | --- | --- | --- |
 | <img src="docs/screenshots/web-stock.png" alt="Stock tab: inventory table" width="240"> | <img src="docs/screenshots/web-ai.png" alt="AI Recommendations tab: action queue, compared options and safety checks" width="240"> | <img src="docs/screenshots/web-reports.png" alt="Reports tab: manifests and activity log" width="240"> | <img src="docs/screenshots/web-network.png" alt="Network tab: area filter, hospitals and disruption simulator" width="240"> |
 
 ### Mobile
+
+City and area dropdowns sit under the logo on phones: <img src="docs/screenshots/mobile-city-bengaluru.png" alt="Mobile header with city and area dropdowns (Bengaluru)" width="170">
 
 | Today | Stock | AI Recommendations | Reports | Network |
 | --- | --- | --- | --- | --- |
@@ -31,7 +39,7 @@ MedSupply solves both problems together as a dynamic, context aware clinical ope
 
 ### Assumptions & Limitations
 
-- **Simulated data.** All facilities, stock, batches and consumption history are seeded demo data for a 19-site Hyderabad network, anchored to `2026-12-07`. Nothing connects to a real pharmacy or ERP system.
+- **Simulated data.** All facilities, stock, batches and consumption history are seeded demo data for four city networks (Hyderabad, Delhi, Mumbai, Bengaluru), anchored to `2026-12-07`. Nothing connects to a real pharmacy or ERP system.
 - **Recommendations, not clinical decisions.** Forecasts use fixed-parameter Holt smoothing and the thresholds in `server/engine/constants.ts` are operational assumptions, not clinically validated. A pharmacist must approve every action.
 - **Demo-grade identity.** There are no user accounts. Sessions are isolated by a client-supplied `X-Session-Id`, held in memory and lost on restart. The approver name is a fixed demo value.
 - **Optional AI.** Without `GEMINI_API_KEY`, the deterministic fallback answers all assistant requests.
@@ -123,7 +131,7 @@ flowchart LR
 ### B. Optimization, FEFO Allocation & 5 Guardrail Safety Critic (`server/engine/optimizer.ts` & `dataStructures.ts`)
 
 1. **Urgency & FEFO `MinHeap` Priority Queues:** Facilities at acute risk (`daysUntilStockout <= 9.5`) or holding `>= 30` near expiry units (`1` to `45` days left) enter an urgency heap. Donor batches enter a separate FEFO heap ordered by fewest days to expiry first, verified records ahead of imputed ones, and shortest transit time.
-2. **Dijkstra Corridor Pathfinding (`SupplyGraph`):** Models `39` directional logistics corridors across Hyderabad weighted by `transitHours * 2.5 + costPerUnit * 0.4`, blocking non refrigerated edges whenever a medicine requires `2°C` to `8°C` storage or `cold_chain_offline` disables cryo carriers.
+2. **Dijkstra Corridor Pathfinding (`SupplyGraph`):** Models `39` directional logistics corridors across the selected city weighted by `transitHours * 2.5 + costPerUnit * 0.4`, blocking non refrigerated edges whenever a medicine requires `2°C` to `8°C` storage or `cold_chain_offline` disables cryo carriers.
 3. **Three Ranked Resolution Options per Proposal:**
    1. **Inter Facility FEFO Transfer:** Computes single hop, multi hop, or split donor routes, freight cost (`₹`), transit hours, and downstream expiry waste rescued (`₹`). Partial transfers that fail to satisfy the full `12` day target deficit are marked infeasible so incomplete stopgaps cannot be auto approved.
    2. **Local Therapeutic Substitution:** Evaluates clinically approved equivalents inside the target hospital's inpatient reserve (such as Dolo `650` to Crocin `650`, Augmentin `625` to Amoxicillin `500`, Ceftriaxone `1g` to Amoxicillin `500`, Electral ORS to Normal Saline IV `1L`) at `1h` fulfillment, enforcing conversion ratios and mandatory clinical pharmacist sign off.
@@ -146,9 +154,9 @@ flowchart LR
 ## 4. Complete Application Features & User Walkthrough
 
 1. **Five Focused Tabs:** `Today` (KPIs, forecast, map), `Stock` (Inventory / Predictions), `AI Recommendations` (Redistribution / Procurement action queue), `Reports`, and `Network` (area, hospital filter and the disruption simulator). Sidebar on desktop, bottom bar on phones.
-2. **Hyderabad Zone & Locality Scope:** Pick from `10` Hyderabad areas (`Charminar`, `Jubilee Hills`, `Banjara Hills`, `Secunderabad`, `Somajiguda`, `Ameerpet`, `Gachibowli`, `Madhapur / HITEC City`, `Balanagar`, `Kukatpally`) via `My Area` or select any hospital directly in `AppSidebar` sorted by live road distance and drive minutes.
+2. **City, Zone & Locality Scope:** Choose a city (`Hyderabad`, `Delhi`, `Mumbai`, `Bengaluru`), then one of its areas via `My Area` (Hyderabad has `10`: `Charminar`, `Jubilee Hills`, `Banjara Hills`, `Secunderabad`, `Somajiguda`, `Ameerpet`, `Gachibowli`, `Madhapur / HITEC City`, `Balanagar`, `Kukatpally`), or search and select any hospital directly in `AppSidebar` by hospital, area or medicine, sorted by live road distance and drive minutes or select any hospital directly in `AppSidebar` sorted by live road distance and drive minutes.
 3. **Search Across Entities & SKUs:** Filter facilities instantly by hospital name, neighborhood, facility code, street address, or stocked medicine SKU (for example `Dolo 650`), displaying current unit counts inline.
-4. **Interactive Street Map & Turn by Turn Routing (`FacilityOverviewCard.tsx`, `src/components/map/*`, `src/utils/geo/*`):** Color coded Leaflet markers indicate `Healthy Surplus`, `Watch`, or `Stockout Risk`. Selecting directions or a transfer fetches live OSRM road geometry with a `1.35x` Hyderabad traffic multiplier, falls back seamlessly to `15` pre calibrated inter zone and `6` intra zone Hyderabad arterial corridors (`1.28x` road factor, `24 km/h`), and launches verified Google Maps driving directions.
+4. **Interactive Street Map & Turn by Turn Routing (`FacilityOverviewCard.tsx`, `src/components/map/*`, `src/utils/geo/*`):** Color coded Leaflet markers indicate `Healthy Surplus`, `Watch`, or `Stockout Risk`. Selecting directions or a transfer fetches live OSRM road geometry with a `1.35x` urban traffic multiplier, falls back seamlessly to pre calibrated inter zone and intra zone arterial corridors (`1.28x` road factor, `24 km/h`; `15` inter zone and `6` intra zone for Hyderabad, generated corridors for other cities), and launches verified Google Maps driving directions.
 5. **14 Day Demand Runoff Chart (`ForecastChartCard.tsx`):** Interactive SVG timeline comparing baseline consumption against trend and advisory adjusted `14` day runoff (`7` day Holt horizon extended linearly), displaying confidence bounds and projected stockout day.
 6. **Live Chaos & Clock Controls (`CrisisSimulatorBar.tsx`, `InventoryLedger.tsx`):**
    1. Toggle `4` network shocks (`Dengue / Viral Fever Surge`, `Supplier Truck Delay`, `Cold-Chain Hub Offline`, `Public Holiday Courier Closure`).
@@ -159,7 +167,18 @@ flowchart LR
 8. **Clinic CSV Import & Formula Safe CSV Export (`InventoryLedger.tsx`, `server/engine/csv.ts`, `src/utils/csv.ts`):** Download a preformatted `Sample CSV`, upload clinic stock sheets (`HYD-D`, `HYD-F`, SKUs, optional `batchNumber`, `expiryDate`, and `coldChainVerified`) directly inside **Inventory** where missing fields automatically trigger the `18` day conservative expiry floor, and export filtered inventory/prediction tables as formula safe CSV files.
 9. **Supply Assistant, Guided Tour & 1 Click Live Demo (`SupplyCopilotDrawer.tsx`, `GuidedTourModal.tsx`, `DemoDock.tsx`, `useLiveDemo.ts`):** Includes a slide over operational chat drawer, a `6` step spotlight onboarding tour (`Guide`), a persisted OS synced light/dark theme toggle (`useTheme.ts`), and a `6` step automated **Live Demo** dock alongside **Reset**.
 
-## 5. Seeded Hyderabad Network Coverage
+## 5. Seeded Network Coverage
+
+Hyderabad is the default city. Delhi, Mumbai and Bengaluru use the same engine with their own deterministic seeded facilities, zones, routes, batches, consumption and clinical scenarios. Switching city resets that session to the city's baseline; `POST /api/network/reset` keeps the chosen city.
+
+| City | Facilities | Zones | Routes | Seeded proposals |
+| :--- | :--- | :--- | :--- | :--- |
+| Hyderabad (default) | `19` | `6` | `39` | `16` |
+| Delhi | `14` | `5` | `64` | `29` |
+| Mumbai | `14` | `5` | `62` | `31` |
+| Bengaluru | `14` | `5` | `62` | `32` |
+
+### Hyderabad baseline
 
 1. **Facilities (`19` total across `6` zones):** `4` in *Charminar & Old City* (including rural PHC clinic and tertiary hospitals), `4` in *Jubilee & Banjara Hills*, `3` in *Secunderabad & Begumpet*, `3` in *Somajiguda & Ameerpet*, `3` in *Gachibowli & HITEC City*, and `2` in *Balanagar & Kukatpally*.
 2. **Medicine Catalog (`17` SKUs across `9` clinical categories):** Covers `8` primary high visibility SKUs (`MED-DOLO650`, `MED-ASPIRIN`, `MED-PAND`, `MED-ORS`, `MED-VITA`, `MED-VITB`, `MED-VITD`, `MED-CETZ`) plus `9` acute care and therapeutic equivalent SKUs (`MED-CROCIN650`, `MED-AUG625`, `MED-AZI500`, `MED-INS`, `MED-NS1`, `MED-AMX500`, `MED-AMX250`, `MED-CEF1G`, `MED-NOR4`).
@@ -198,13 +217,13 @@ flowchart LR
 │   │   ├── packet.ts                Execution packet (manifest / substitution / PO) builder
 │   │   ├── stateStore.ts            Digital twin state and audit trail (+ stateMutations, batchOps, snapshotBuilder, approval, inventoryOps)
 │   │   ├── csv.ts                   Bounded clinic CSV parser and validator
-│   │   └── seed/                    Simulated Hyderabad network data (seedData.ts re-exports it)
+│   │   └── seed/                    Simulated city network data (seedData.ts re-exports it)
 │   └── tests/                       API, engine, middleware, constants, Gemini and geo tests
 └── src/
     ├── App.tsx                      Shell layout and modal coordination
     ├── i18n/                        English, Hindi, Telugu, Urdu (RTL) interface strings
     ├── hooks/                       Network state, map navigation, live demo, theme, language, accessibility modes, focus trap
-    ├── utils/                       API client, formula-safe CSV export, Hyderabad geo and routing helpers
+    ├── utils/                       API client, formula-safe CSV export, city geo and routing helpers
     ├── components/
     │   ├── views/                   Dashboard and workspace views
     │   ├── decision/                Option cards, reasoning and verification panels
@@ -298,7 +317,7 @@ The script enables the required APIs, builds the `Dockerfile` with Cloud Build, 
 | `APPROVER_NAME` | No | `Dr. Elena Vance, PharmD` | Display name recorded on approved actions (there are no user accounts) |
 | `FORCE_HTTPS` | No | `false` | Set `true` only behind HTTPS/TLS termination so CSP emits `upgrade-insecure-requests` |
 
-## 9. API Endpoint Reference (`15` Endpoints)
+## 9. API Endpoint Reference (`17` Endpoints)
 
 All mutating endpoints strictly validate inputs, bound string and integer ranges, and assign approver identity server side (`Dr. Elena Vance, PharmD`) so audit trails cannot be forged by clients.
 
@@ -306,7 +325,9 @@ All mutating endpoints strictly validate inputs, bound string and integer ranges
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/health` | Standard | Container & liveness health probe (`status: ok`) |
 | `GET` | `/api/network/snapshot` | Standard | Full cached session snapshot (facilities, forecasts, proposals, KPIs) |
-| `POST` | `/api/network/reset` | Standard | Restore baseline Hyderabad simulation state |
+| `GET` | `/api/cities` | Standard | List supported cities with zones, areas, map centre and facility count |
+| `POST` | `/api/network/city` | Standard | Switch the session to a city (`cityId`) and return its baseline snapshot |
+| `POST` | `/api/network/reset` | Standard | Restore the baseline simulation state for the session's current city |
 | `POST` | `/api/network/advance-day` | Standard | Advance simulation clock (`days` integer `1` to `7`) and deduct FEFO consumption |
 | `POST` | `/api/inventory/adjust` | Standard | Adjust facility SKU stock (`-5000` to `5000` non zero integer) |
 | `POST` | `/api/inventory/import-csv` | Standard | Validate and import clinic CSV batch logs with `18` day fallback expiry guard |

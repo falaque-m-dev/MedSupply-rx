@@ -1,6 +1,6 @@
 # Requirements Traceability
 
-**Scope.** MedSupply serves the *Chief Pharmacist / Hospital Supply Director* of a hospital network (demo: 19 sites in Hyderabad). It answers one question: *which medicines will run out or expire, and what is the safest action today?* Everything below supports that story. The guided tour, live demo dock and theme switcher are supporting features, not requirements.
+**Scope.** MedSupply serves the *Chief Pharmacist / Hospital Supply Director* of a hospital network (demo: seeded networks for Hyderabad, Delhi, Mumbai and Bengaluru). It answers one question: *which medicines will run out or expire, and what is the safest action today?* Everything below supports that story. The guided tour, live demo dock and theme switcher are supporting features, not requirements.
 
 `npm run check:trace` fails if any path below does not exist or a row has no test.
 

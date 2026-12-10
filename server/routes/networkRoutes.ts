@@ -1,6 +1,7 @@
 import { Router } from 'express';
-import { getStore } from '../middleware/sessionStore.ts';
-import { int } from '../validators.ts';
+import { CITY_IDS, listCities } from '../engine/cities/index.ts';
+import { getStore, setCity } from '../middleware/sessionStore.ts';
+import { int, oneOf } from '../validators.ts';
 
 export function createNetworkRouter(): Router {
   const router = Router();
@@ -9,12 +10,25 @@ export function createNetworkRouter(): Router {
     res.json({ status: 'ok', service: 'medsupply-hyderabad-intelligence' });
   });
 
+  router.get('/cities', (_req, res) => {
+    res.json(listCities());
+  });
+
   router.get('/network/snapshot', (req, res) => {
     res.json(getStore(req).getSnapshot());
   });
 
   router.post('/network/reset', (req, res) => {
     res.json(getStore(req).reset());
+  });
+
+  router.post('/network/city', (req, res) => {
+    const cityId = oneOf(req.body?.cityId, CITY_IDS);
+    if (cityId === undefined) {
+      res.status(400).json({ error: `cityId must be one of: ${CITY_IDS.join(', ')}.` });
+      return;
+    }
+    res.json(setCity(req, cityId).getSnapshot());
   });
 
   router.post('/network/advance-day', (req, res) => {

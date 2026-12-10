@@ -1,13 +1,6 @@
-import { Zone } from '../../../shared/types';
+import { CityArea, Zone } from '../../../shared/types';
 
-export interface SimulatedArea {
-  id: string;
-  label: string;
-  fullAddress: string;
-  zone: Zone;
-  lat: number;
-  lng: number;
-}
+export type SimulatedArea = CityArea;
 
 export interface RouteWaypoint {
   label: string;
@@ -169,7 +162,7 @@ export const EXACT_GOOGLE_MAPS_HOSPITAL_QUERIES: Record<string, string> = {
   'Remedy Hospital': 'Remedy Hospital, KPHB Colony, Kukatpally, Hyderabad, Telangana',
 };
 
-const SAME_ZONE_CORRIDOR: Record<Zone, CorridorDef> = {
+const SAME_ZONE_CORRIDOR: Record<Zone, CorridorDef | undefined> = {
   'Charminar & Old City': {
     viaLabel: 'Pathergatti Rd & Inner Ring Rd',
     primaryArterial: 'Charminar Rd / Pathergatti Rd (NH 765)',
@@ -347,12 +340,13 @@ const INTER_ZONE_CORRIDORS: Record<string, CorridorDef> = {
   },
 };
 
-export function getCorridorDef(fromZone: Zone, toZone: Zone): CorridorDef {
+export function getCorridorDef(fromZone: Zone, toZone: Zone): CorridorDef | null {
   if (fromZone === toZone) {
-    return SAME_ZONE_CORRIDOR[fromZone];
+    return SAME_ZONE_CORRIDOR[fromZone] ?? null;
   }
   return (
     INTER_ZONE_CORRIDORS[zonePairKey(fromZone, toZone)] ??
-    SAME_ZONE_CORRIDOR[toZone]
+    SAME_ZONE_CORRIDOR[toZone] ??
+    null
   );
 }

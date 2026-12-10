@@ -1,8 +1,11 @@
 import React from 'react';
+import { useCity } from '../../context/CityContext';
 import { useLanguage } from '../../hooks/useLanguage';
 import { NavTab } from '../../hooks/useLiveDemo';
 import { cn } from '@/lib/utils';
 import { AreaSelect } from './AreaSelect';
+import { CitySelect } from './CitySelect';
+import { FacilitySearchPanel, FacilitySearchPanelProps } from '../network/FacilitySearchPanel';
 import { NAV_GROUPS, groupOf } from './navGroups';
 
 interface NavProps {
@@ -10,16 +13,17 @@ interface NavProps {
   onSelectTab: (tab: NavTab) => void;
 }
 
-interface SidebarProps extends NavProps {
+interface SidebarProps extends NavProps, FacilitySearchPanelProps {
   areaId: string;
   onChangeArea: (areaId: string) => void;
 }
 
-export const AppSidebar: React.FC<SidebarProps> = ({ activeTab, onSelectTab, areaId, onChangeArea }) => {
+export const AppSidebar: React.FC<SidebarProps> = ({ activeTab, onSelectTab, areaId, onChangeArea, ...search }) => {
   const { t } = useLanguage();
+  const city = useCity();
   const current = groupOf(activeTab).id;
   return (
-    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col justify-between border-e border-border bg-card p-4 lg:flex">
+    <aside className="sticky top-0 hidden h-screen w-60 overflow-y-auto shrink-0 flex-col justify-between border-e border-border bg-card p-4 lg:flex">
       <div className="space-y-6">
         <div className="flex items-center gap-3 px-1 pt-1">
           <div className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
@@ -55,9 +59,11 @@ export const AppSidebar: React.FC<SidebarProps> = ({ activeTab, onSelectTab, are
 
         <div className="space-y-1.5 border-t border-border pt-4">
           <div className="px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            {t('network')}
+            {t('network', { city: city.name })}
           </div>
+          <CitySelect />
           <AreaSelect areaId={areaId} onChangeArea={onChangeArea} />
+          <FacilitySearchPanel {...search} compact />
         </div>
       </div>
 

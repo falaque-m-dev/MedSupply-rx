@@ -16,7 +16,7 @@ export function fallbackParseClinicalSignal(
   for (const fac of facilities) {
     const tokens = [
       fac.name.toLowerCase(),
-      fac.city.replace(', hyderabad', '').toLowerCase(),
+      fac.city.split(',')[0].toLowerCase(),
       fac.zone.split(' & ')[0].toLowerCase(),
     ];
     if (tokens.some((t) => t.length >= 4 && q.includes(t))) {
@@ -63,7 +63,7 @@ export function fallbackParseClinicalSignal(
 
   const facName =
     matchedFacility === 'all'
-      ? 'Hyderabad Network'
+      ? `${facilities[0]?.city.split(',').pop()?.trim() ?? 'Regional'} Network`
       : facilities.find((f) => f.id === matchedFacility)?.name ?? 'Target Facility';
 
   const title =
@@ -91,7 +91,7 @@ export function fallbackAnswerCopilot(question: string, snapshot: NetworkSnapsho
 
   const matchingFacilities = snapshot.facilities.filter((f) => {
     const shortName = f.name.toLowerCase();
-    const city = f.city.replace(', hyderabad', '').toLowerCase();
+    const city = f.city.split(',')[0].toLowerCase();
     return q.includes(shortName) || q.includes(city) || q.includes(f.zone.split(' & ')[0].toLowerCase());
   });
 
@@ -127,7 +127,7 @@ export function fallbackAnswerCopilot(question: string, snapshot: NetworkSnapsho
     });
 
   return [
-    `Live Snapshot (${snapshot.currentSimDate}): ${snapshot.kpis.activeCriticalAlerts} critical stockout alerts across ${snapshot.facilities.length} Hyderabad hospitals.`,
+    `Live Snapshot (${snapshot.currentSimDate}): ${snapshot.kpis.activeCriticalAlerts} critical stockout alerts across ${snapshot.facilities.length} ${snapshot.city.name} hospitals.`,
     urgentLines.length > 0
       ? `\nKey Medicine Risks:\n${urgentLines.join('\n')}`
       : '',

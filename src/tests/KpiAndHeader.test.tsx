@@ -39,10 +39,37 @@ describe('AppHeader, AppSidebar and KpiStrip', () => {
     expect(onOpenCopilot).toHaveBeenCalledTimes(1);
   });
 
+  const searchProps = {
+    totalFacilities: 2,
+    sidebarFacilities: [
+      {
+        fac: snapshot.facilities[0],
+        distanceKm: 1.2,
+        driveMinutes: 6,
+        matchedMeds: [{ medicineName: 'Dolo 650', currentStock: 40 }] as never,
+      },
+    ],
+    facilitySearch: 'dolo',
+    onChangeSearch: vi.fn(),
+    selectedFacilityId: null,
+    onSelectFacility: vi.fn(),
+    selectedZone: null,
+    onSelectZone: vi.fn(),
+  };
+
+  it('sidebar search lists hospitals with the matched medicine stock', async () => {
+    const user = userEvent.setup();
+    render(<AppSidebar activeTab="inventory" onSelectTab={vi.fn()} areaId="charminar" onChangeArea={() => {}} {...searchProps} />);
+    expect(screen.getByLabelText('Search hospitals, areas, or medicines')).toHaveValue('dolo');
+    expect(screen.getByText(/Dolo 650: 40u/)).toBeInTheDocument();
+    await user.click(screen.getByText(snapshot.facilities[0].name));
+    expect(searchProps.onSelectFacility).toHaveBeenCalledWith(snapshot.facilities[0].id);
+  });
+
   it('sidebar switches tabs and marks the current one', async () => {
     const user = userEvent.setup();
     const onSelectTab = vi.fn();
-    render(<AppSidebar activeTab="inventory" onSelectTab={onSelectTab} areaId="charminar" onChangeArea={() => {}} />);
+    render(<AppSidebar activeTab="inventory" onSelectTab={onSelectTab} areaId="charminar" onChangeArea={() => {}} {...searchProps} />);
     expect(screen.getByRole('button', { name: 'Stock' })).toHaveAttribute('aria-current', 'page');
     await user.click(screen.getByRole('button', { name: 'AI Recommendations' }));
     expect(onSelectTab).toHaveBeenCalledWith('redistribution');
