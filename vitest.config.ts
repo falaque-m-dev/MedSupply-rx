@@ -6,6 +6,12 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   test: {
+    coverage: {
+      provider: 'v8',
+      include: ['server/**/*.ts', 'src/utils/**/*.ts', 'src/hooks/**/*.ts'],
+      exclude: ['**/tests/**', '**/seed/**', 'server/engine/seedData.ts', 'src/main.tsx'],
+      reporter: ['text-summary'],
+    },
     projects: [
       {
         extends: './vite.config.ts',
