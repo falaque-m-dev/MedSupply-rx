@@ -1,0 +1,16 @@
+# Security
+
+| Control | Where | Verify |
+|---|---|---|
+| Secrets stay server side; the Gemini key is never sent to the browser; `.env*` is git-ignored; keyless Vertex AI on Cloud Run | `server/ai/client.ts`, `.env.example`, `.gitignore` | `grep -r GEMINI_API_KEY dist/` returns nothing |
+| Helmet with a strict CSP (no inline scripts in production), Permissions-Policy, no `X-Powered-By` | `server/middleware/security.ts` | `server/tests/api.test.ts` |
+| Bounded per-IP rate limiting (300/min API, 30/min AI) with `Retry-After`; `TRUST_PROXY` for Cloud Run | `server/middleware/security.ts`, `server/app.ts` | `server/tests/middleware.test.ts` |
+| Central input validation; 16 KB JSON limit on API routes (1 MB only for CSV import) | `server/validators.ts`, `server/app.ts` | `server/tests/validators.test.ts`, `server/tests/api.test.ts` |
+| CSV import bounds, allowlists and spreadsheet formula-injection escaping on export | `server/engine/csv.ts`, `src/utils/csv.ts` | `server/tests/engine.test.ts`, `src/tests/csv.test.tsx` |
+| Session isolation by validated `X-Session-Id`, capped at 200 with LRU eviction | `server/middleware/sessionStore.ts` | `server/tests/middleware.test.ts`, `server/tests/api.test.ts` |
+| Errors never leak internals | `apiErrorHandler`, `sendRouteError` | `server/tests/middleware.test.ts` |
+| AI prompt isolation (untrusted text inside delimiters), output length bounds, concurrency and timeout caps | `server/ai/` | `server/tests/gemini.test.ts` |
+| Dependency audit | CI step | `npm audit --omit=dev --audit-level=high` (0 vulnerabilities at time of writing) |
+| Non-root container | `Dockerfile` | `docker run ... id` |
+
+**Known limits.** There are no user accounts (ADR 004). The approver name is configuration (`APPROVER_NAME`), not an authenticated identity. The CSP allows inline *styles* (React and Leaflet set style attributes). State is in memory and per instance.

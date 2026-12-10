@@ -15,6 +15,25 @@ Hospital pharmacy networks routinely suffer from two simultaneous, expensive ope
 
 MedSupply solves both problems together as a dynamic, context aware clinical operations assistant built for Chief Pharmacists and Hospital Supply Directors, reporting every transfer, substitution, procurement quote, and rescued waste value in Indian Rupees (`₹`).
 
+### Assumptions & Limitations
+
+- **Simulated data.** All facilities, stock, batches and consumption history are seeded demo data for a 19-site Hyderabad network, anchored to `2026-12-07`. Nothing connects to a real pharmacy or ERP system.
+- **Recommendations, not clinical decisions.** Forecasts use fixed-parameter Holt smoothing and the thresholds in `server/engine/constants.ts` are operational assumptions, not clinically validated. A pharmacist must approve every action.
+- **Demo-grade identity.** There are no user accounts. Sessions are isolated by a client-supplied `X-Session-Id`, held in memory and lost on restart. The approver name is a fixed demo value.
+- **Optional AI.** Without `GEMINI_API_KEY`, the deterministic fallback answers all assistant requests.
+- **External routing.** Road geometry comes from the public OSRM service; if it is unreachable, the app uses pre-calibrated corridor estimates.
+
+### Evidence by criterion
+
+| Criterion | Evidence | Verify |
+|---|---|---|
+| Code quality | [`docs/CODE_QUALITY.md`](docs/CODE_QUALITY.md), [`docs/DECISIONS.md`](docs/DECISIONS.md) | `npm run typecheck && npm run lint && npm run check:limits` |
+| Security | [`docs/SECURITY.md`](docs/SECURITY.md) | `npm test` |
+| Efficiency | [`docs/EFFICIENCY.md`](docs/EFFICIENCY.md) | `npm run build` |
+| Testing | [`docs/TESTING.md`](docs/TESTING.md) | `npm run test:coverage && npm run test:e2e` |
+| Accessibility | [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md) | `npm run test:e2e` |
+| Problem alignment | [`docs/PROBLEM_ALIGNMENT.md`](docs/PROBLEM_ALIGNMENT.md), [`docs/TRACEABILITY.md`](docs/TRACEABILITY.md) | `npm run check:trace` |
+
 ## 2. End to End System Architecture
 
 ### Runtime & Request Architecture
@@ -44,7 +63,7 @@ flowchart TB
     AI -.->|Live Snapshot Grounding| Session
 ```
 
-### Multi Agent Decision & Execution Pipeline
+### Multi-Stage Decision & Execution Pipeline
 
 ```mermaid
 flowchart LR
@@ -107,7 +126,8 @@ flowchart LR
 
 1. **Three Integrated AI Capabilities:** Unstructured clinical signal parsing (`parseClinicalContextSignal` returning schema constrained JSON), proposal executive explanation (`explainProposalWithAI`), and operational Q&A (`askSupplyCopilot`).
 2. **Operational Guardrails:** Concurrent external calls are capped (`12` max in flight), HTTP timeouts enforce a `15s` ceiling, untrusted user text and snapshot fields are isolated inside `<clinical_note>` and `<network_snapshot_json>` delimiters, chat history rejects non `user` roles, and output strings are sanitized and length bounded.
-3. **Deterministic Zero Fail Fallback:** When `GEMINI_API_KEY` is omitted or an upstream API call fails, deterministic regex, domain rule, and live snapshot aggregators handle signal extraction, cost/constraint explanations, and INR grounded copilot answers instantaneously.
+3. **Google provider chain and cache:** Gemini API key, else Vertex AI via the Cloud Run service account, else deterministic rules. Explanation and assistant answers are cached (SHA-256 key, LRU `200` entries, `5` min TTL); fallbacks and errors are never cached.
+4. **Deterministic Zero Fail Fallback:** When `GEMINI_API_KEY` is omitted or an upstream API call fails, deterministic regex, domain rule, and live snapshot aggregators handle signal extraction, cost/constraint explanations, and INR grounded copilot answers instantaneously.
 
 ## 4. Complete Application Features & User Walkthrough
 
@@ -135,102 +155,50 @@ flowchart LR
 
 1. **Frontend:** React 19, TypeScript (strict mode), Vite 8, Tailwind CSS v4, Leaflet, Lucide Icons, Motion
 2. **Backend:** Express 4, Helmet 9, TypeScript (`tsx` in development, `esbuild` ESM bundle in production containers), `@google/genai`
-3. **Quality, Testing & CI:** TypeScript `6.0` (`tsc --noEmit`), ESLint 10 (`eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y`, `typescript-eslint`), Vitest 5 (`node` + `jsdom` + `@testing-library/react`), Playwright + `@axe-core/playwright`, GitHub Actions CI
+3. **Quality, Testing & CI:** TypeScript `6.0` (`tsc --noEmit`), ESLint 9 (`eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y`, `typescript-eslint`), Vitest 5 (`node` + `jsdom` + `@testing-library/react`), Playwright + `@axe-core/playwright`, GitHub Actions CI
 
 ```text
 .
-├── .dockerignore                    Excludes build output, git, tests, and env files from image context
-├── .env.example                     Tracked environment template with safe defaults
-├── .github/workflows/ci.yml         Automated typecheck, ESLint, Vitest, and production build workflow
-├── .gitignore                       Ignores dependencies and build artifacts while keeping .env.example
-├── Dockerfile                       Multi stage Node 22 Alpine container with healthcheck
-├── LICENSE                          MIT License
-├── README.md                        Complete architecture, features, deployment, and contributing guide
-├── docker-compose.yml               One command local Docker deployment configuration
-├── eslint.config.mjs                Flat ESLint config enforcing TypeScript, hooks, and JSX a11y rules
-├── index.html                       Entry HTML with favicon links and theme metadata
-├── metadata.json                    Application metadata manifest
-├── package.json                     Scripts for dev, production bundling, typecheck, lint, test, and e2e
-├── playwright.config.ts             Chromium headless E2E & webServer configuration
-├── vitest.config.ts                 Dual workspace Vitest runner (client jsdom + server node)
-├── tsconfig.json                    Strict TypeScript compiler configuration
-├── public/favicon.ico               Multi resolution brand icon (16px, 32px, 48px)
-├── server.ts                        Unified HTTP entrypoint (Vite middleware dev, static dist prod)
-├── shared/
-│   └── types.ts                     Shared contracts across backend, AI service, engine, and React UI
-├── e2e/
-│   └── medsupply.spec.ts            Full browser workflow & WCAG axe-core accessibility spec
+├── .github/workflows/ci.yml         CI: typecheck, lint, limits, traceability, tests + coverage, audit, build, e2e/a11y
+├── scripts/                         check-limits, check-traceability, deploy-cloudrun.sh (Google Cloud Run)
+├── docs/                            Per-criterion evidence, TRACEABILITY.md, DECISIONS.md (ADRs)
+├── CONTRIBUTING.md, .editorconfig, .githooks/   Contribution rules, commit-message and pre-commit hooks
+├── Dockerfile, docker-compose.yml   Multi stage Node 22 image with healthcheck
+├── .env.example                     Environment template with safe defaults
+├── server.ts                        Unified entrypoint (Vite middleware in dev, static dist in prod)
+├── shared/types.ts                  Contracts shared by backend, engine, AI service and UI
+├── e2e/medsupply.spec.ts            Playwright: guardrail-then-approve flow + axe (WCAG A/AA) on all 6 views, both themes
 ├── server/
-│   ├── app.ts                       Composes Express app, security middleware, and API routers
-│   ├── middleware/
-│   │   ├── security.ts              Helmet CSP, Permissions Policy, bounded rate limiters & error handler
-│   │   └── sessionStore.ts          X-Session-Id validation and LRU isolated SupplyStateStore registry
-│   ├── routes/
-│   │   ├── networkRoutes.ts         Health, snapshot, reset, and simulation clock endpoints
-│   │   ├── inventoryRoutes.ts       Stock adjustments, batch verify, and batch quarantine endpoints
-│   │   ├── proposalRoutes.ts        Proposal approval, deferral, and scenario toggles
-│   │   └── aiRoutes.ts              Rate limited clinical advisory parse, rationale explain & copilot chat
-│   ├── ai/
-│   │   └── geminiService.ts         Structured Gemini prompts with timeout, concurrency & rule fallbacks
+│   ├── app.ts                       Express composition, security middleware, routers
+│   ├── middleware/                  Helmet CSP, rate limiter, error handler, X-Session-Id store
+│   ├── routes/                      network, inventory, proposal and AI routers
+│   ├── validators.ts                Shared request validators (str, int, oneOf)
+│   ├── ai/                          Gemini client (API key, Vertex AI, relay), signal parser, explainer, copilot, fallbacks, response cache
 │   ├── engine/
-│   │   ├── csv.ts                   Bounded clinic batch CSV parser & record safety validator
-│   │   ├── dataStructures.ts        FEFO MinHeap & SupplyGraph Dijkstra router
-│   │   ├── forecaster.ts            Holt linear trend model, gap imputation & batch sanitizer
-│   │   ├── optimizer.ts             Multi option optimizer, 5 constraint critic & packet builder
-│   │   ├── seedData.ts              19 Hyderabad facilities, 39 corridors, 17 SKUs, 73 batches
-│   │   └── stateStore.ts            Cached digital twin state, stock mutations & audit trail
-│   └── tests/
-│       ├── api.test.ts              End to end API workflow, CSV upload, headers & session tests
-│       ├── engine.test.ts           Data structure, forecasting, CSV import, optimization & guard tests
-│       ├── gemini.test.ts           Environment model resolution tests
-│       └── geo.test.ts              Hyderabad coordinates, corridor math & Google Maps URL tests
+│   │   ├── constants.ts             Every tunable threshold, price factor and score weight (documented)
+│   │   ├── forecaster.ts            Holt smoothing, gap imputation, batch sanitising
+│   │   ├── dataStructures.ts        FEFO MinHeap and Dijkstra SupplyGraph
+│   │   ├── optimizer.ts             Orchestrates the three options per proposal
+│   │   ├── transferOption.ts, substitutionOption.ts, procurementOption.ts   The three option builders
+│   │   ├── critic.ts                The 5 clinical safety constraints and agent trace
+│   │   ├── packet.ts                Execution packet (manifest / substitution / PO) builder
+│   │   ├── stateStore.ts            Digital twin state and audit trail (+ stateMutations, batchOps, snapshotBuilder, approval, inventoryOps)
+│   │   ├── csv.ts                   Bounded clinic CSV parser and validator
+│   │   └── seed/                    Simulated Hyderabad network data (seedData.ts re-exports it)
+│   └── tests/                       API, engine, middleware, constants, Gemini and geo tests
 └── src/
-    ├── App.tsx                      Shell layout, view routing, modal coordination & scope management
-    ├── main.tsx                     React root wrapped in ErrorBoundary
-    ├── index.css                    Tailwind v4 theme variables & accessible motion preferences
-    ├── hooks/
-    │   ├── useFocusTrap.ts          Modal focus trapping, Escape handling & focus restore
-    │   ├── useLiveDemo.ts           6 step automated Live Demo state machine
-    │   ├── useNetworkState.ts       Snapshot state and typed API action handlers
-    │   └── useTheme.ts              Persisted and OS synced light/dark theme hook
-    ├── utils/
-    │   ├── api.ts                   Session scoped fetch client (X-Session-Id) & typed error parsing
-    │   ├── csv.ts                   Formula safe CSV serializers for inventory, manifests & logs
-    │   ├── geo.ts                   Facade re exporting modular Hyderabad geo helpers
-    │   └── geo/
-    │       ├── distance.ts          Haversine road scaling, search matching & Google Maps URLs
-    │       ├── hyderabadData.ts     Verified zones, simulated areas & hospital search queries
-    │       └── routing.ts           Multi stop Hyderabad corridor & live OSRM road route builder
-    ├── tests/
-    │   ├── setup.ts                 Vitest jsdom & Testing Library setup (matchMedia, ResizeObserver)
-    │   ├── ActionDetailModal.test.tsx    Modal dialog, Escape closing, AI rationale & approve tests
-    │   ├── CrisisSimulatorBar.test.tsx   Scenario toggles, clock advance & note validation tests
-    │   ├── InventoryLedger.test.tsx      Stock adjustment, CSV upload & batch verification UI tests
-    │   ├── KpiAndHeader.test.tsx         Header actions & KPI workspace navigation tests
-    │   └── csv.test.tsx                  Formula injection escaping & Reports CSV export tests
-    └── components/
-        ├── ActionDetailModal.tsx    Option trade off comparison, vendor quotes & AI rationale dialog
-        ├── AgentDecisionQueue.tsx   Pending and resolved proposals grid
-        ├── CrisisSimulatorBar.tsx   Shock toggles, advisory input & simulation clock bar
-        ├── ErrorBoundary.tsx        Graceful top level React recovery fallback
-        ├── ExecutionPacketModal.tsx Printable transfer manifest, substitution order & PO viewer
-        ├── ExecutionPacketsView.tsx Reports & audit log tab with packet export
-        ├── FacilityOverviewCard.tsx Interactive Leaflet street map composition card
-        ├── ForecastChartCard.tsx    14 day interactive SVG demand runoff chart
-        ├── GlassSelect.tsx          Accessible custom dropdown selector
-        ├── GuidedTourModal.tsx      6 step spotlight onboarding walkthrough
-        ├── InventoryLedger.tsx      Batch table with stock adjustment, quarantine & batch verification
-        ├── RecommendationsCard.tsx  Dashboard top action summary cards
-        ├── SupplyCopilotDrawer.tsx  Slide over grounded clinical assistant drawer
-        ├── layout/
-        │   ├── AppHeader.tsx        Zone badge, Guide trigger, theme switcher & Assistant toggle
-        │   ├── AppSidebar.tsx       Navigation links, My Area switcher & searchable facility list
-        │   ├── DemoDock.tsx         Floating Reset and Live Demo control bar
-        │   └── KpiStrip.tsx         Interactive scoped KPI summary cards
-        └── map/
-            ├── FacilityDirectoryList.tsx Facility cards inside Overview directory panel
-            ├── RouteDirectionsPanel.tsx  Step by step road route viewer & Google Maps launch bar
-            └── mapConfig.ts         Carto tile themes and DOM safe marker popup builders
+    ├── App.tsx                      Shell layout and modal coordination
+    ├── i18n/                        English, Hindi, Telugu, Urdu (RTL) interface strings
+    ├── hooks/                       Network state, map navigation, live demo, theme, language, accessibility modes, focus trap
+    ├── utils/                       API client, formula-safe CSV export, Hyderabad geo and routing helpers
+    ├── components/
+    │   ├── views/                   Dashboard and workspace views
+    │   ├── decision/                Option cards, reasoning and verification panels
+    │   ├── inventory/               Ledger toolbar, forecast table, unverified-batch panel
+    │   ├── map/                     Leaflet map hooks, markers, directions and facility directory
+    │   ├── layout/                  Header, sidebar, KPI strip, demo dock
+    │   └── *.tsx                    Modals, charts, queue, copilot drawer and tour
+    └── tests/                       React Testing Library component tests
 ```
 
 ## 7. Running & Deploying Locally
@@ -280,6 +248,24 @@ npm run build && npm run build:server
 NODE_ENV=production npm run start:prod
 ```
 
+### Option D: Google Cloud Run (the hosted demo target)
+
+Prerequisites: a Google Cloud project with billing, and the `gcloud` CLI signed in (`gcloud auth login`).
+
+```bash
+# Optional: store a Gemini API key in Secret Manager. Without it, the app uses Vertex AI with the Cloud Run service account.
+printf '%s' "$GEMINI_API_KEY" | gcloud secrets create gemini-api-key --data-file=- --project "$PROJECT_ID"
+
+PROJECT_ID=your-project-id REGION=asia-south1 ./scripts/deploy-cloudrun.sh
+```
+
+The script enables the required APIs, builds the `Dockerfile` with Cloud Build, deploys to Cloud Run, and prints the service URL.
+
+- **Single instance:** it deploys with `--max-instances 1` because session state is held in memory (see `docs/DECISIONS.md`, ADR 004).
+- **AI on Google:** Gemini via API key from Secret Manager, or Gemini on Vertex AI using the service account (grant it `roles/aiplatform.user` if your project does not use the default Compute service account).
+- **Proxy settings:** `TRUST_PROXY=true` and `FORCE_HTTPS=true` are set so rate limiting uses the real client IP and the CSP upgrades insecure requests.
+- **Health check:** `GET /api/health`.
+
 ## 8. Environment Configuration (`.env.example`)
 
 `.env.example` is explicitly tracked in `.gitignore` (`!.env.example`) so contributors can commit and share the configuration template while `.env` files with credentials remain ignored.
@@ -289,8 +275,12 @@ NODE_ENV=production npm run start:prod
 | `PORT` | No | `3000` | HTTP port bound on `0.0.0.0` by Express |
 | `NODE_ENV` | No | `production` in Docker | Serves `dist/` with strict production `scriptSrc` when `production`; leave unset for `npm run dev` |
 | `GEMINI_API_KEY` | No | Empty | Enables live Gemini parsing, explanations, and copilot Q&A when present |
+| `GEMINI_BASE_URL` | No | Empty | Route Gemini calls through a custom endpoint or gateway in your own Google Cloud project |
+| `GOOGLE_GENAI_USE_VERTEXAI` | No | `false` | `true` uses Gemini on Vertex AI with the service account (no API key) when `GEMINI_API_KEY` is empty |
+| `GOOGLE_CLOUD_PROJECT` / `GOOGLE_CLOUD_LOCATION` | With Vertex AI | Empty / `us-central1` | Project and region used for Vertex AI |
 | `GEMINI_MODEL` | No | `gemini-4-hydrogen` | Target Gemini model ID; override for any model supported by your key (such as `gemini-2.5-flash`) |
 | `TRUST_PROXY` | No | `false` | Set `true` behind reverse proxies (Nginx, Caddy, Cloud Run) so rate limiting reads `X-Forwarded-For` |
+| `APPROVER_NAME` | No | `Dr. Elena Vance, PharmD` | Display name recorded on approved actions (there are no user accounts) |
 | `FORCE_HTTPS` | No | `false` | Set `true` only behind HTTPS/TLS termination so CSP emits `upgrade-insecure-requests` |
 
 ## 9. API Endpoint Reference (`15` Endpoints)
@@ -338,15 +328,14 @@ All mutating endpoints strictly validate inputs, bound string and integer ranges
 2. **Assistive Visualization Labels:** Every forecast chart data point is focusable with individual `aria-label` values alongside SVG `<title>` and `<desc>` summaries; table headers use `scope="col"`; error banners and assistant updates use ARIA live regions.
 3. **Theme & Motion Preferences:** Respects `prefers-reduced-motion` and tracks OS `prefers-color-scheme` changes automatically until a user explicitly saves a light/dark override.
 
-## 11. Automated Testing (`30` Unit, API & UI Tests + Playwright E2E)
+## 11. Automated Testing
 
-1. **`npm test` (Vitest dual project workspace, `9` files / `30` passing checks):**
-   1. `server/tests/api.test.ts` (`5` tests): API integration flows, clinic CSV upload, CSP/security headers, input bounds, and session isolation.
-   2. `server/tests/engine.test.ts` (`12` tests): `MinHeap`, Dijkstra routing, Holt trend acceleration, record imputation, `7` day donor safety floor, CSV schema validation, partial/late rejection, confidence guard, snapshot caching, and substitution sign off.
-   3. `server/tests/gemini.test.ts` (`1` test): `GEMINI_MODEL` resolution and fallback behavior.
-   4. `server/tests/geo.test.ts` (`4` tests): Hyderabad verified coordinates, road scaling math, Google Maps URL generation, and facility/SKU search.
-   5. `src/tests/ActionDetailModal.test.tsx`, `CrisisSimulatorBar.test.tsx`, `InventoryLedger.test.tsx`, `KpiAndHeader.test.tsx`, `csv.test.tsx` (`8` tests across `5` files): React Testing Library + JSDOM UI rendering, modal Escape handling, advisory validation, stock adjustments, CSV upload & formula escaping, Reports exports, batch verification, and navigation state updates.
-2. **`npm run test:e2e` (`e2e/medsupply.spec.ts`):** Launches the full Vite/Express server against Chromium, exercises zone/advisory injection, redistribution inspection, proposal approval, and reports, and verifies zero critical or serious `@axe-core/playwright` WCAG 2.0 A/AA violations.
+Full detail and known limits: [`docs/TESTING.md`](docs/TESTING.md).
+
+1. **`npm test`: `66` Vitest checks in `16` files** (server `node` project + client `jsdom` project): engine and API workflows, middleware and validators, AI provider chain and cache (mocked SDK), geo maths, language and preferences, screen-reader facility list, and UI behaviour.
+2. **`npm run test:coverage`:** about `88%` of lines in `server/engine` and about `66%` across `server/`, `src/utils` and `src/hooks`. UI components are covered by component tests and Playwright, not this figure.
+3. **`npm run test:e2e` (Playwright, Chromium), `3` tests:** the safety flow (approval blocked by `DATA_CONFIDENCE_GUARD`, pharmacist verifies the batch, approval succeeds, manifest opens); axe-core (WCAG A/AA **including colour contrast**) on all six workspaces in light and dark themes; and axe for each language and accessibility mode.
+4. **`npm run check:limits` and `npm run check:trace`:** source files stay at or under `300` lines; every requirement in `docs/TRACEABILITY.md` points at real files and tests. CI runs all of the above.
 
 ## 12. Contributing Guide
 
@@ -379,7 +368,8 @@ npm run clean
 npm run typecheck
 npm run lint
 
-# 3. Run all 30 unit, API, engine, security, geo, and React component tests
+# 3. Size limits, requirement traceability, then all unit, API, engine, security, geo and component tests
+npm run check:limits && npm run check:trace
 npm test
 
 # 4. Verify production client and server bundles
@@ -398,7 +388,7 @@ git status
 
 # 8. Stage, commit, and push to your single active branch (main)
 git add .
-git commit -m "Complete modularization, testing, Docker setup, and documentation"
+git commit -m "feat(scope): what changed and why"   # conventional commits, see CONTRIBUTING.md
 git push origin main
 ```
 
