@@ -1,5 +1,7 @@
 # MedSupply: Clinical Supply Chain & Inventory Balancing Intelligence
 
+**MedSupply** is a clinical pharmacy operations and predictive supply chain intelligence platform built for hospital networks in **Hyderabad, Telangana** (`19` hospitals, clinics, and depots across `6` city zones). It detects medicine shortages days before shelves run empty, rescues near expiry inventory through First Expired First Out (FEFO) inter hospital cascade transfers, enforces `5` hard clinical safety guardrails before any dispatch, and generates printable execution manifests backed by live street routing.
+
 ## Screenshots
 
 ### Web
@@ -15,8 +17,6 @@
 | Today | Stock | AI Recommendations | Reports | Network |
 | --- | --- | --- | --- | --- |
 | <img src="docs/screenshots/mobile-today.png" alt="Mobile Today tab" width="170"> | <img src="docs/screenshots/mobile-stock.png" alt="Mobile Stock tab with medicine cards" width="170"> | <img src="docs/screenshots/mobile-ai.png" alt="Mobile AI Recommendations tab" width="170"> | <img src="docs/screenshots/mobile-reports.png" alt="Mobile Reports tab" width="170"> | <img src="docs/screenshots/mobile-network.png" alt="Mobile Network tab" width="170"> |
-
-**MedSupply** is a clinical pharmacy operations and predictive supply chain intelligence platform built for hospital networks in **Hyderabad, Telangana** (`19` hospitals, clinics, and depots across `6` city zones). It detects medicine shortages days before shelves run empty, rescues near expiry inventory through First Expired First Out (FEFO) inter hospital cascade transfers, enforces `5` hard clinical safety guardrails before any dispatch, and generates printable execution manifests backed by live street routing.
 
 ## 1. Challenge Vertical & Problem Statement Alignment
 
