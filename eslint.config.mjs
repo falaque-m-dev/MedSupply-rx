@@ -42,5 +42,22 @@ export default tseslint.config(
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
     },
+  },
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { ecmaVersion: 2022, globals: { ...globals.node } },
+  },
+  {
+    files: ['server/engine/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['express', 'node:fs', 'node:http', 'node:net', '@google/genai', '../ai/*'], message: 'server/engine must stay pure (see docs/DECISIONS.md, ADR 002).' },
+          ],
+        },
+      ],
+    },
   }
 );

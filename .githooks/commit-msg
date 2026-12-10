@@ -1,0 +1,7 @@
+#!/bin/sh
+subject=$(head -n1 "$1")
+case "$subject" in Merge*|Revert*) exit 0 ;; esac
+if ! printf '%s' "$subject" | grep -Eq '^(feat|fix|refactor|test|docs|ci|chore|perf)(\([a-z0-9-]+\))?: .{10,72}$'; then
+  echo "Commit subject must look like: type(scope): what and why (e.g. fix(a11y): pass axe contrast in both themes)" >&2
+  exit 1
+fi

@@ -24,11 +24,27 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Lint
+      - name: Lint (zero warnings)
         run: npm run lint
 
-      - name: Unit, API, and Component Tests
-        run: npm test
+      - name: File size limits (ADR 003)
+        run: npm run check:limits
+
+      - name: Requirements traceability
+        run: npm run check:trace
+
+      - name: Unit, API, and Component Tests (with coverage)
+        run: npm run test:coverage
+
+      - name: Dependency audit (production, high+)
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true
 
       - name: Production Client & Server Build
         run: npm run build && npm run build:server
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end & accessibility tests
+        run: npm run test:e2e
