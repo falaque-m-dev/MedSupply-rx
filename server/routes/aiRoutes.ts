@@ -1,6 +1,7 @@
 import { RequestHandler, Router } from 'express';
 import { askSupplyCopilot, parseClinicalContextSignal } from '../ai/geminiService.ts';
 import { getStore, sendRouteError } from '../middleware/sessionStore.ts';
+import { str } from '../validators.ts';
 
 export function createAiRouter(aiLimiter: RequestHandler): Router {
   const router = Router();
@@ -15,7 +16,7 @@ export function createAiRouter(aiLimiter: RequestHandler): Router {
   });
 
   router.post('/signals/parse', aiLimiter, async (req, res) => {
-    const rawText = typeof req.body?.rawText === 'string' ? req.body.rawText.trim() : '';
+    const rawText = str(req.body?.rawText, 601);
     if (!rawText || rawText.length < 5) {
       res.status(400).json({
         error: 'Please provide a clinical or operational advisory note (min 5 characters).',
@@ -39,7 +40,7 @@ export function createAiRouter(aiLimiter: RequestHandler): Router {
   });
 
   router.post('/copilot', aiLimiter, async (req, res) => {
-    const question = typeof req.body?.question === 'string' ? req.body.question.trim() : '';
+    const question = str(req.body?.question, 601);
     const rawHistory = Array.isArray(req.body?.history) ? req.body.history : [];
 
     if (!question || question.length < 3 || question.length > 600) {
@@ -56,7 +57,7 @@ export function createAiRouter(aiLimiter: RequestHandler): Router {
         const record = entry as { role?: unknown; text?: unknown };
         if (record.role !== 'user') return [];
         if (typeof record.text !== 'string') return [];
-        const trimmedText = record.text.trim().slice(0, 600);
+        const trimmedText = str(record.text, 600);
         return trimmedText ? [{ role: 'user' as const, text: trimmedText }] : [];
       });
 

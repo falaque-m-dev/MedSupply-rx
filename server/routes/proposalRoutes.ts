@@ -2,23 +2,22 @@ import { RequestHandler, Router } from 'express';
 import { OptimizationOption } from '../../shared/types.ts';
 import { explainProposalWithAI } from '../ai/geminiService.ts';
 import { DEMO_APPROVER, getStore, sendRouteError } from '../middleware/sessionStore.ts';
+import { oneOf, str } from '../validators.ts';
+
+const OPTION_KINDS = [
+  'inter_facility_transfer',
+  'therapeutic_substitution',
+  'emergency_procurement',
+] as const satisfies readonly OptimizationOption['kind'][];
 
 export function createProposalRouter(aiLimiter: RequestHandler): Router {
   const router = Router();
 
   router.post('/proposals/:id/approve', (req, res) => {
-    const optionKind = req.body?.optionKind as OptimizationOption['kind'];
-    const vendorName =
-      typeof req.body?.vendorName === 'string' && req.body.vendorName.trim()
-        ? req.body.vendorName.trim().slice(0, 100)
-        : undefined;
+    const optionKind = oneOf(req.body?.optionKind, OPTION_KINDS);
+    const vendorName = str(req.body?.vendorName, 100) || undefined;
 
-    const validKinds: OptimizationOption['kind'][] = [
-      'inter_facility_transfer',
-      'therapeutic_substitution',
-      'emergency_procurement',
-    ];
-    if (!validKinds.includes(optionKind)) {
+    if (!optionKind) {
       res.status(400).json({ error: 'Invalid optionKind supplied.' });
       return;
     }
@@ -55,10 +54,7 @@ export function createProposalRouter(aiLimiter: RequestHandler): Router {
   });
 
   router.post('/proposals/:id/reject', (req, res) => {
-    const reason =
-      typeof req.body?.reason === 'string'
-        ? req.body.reason.trim().slice(0, 200)
-        : undefined;
+    const reason = str(req.body?.reason, 200) || undefined;
     try {
       const snapshot = getStore(req).rejectProposal(req.params.id, reason);
       res.json(snapshot);

@@ -4,7 +4,7 @@ import { SupplyStateStore } from '../engine/stateStore.ts';
 const DEFAULT_SESSION = 'default';
 const MAX_SESSIONS = 200;
 
-export const DEMO_APPROVER = 'Dr. Elena Vance, PharmD';
+export const DEMO_APPROVER = (process.env.APPROVER_NAME ?? '').trim().slice(0, 80) || 'Dr. Elena Vance, PharmD';
 
 const sessionStores = new Map<string, SupplyStateStore>();
 

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { getStore } from '../middleware/sessionStore.ts';
+import { int } from '../validators.ts';
 
 export function createNetworkRouter(): Router {
   const router = Router();
@@ -18,14 +19,12 @@ export function createNetworkRouter(): Router {
 
   router.post('/network/advance-day', (req, res) => {
     const rawDays = req.body?.days;
-    if (
-      rawDays !== undefined &&
-      (typeof rawDays !== 'number' || !Number.isInteger(rawDays) || rawDays < 1 || rawDays > 7)
-    ) {
+    const days = rawDays === undefined ? 1 : int(rawDays, 1, 7);
+    if (days === undefined) {
       res.status(400).json({ error: 'days must be an integer between 1 and 7.' });
       return;
     }
-    res.json(getStore(req).advanceDay(rawDays ?? 1));
+    res.json(getStore(req).advanceDay(days));
   });
 
   return router;
