@@ -36,6 +36,7 @@ export default tseslint.config(
       'react-hooks/refs': 'off',
       'jsx-a11y/click-events-have-key-events': 'off',
       'jsx-a11y/no-static-element-interactions': 'off',
+      'jsx-a11y/no-noninteractive-tabindex': ['error', { roles: ['region'], tags: [] }],
       'no-control-regex': 'off',
       '@typescript-eslint/no-unused-vars': [
         'error',

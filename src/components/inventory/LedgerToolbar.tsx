@@ -86,7 +86,7 @@ export const LedgerToolbar: React.FC<LedgerToolbarProps> = ({
 
   return (
     <>
-      <div className="relative z-20 p-5 rounded-t-3xl border-b border-teal-950/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-4">
+      <div className="relative z-20 p-5 rounded-t-xl border-b border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-base font-semibold text-teal-950 dark:text-white">
             {mode === 'predictions'
@@ -134,7 +134,7 @@ export const LedgerToolbar: React.FC<LedgerToolbarProps> = ({
               onChange={(e) => onSearchChange(e.target.value)}
               aria-label="Search medicines, areas, or hospitals"
               placeholder="Search medicine, area, or hospital..."
-              className="pl-9 pr-7 py-2 text-xs bg-white/70 dark:bg-black/25 border border-white/80 dark:border-white/15 rounded-full text-teal-950 dark:text-slate-100 placeholder:text-teal-900/80 dark:placeholder:text-slate-400 focus:outline-none focus:border-teal-700 dark:focus:border-teal-400 w-56"
+              className="pl-9 pr-7 py-2 text-xs bg-white dark:bg-black/25 border border-slate-200 dark:border-white/15 rounded-full text-teal-950 dark:text-slate-100 placeholder:text-teal-900/80 dark:placeholder:text-slate-400 focus:outline-none focus:border-teal-700 dark:focus:border-teal-400 w-56"
             />
             {search && (
               <button
@@ -148,7 +148,7 @@ export const LedgerToolbar: React.FC<LedgerToolbarProps> = ({
             )}
           </div>
 
-          <div className="flex items-center gap-1 p-1 bg-white/60 dark:bg-black/25 border border-white/80 dark:border-white/10 rounded-full">
+          <div className="flex items-center gap-1 p-1 bg-white dark:bg-black/25 border border-slate-200 dark:border-white/10 rounded-full">
             {(['all', 'critical', 'warning', 'nominal'] as const).map((tier) => (
               <button
                 key={tier}
@@ -156,7 +156,7 @@ export const LedgerToolbar: React.FC<LedgerToolbarProps> = ({
                 onClick={() => onRiskFilterChange(tier)}
                 className={`px-3 py-1 text-xs font-medium rounded-full capitalize transition-colors whitespace-nowrap shrink-0 ${
                   riskFilter === tier
-                    ? 'bg-[#0b2824] dark:bg-teal-700 text-white'
+                    ? 'bg-teal-700 dark:bg-teal-700 text-white'
                     : 'text-teal-900/80 dark:text-slate-300 hover:text-teal-950 dark:hover:text-white'
                 }`}
               >
@@ -178,7 +178,7 @@ export const LedgerToolbar: React.FC<LedgerToolbarProps> = ({
               <button
                 type="button"
                 onClick={() => downloadCsv('hyderabad-clinic-sample.csv', SAMPLE_CLINIC_CSV)}
-                className="px-3 py-1.5 text-xs font-medium bg-white/70 dark:bg-white/10 text-teal-950 dark:text-slate-100 border border-white/80 dark:border-white/15 rounded-full hover:bg-white dark:hover:bg-white/20 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-3 py-1.5 text-xs font-medium bg-white dark:bg-white/10 text-teal-950 dark:text-slate-100 border border-slate-200 dark:border-white/15 rounded-full hover:bg-white dark:hover:bg-white/20 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 Sample CSV
@@ -187,7 +187,7 @@ export const LedgerToolbar: React.FC<LedgerToolbarProps> = ({
                 type="button"
                 disabled={importingCsv}
                 onClick={() => csvInputRef.current?.click()}
-                className="px-3.5 py-1.5 text-xs font-medium text-white bg-[#0b2824] dark:bg-teal-700 rounded-full hover:bg-[#123d37] dark:hover:bg-teal-800 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-1.5 text-xs font-medium text-white bg-teal-700 dark:bg-teal-700 rounded-full hover:bg-teal-800 dark:hover:bg-teal-800 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
               >
                 <Upload className="w-3.5 h-3.5" />
                 {importingCsv ? 'Importing...' : 'Import CSV'}
@@ -199,7 +199,7 @@ export const LedgerToolbar: React.FC<LedgerToolbarProps> = ({
             type="button"
             disabled={exportDisabled}
             onClick={onExportCsv}
-            className="px-3 py-1.5 text-xs font-medium bg-white/70 dark:bg-white/10 text-teal-950 dark:text-slate-100 border border-white/80 dark:border-white/15 rounded-full hover:bg-white dark:hover:bg-white/20 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+            className="px-3 py-1.5 text-xs font-medium bg-white dark:bg-white/10 text-teal-950 dark:text-slate-100 border border-slate-200 dark:border-white/15 rounded-full hover:bg-white dark:hover:bg-white/20 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5" />
             Export CSV

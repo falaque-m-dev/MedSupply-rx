@@ -5,12 +5,15 @@ export interface ChartPoint {
   y: number;
 }
 
-export const LINE_COLORS = ['#dc2626', '#0f766e', '#475569'];
+export const LINE_COLORS = ['#c2410c', '#1d4ed8', '#0f766e'];
+export const LINE_DASH = [undefined, '7 4', '2 5'] as const;
+export const MAX_CHART_DAYS = 16;
+export const REORDER_ZONE_PCT = 15;
 export const CHART_DAYS = [0, 3, 7, 10, 14] as const;
 export const CHART_DAY_LABELS = ['Today', '3 Days', '7 Days', '10 Days', '14 Days'] as const;
 
 const PRIORITY_SET = new Set<string>(PRIORITY_MED_SKUS);
-const MAX_SCALE_DAYS = 16;
+const MAX_SCALE_DAYS = MAX_CHART_DAYS;
 
 export function shortMedicineLabel(name: string): string {
   const base = name.split(' (')[0].trim();
@@ -76,6 +79,7 @@ export function buildSeriesData(topSeries: ForecastResult[]) {
       item,
       shortLabel: shortMedicineLabel(item.medicineName),
       color: LINE_COLORS[idx % LINE_COLORS.length],
+      dash: LINE_DASH[idx % LINE_DASH.length],
       points,
     };
   });

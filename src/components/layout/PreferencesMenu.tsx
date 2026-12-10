@@ -42,7 +42,7 @@ export const PreferencesMenu: React.FC = () => {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className="px-3 py-1.5 text-xs font-medium rounded-full bg-white/75 dark:bg-white/10 border border-white/80 dark:border-white/15 text-teal-950 dark:text-slate-100 hover:bg-white dark:hover:bg-white/20 flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer"
+        className="px-3 py-1.5 text-xs font-medium rounded-full bg-white dark:bg-white/10 border border-slate-200 dark:border-white/15 text-teal-950 dark:text-slate-100 hover:bg-white dark:hover:bg-white/20 flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer"
       >
         <Settings2 className="w-3.5 h-3.5 text-teal-800 dark:text-teal-300" aria-hidden="true" />
         <span>{t('preferences')}</span>
@@ -53,7 +53,7 @@ export const PreferencesMenu: React.FC = () => {
           id={panelId}
           role="group"
           aria-label={t('preferences')}
-          className="absolute end-0 top-full mt-2 z-50 w-56 p-3 space-y-3 rounded-2xl bg-white dark:bg-[#0d1f1d] border border-teal-950/20 dark:border-white/20 shadow-xl text-teal-950 dark:text-slate-100"
+          className="absolute end-0 top-full mt-2 z-50 w-56 p-3 space-y-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/20 shadow-xl text-teal-950 dark:text-slate-100"
         >
           <label className="block space-y-1 text-xs font-medium">
             <span>{t('language')}</span>

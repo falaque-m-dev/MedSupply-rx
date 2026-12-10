@@ -2,6 +2,7 @@ import React from 'react';
 import { Compass, MapPin, Moon, Sparkles, Sun } from 'lucide-react';
 import { HyderabadZone, NetworkSnapshot } from '../../../shared/types';
 import { useLanguage } from '../../hooks/useLanguage';
+import { Button } from '../ui/button';
 import { PreferencesMenu } from './PreferencesMenu';
 
 interface AppHeaderProps {
@@ -24,63 +25,48 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onOpenCopilot,
 }) => {
   const { t } = useLanguage();
+  const facilityName = selectedFacilityId
+    ? snapshot?.facilities.find((f) => f.id === selectedFacilityId)?.name
+    : null;
+
   return (
-    <header className="bg-white/50 dark:bg-[#0a1a18]/65 backdrop-blur-xl border-b border-white/60 dark:border-white/10 px-6 py-2 flex flex-wrap items-center justify-between gap-3">
-      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/70 dark:bg-white/10 border border-white/80 dark:border-white/15 text-[11px] font-medium text-teal-900 dark:text-slate-200 min-w-0 max-w-full">
-        <MapPin className="w-3.5 h-3.5 text-teal-700 dark:text-teal-300 shrink-0" />
+    <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-3 py-2 sm:px-6">
+      <div className="flex items-center gap-2 lg:hidden">
+        <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+          <svg viewBox="0 0 36 36" className="size-5" fill="none" aria-hidden="true">
+            <path d="M14 4h8v10h10v8H22v10h-8V22H4v-8h10V4z" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+          </svg>
+        </div>
+        <span className="font-display text-base font-bold text-foreground">MedSupply</span>
+      </div>
+
+      <div className="hidden min-w-0 items-center gap-1.5 text-sm text-muted-foreground lg:flex">
+        <MapPin className="size-4 shrink-0" aria-hidden="true" />
         <span className="truncate">
-          {t('zoneActive')}{' '}
-          <strong className="font-semibold text-teal-950 dark:text-white">
-            {selectedZone ?? t('allZones')}
-          </strong>
-          {selectedFacilityId && snapshot
-            ? ` · ${
-                snapshot.facilities.find((f) => f.id === selectedFacilityId)?.name ??
-                t('selectedHospital')
-              }`
-            : ` · ${t('liveNetwork')}`}
+          {t('zoneActive')} <strong className="font-semibold text-foreground">{selectedZone ?? t('allZones')}</strong>
+          {facilityName ? ` · ${facilityName}` : ` · ${t('liveNetwork')}`}
         </span>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0 ml-auto">
+      <div className="flex items-center gap-2">
         <PreferencesMenu />
-
-        <button
-          type="button"
-          onClick={onOpenTour}
-          className="px-3 py-1.5 text-xs font-medium rounded-full bg-white/75 dark:bg-white/10 border border-white/80 dark:border-white/15 text-teal-950 dark:text-slate-100 hover:bg-white dark:hover:bg-white/20 flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer"
-        >
-          <Compass className="w-3.5 h-3.5 text-teal-800 dark:text-teal-300" />
-          <span>{t('guide')}</span>
-        </button>
-
-        <button
-          type="button"
+        <Button variant="outline" size="sm" onClick={onOpenTour} aria-label={t('guide')}>
+          <Compass aria-hidden="true" />
+          <span className="hidden sm:inline">{t('guide')}</span>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           onClick={onToggleTheme}
           aria-label={theme === 'light' ? t('switchToDark') : t('switchToLight')}
-          className="px-3 py-1.5 text-xs font-medium rounded-full bg-white/75 dark:bg-white/10 border border-white/80 dark:border-white/15 text-teal-950 dark:text-slate-100 hover:bg-white dark:hover:bg-white/20 flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer"
         >
-          {theme === 'light' ? (
-            <>
-              <Moon className="w-3.5 h-3.5 text-teal-900" />
-              <span>{t('dark')}</span>
-            </>
-          ) : (
-            <>
-              <Sun className="w-3.5 h-3.5 text-amber-300" />
-              <span>{t('light')}</span>
-            </>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={onOpenCopilot}
-          className="px-3.5 py-1.5 text-xs font-medium text-white bg-[#0b2824] dark:bg-teal-700 rounded-full hover:bg-[#123d37] dark:hover:bg-teal-800 flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-sm cursor-pointer"
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          {t('askAssistant')}
-        </button>
+          {theme === 'light' ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
+          <span className="hidden sm:inline">{theme === 'light' ? t('dark') : t('light')}</span>
+        </Button>
+        <Button size="sm" onClick={onOpenCopilot} aria-label={t('askAssistant')}>
+          <Sparkles aria-hidden="true" />
+          <span className="hidden sm:inline">{t('askAssistant')}</span>
+        </Button>
       </div>
     </header>
   );

@@ -1,46 +1,21 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { safeGet, safeSet } from '../utils/storage';
+
+const KEY = 'medsupply_theme';
 
 export function useTheme() {
-  const storedThemeRef = useRef<'light' | 'dark' | null>(null);
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    try {
-      const stored = window.localStorage.getItem('medsupply_theme');
-      if (stored === 'light' || stored === 'dark') {
-        storedThemeRef.current = stored;
-        return stored;
-      }
-    } catch {
-      storedThemeRef.current = null;
-    }
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  });
+  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
+    safeGet(KEY) === 'dark' ? 'dark' : 'light'
+  );
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
-    if (storedThemeRef.current === null) return;
-    try {
-      window.localStorage.setItem('medsupply_theme', theme);
-    } catch {
-      return;
-    }
   }, [theme]);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
-    if (!mediaQuery) return;
-    const handleChange = (event: MediaQueryListEvent) => {
-      if (storedThemeRef.current === null) {
-        setTheme(event.matches ? 'dark' : 'light');
-      }
-    };
-    mediaQuery.addEventListener?.('change', handleChange);
-    return () => mediaQuery.removeEventListener?.('change', handleChange);
-  }, []);
 
   const toggleTheme = useCallback(() => {
     setTheme((t) => {
       const next = t === 'light' ? 'dark' : 'light';
-      storedThemeRef.current = next;
+      safeSet(KEY, next);
       return next;
     });
   }, []);

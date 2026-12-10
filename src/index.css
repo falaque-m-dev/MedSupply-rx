@@ -1,10 +1,53 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource/jetbrains-mono/500.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  --background: #f6f8f9;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --muted: #eef2f4;
+  --muted-foreground: #475569;
+  --border: #e2e8f0;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --ring: #0f766e;
+}
+
+.dark {
+  --background: #0b1220;
+  --foreground: #f1f5f9;
+  --card: #111a2b;
+  --card-foreground: #f1f5f9;
+  --muted: #1a2438;
+  --muted-foreground: #a3b1c6;
+  --border: #243049;
+  --primary: #14b8a6;
+  --primary-foreground: #042f2e;
+  --ring: #2dd4bf;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+}
+
 @theme {
-  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-sans: "DM Sans", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Inter Variable", system-ui, sans-serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-teal-900: #334155;
+  --color-teal-950: #0f172a;
 }
 
 @media print {
@@ -107,7 +150,7 @@ html[data-contrast="high"] a {
   a:focus-visible,
   input:focus-visible,
   select:focus-visible {
-    outline: 2px solid #0f766e;
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
 

@@ -36,8 +36,8 @@ export const TONE_STYLES: Record<CardTone, { card: string; button: string; numbe
     numberBadge: 'bg-teal-800/15 text-teal-900 dark:bg-teal-400/20 dark:text-teal-200',
   },
   slate: {
-    card: 'bg-white/65 dark:bg-black/25 border-white/80 dark:border-white/10',
-    button: 'bg-[#0b2824] hover:bg-[#123d37] dark:bg-teal-700 dark:hover:bg-teal-800 text-white',
+    card: 'bg-white dark:bg-black/25 border-slate-200 dark:border-white/10',
+    button: 'bg-teal-700 hover:bg-teal-800 dark:bg-teal-700 dark:hover:bg-teal-800 text-white',
     numberBadge: 'bg-teal-900/10 text-teal-900 dark:bg-white/10 dark:text-slate-200',
   },
 };

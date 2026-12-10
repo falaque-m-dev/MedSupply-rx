@@ -30,12 +30,12 @@ export const KpiStrip: React.FC<KpiStripProps> = ({
     <section
       aria-label={t('kpiAria')}
       data-tour-id="tour-kpis"
-      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 rounded-3xl"
+      className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 rounded-xl"
     >
       <button
         type="button"
         onClick={() => onSelectTab('inventory')}
-        className="text-start bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/75 dark:border-white/10 shadow-[0_8px_28px_rgba(12,38,34,0.07)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.38)] hover:bg-white/90 dark:hover:bg-[#112926]/85 rounded-3xl p-4 flex items-center justify-between gap-4 transition-all"
+        className="text-start bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm hover:bg-white/90 dark:hover:bg-[#112926]/85 rounded-xl p-4 flex items-center justify-between gap-4 transition-all"
       >
         <div>
           <div className="text-xs text-teal-900/80 dark:text-slate-400">
@@ -52,7 +52,7 @@ export const KpiStrip: React.FC<KpiStripProps> = ({
             </span>
           </div>
         </div>
-        <div className="w-11 h-11 rounded-full bg-teal-900/10 dark:bg-teal-400/15 flex items-center justify-center shrink-0">
+        <div className="hidden sm:flex w-11 h-11 rounded-full bg-teal-900/10 dark:bg-teal-400/15 items-center justify-center shrink-0">
           <Pill className="w-5 h-5 text-teal-900 dark:text-teal-300" />
         </div>
       </button>
@@ -60,7 +60,7 @@ export const KpiStrip: React.FC<KpiStripProps> = ({
       <button
         type="button"
         onClick={() => onSelectTab('predictions')}
-        className="text-start bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/75 dark:border-white/10 shadow-[0_8px_28px_rgba(12,38,34,0.07)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.38)] hover:bg-white/90 dark:hover:bg-[#112926]/85 rounded-3xl p-4 flex items-center justify-between gap-4 transition-all"
+        className="text-start bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm hover:bg-white/90 dark:hover:bg-[#112926]/85 rounded-xl p-4 flex items-center justify-between gap-4 transition-all"
       >
         <div>
           <div className="text-xs text-teal-900/80 dark:text-slate-400">
@@ -75,7 +75,7 @@ export const KpiStrip: React.FC<KpiStripProps> = ({
             </span>
           </div>
         </div>
-        <div className="w-11 h-11 rounded-full bg-rose-500/15 dark:bg-rose-500/20 flex items-center justify-center shrink-0">
+        <div className="hidden sm:flex w-11 h-11 rounded-full bg-rose-500/15 dark:bg-rose-500/20 items-center justify-center shrink-0">
           <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400" />
         </div>
       </button>
@@ -88,7 +88,7 @@ export const KpiStrip: React.FC<KpiStripProps> = ({
             ? t('rescuedTitle', { value: snapshot.kpis.expiryWastageSaved.toLocaleString('en-IN') })
             : undefined
         }
-        className="text-start bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/75 dark:border-white/10 shadow-[0_8px_28px_rgba(12,38,34,0.07)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.38)] hover:bg-white/90 dark:hover:bg-[#112926]/85 rounded-3xl p-4 flex items-center justify-between gap-4 transition-all"
+        className="text-start bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm hover:bg-white/90 dark:hover:bg-[#112926]/85 rounded-xl p-4 flex items-center justify-between gap-4 transition-all"
       >
         <div>
           <div className="text-xs text-teal-900/80 dark:text-slate-400">
@@ -103,7 +103,7 @@ export const KpiStrip: React.FC<KpiStripProps> = ({
             </span>
           </div>
         </div>
-        <div className="w-11 h-11 rounded-full bg-amber-500/15 dark:bg-amber-500/20 flex items-center justify-center shrink-0">
+        <div className="hidden sm:flex w-11 h-11 rounded-full bg-amber-500/15 dark:bg-amber-500/20 items-center justify-center shrink-0">
           <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400" />
         </div>
       </button>
@@ -111,7 +111,7 @@ export const KpiStrip: React.FC<KpiStripProps> = ({
       <button
         type="button"
         onClick={() => onSelectTab('redistribution')}
-        className="text-start bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/75 dark:border-white/10 shadow-[0_8px_28px_rgba(12,38,34,0.07)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.38)] hover:bg-white/90 dark:hover:bg-[#112926]/85 rounded-3xl p-4 flex items-center justify-between gap-4 transition-all"
+        className="text-start bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm hover:bg-white/90 dark:hover:bg-[#112926]/85 rounded-xl p-4 flex items-center justify-between gap-4 transition-all"
       >
         <div>
           <div className="text-xs text-teal-900/80 dark:text-slate-400">
@@ -126,7 +126,7 @@ export const KpiStrip: React.FC<KpiStripProps> = ({
             </span>
           </div>
         </div>
-        <div className="w-11 h-11 rounded-full bg-emerald-500/15 dark:bg-emerald-500/20 flex items-center justify-center shrink-0">
+        <div className="hidden sm:flex w-11 h-11 rounded-full bg-emerald-500/15 dark:bg-emerald-500/20 items-center justify-center shrink-0">
           <ArrowLeftRight className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
         </div>
       </button>

@@ -89,7 +89,7 @@ export const MapHeaderControls: React.FC<MapHeaderControlsProps> = ({
           ariaLabel="Filter map by zone"
           value={selectedZone ?? ''}
           onChange={(val) => onSelectZone((val || null) as HyderabadZone | null)}
-          buttonClassName="py-1.5 text-[11px] rounded-2xl"
+          buttonClassName="py-1.5 text-[11px] rounded-lg"
           options={[
             {
               value: '',
@@ -113,7 +113,7 @@ export const MapHeaderControls: React.FC<MapHeaderControlsProps> = ({
           onChange={onChangeArea}
           align="right"
           icon={<Navigation className="w-3 h-3 text-teal-800 dark:text-teal-300" />}
-          buttonClassName="py-1.5 text-[11px] rounded-2xl"
+          buttonClassName="py-1.5 text-[11px] rounded-lg"
           options={SIMULATED_AREAS.map((area) => ({
             value: area.id,
             label: area.label,
@@ -131,7 +131,7 @@ export const MapHeaderControls: React.FC<MapHeaderControlsProps> = ({
           onChange={(e) => onChangeSearch(e.target.value)}
           aria-label="Search hospitals, areas, or medicines on the map"
           placeholder="Search hospital, area, or medicine (Dolo 650)..."
-          className="w-full pl-8 pr-7 py-1.5 text-[11px] rounded-xl bg-white/75 dark:bg-black/30 border border-white/80 dark:border-white/15 text-teal-950 dark:text-slate-100 placeholder:text-teal-900/80 dark:placeholder:text-slate-400 focus:outline-none focus:border-teal-700 dark:focus:border-teal-400"
+          className="w-full pl-8 pr-7 py-1.5 text-[11px] rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 text-teal-950 dark:text-slate-100 placeholder:text-teal-900/80 dark:placeholder:text-slate-400 focus:outline-none focus:border-teal-700 dark:focus:border-teal-400"
         />
         {searchQuery && (
           <button

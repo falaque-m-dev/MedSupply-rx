@@ -20,6 +20,11 @@ interface TargetRect {
   height: number;
 }
 
+function findTarget(id: string): HTMLElement | null {
+  const all = document.querySelectorAll<HTMLElement>(`[data-tour-id^="${id}"]`);
+  return Array.from(all).find((el) => el.getBoundingClientRect().width > 0) ?? null;
+}
+
 export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
   open,
   ready = true,
@@ -47,9 +52,7 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
 
   const measureTarget = useCallback(() => {
     if (!open || !ready) return;
-    const el = document.querySelector<HTMLElement>(
-      `[data-tour-id="${step.targetId}"]`
-    );
+    const el = findTarget(step.targetId);
     if (!el) return;
     const r = el.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) return;
@@ -79,9 +82,7 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
     const stopTrackingAt = performance.now() + 550;
 
     const findAndScroll = () => {
-      const el = document.querySelector<HTMLElement>(
-        `[data-tour-id="${step.targetId}"]`
-      );
+      const el = findTarget(step.targetId);
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
         measureTarget();
@@ -201,7 +202,7 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
             width: CALLOUT_WIDTH,
             borderRadius: 16,
           }}
-          className="bg-white/95 dark:bg-[#0d1f1d]/95 backdrop-blur-2xl border border-teal-500/35 dark:border-teal-400/35 shadow-[0_18px_48px_rgba(7,19,18,0.28)] dark:shadow-[0_20px_54px_rgba(0,0,0,0.65)] p-4 text-teal-950 dark:text-slate-100"
+          className="bg-white dark:bg-slate-900 border border-teal-500/35 dark:border-teal-400/35 shadow-sm p-4 text-teal-950 dark:text-slate-100"
         >
 
           <CalloutArrow pos={pos} />
@@ -213,24 +214,27 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
             {step.description}
           </p>
 
-          <div className="mt-4 pt-2.5 border-t border-teal-950/10 dark:border-white/10 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5" aria-label={`Step ${stepIdx + 1} of ${COACH_STEPS.length}`}>
+          <div className="mt-4 pt-2.5 border-t border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-x-2 gap-y-2">            <div className="flex items-center" aria-label={`Step ${stepIdx + 1} of ${COACH_STEPS.length}`}>
               {COACH_STEPS.map((s, idx) => (
                 <button
                   key={s.targetId}
                   type="button"
                   aria-label={`Go to ${s.title}`}
                   onClick={() => setStepIdx(idx)}
-                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                    idx === stepIdx
-                      ? 'w-4 bg-teal-600 dark:bg-teal-400'
-                      : 'w-1.5 bg-teal-950/20 dark:bg-white/25 hover:bg-teal-950/40 dark:hover:bg-white/45'
-                  }`}
-                />
+                  className="group flex h-6 min-w-6 items-center justify-center cursor-pointer"
+                >
+                  <span
+                    className={`h-1.5 rounded-full transition-all ${
+                      idx === stepIdx
+                        ? 'w-4 bg-teal-600 dark:bg-teal-400'
+                        : 'w-1.5 bg-teal-950/20 dark:bg-white/25 group-hover:bg-teal-950/40 dark:group-hover:bg-white/45'
+                    }`}
+                  />
+                </button>
               ))}
             </div>
 
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="ms-auto flex items-center gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={onClose}
@@ -243,7 +247,7 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
                 type="button"
                 data-autofocus
                 onClick={handleNextOrRun}
-                className="px-3.5 py-1.5 text-xs font-semibold rounded-full bg-[#0b2824] dark:bg-teal-700 hover:bg-[#123d37] dark:hover:bg-teal-800 text-white inline-flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer whitespace-nowrap"
+                className="px-3.5 py-1.5 text-xs font-semibold rounded-full bg-teal-700 dark:bg-teal-700 hover:bg-teal-800 dark:hover:bg-teal-800 text-white inline-flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer whitespace-nowrap"
               >
                 {isLast ? (
                   <>

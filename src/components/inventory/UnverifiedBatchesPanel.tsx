@@ -37,8 +37,8 @@ export const UnverifiedBatchesPanel: React.FC<UnverifiedBatchesPanelProps> = ({
   };
 
   return (
-    <div className="bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/70 dark:border-white/10 shadow-[0_8px_32px_rgba(12,38,34,0.08)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)] rounded-3xl overflow-hidden">
-      <div className="p-5 border-b border-teal-950/10 dark:border-white/10 flex items-center justify-between gap-4">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm rounded-xl overflow-hidden">
+      <div className="p-5 border-b border-slate-200 dark:border-white/10 flex items-center justify-between gap-4">
         <div className="flex items-start gap-2.5">
           <ShieldAlert className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
           <div>
@@ -85,19 +85,19 @@ export const UnverifiedBatchesPanel: React.FC<UnverifiedBatchesPanelProps> = ({
                     onChange={(e) => setBatchNoInput(e.target.value)}
                     aria-label="Batch number"
                     placeholder="Batch # (e.g. CEF-CHM-882)"
-                    className="px-3 py-1.5 bg-white/80 dark:bg-black/30 border border-teal-950/15 dark:border-white/15 rounded-xl text-xs font-mono text-teal-950 dark:text-white w-44"
+                    className="px-3 py-1.5 bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 rounded-xl text-xs font-mono text-teal-950 dark:text-white w-44"
                   />
                   <input
                     type="date"
                     value={expiryInput}
                     onChange={(e) => setExpiryInput(e.target.value)}
                     aria-label="Batch expiry date"
-                    className="px-3 py-1.5 bg-white/80 dark:bg-black/30 border border-teal-950/15 dark:border-white/15 rounded-xl text-xs font-mono text-teal-950 dark:text-white"
+                    className="px-3 py-1.5 bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 rounded-xl text-xs font-mono text-teal-950 dark:text-white"
                   />
                   <button
                     type="button"
                     onClick={() => handleSaveBatch(b.id)}
-                    className="px-3.5 py-1.5 bg-[#0b2824] dark:bg-teal-700 text-white rounded-xl font-medium hover:bg-[#123d37] dark:hover:bg-teal-800 whitespace-nowrap shrink-0"
+                    className="px-3.5 py-1.5 bg-teal-700 dark:bg-teal-700 text-white rounded-xl font-medium hover:bg-teal-800 dark:hover:bg-teal-800 whitespace-nowrap shrink-0"
                   >
                     Save Record
                   </button>
@@ -140,7 +140,7 @@ export const UnverifiedBatchesPanel: React.FC<UnverifiedBatchesPanelProps> = ({
                       setEditingBatchId(b.id);
                       setBatchNoInput(b.batchNumber ?? '');
                     }}
-                    className="px-3.5 py-1.5 bg-white/75 dark:bg-white/10 text-teal-950 dark:text-slate-100 border border-white/80 dark:border-white/15 rounded-xl font-medium hover:bg-white dark:hover:bg-white/20 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="px-3.5 py-1.5 bg-white dark:bg-white/10 text-teal-950 dark:text-slate-100 border border-slate-200 dark:border-white/15 rounded-xl font-medium hover:bg-white dark:hover:bg-white/20 whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Verify Batch Details
                   </button>
