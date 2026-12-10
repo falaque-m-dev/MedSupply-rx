@@ -49,6 +49,45 @@
   }
 }
 
+html[data-text="large"] {
+  font-size: 125%;
+}
+
+html[data-contrast="high"] body,
+html[data-contrast="high"] [class*="text-teal-"],
+html[data-contrast="high"] [class*="text-slate-"],
+html[data-contrast="high"] [class*="text-emerald-"],
+html[data-contrast="high"] [class*="text-amber-"],
+html[data-contrast="high"] [class*="text-rose-"] {
+  color: #000000 !important;
+}
+
+html.dark[data-contrast="high"] body,
+html.dark[data-contrast="high"] [class*="text-teal-"],
+html.dark[data-contrast="high"] [class*="text-slate-"],
+html.dark[data-contrast="high"] [class*="text-emerald-"],
+html.dark[data-contrast="high"] [class*="text-amber-"],
+html.dark[data-contrast="high"] [class*="text-rose-"] {
+  color: #ffffff !important;
+}
+
+html[data-contrast="high"] [class*="border"] {
+  border-color: currentColor !important;
+}
+
+html[data-contrast="high"] :focus-visible {
+  outline: 3px solid #1d4ed8 !important;
+  outline-offset: 2px;
+}
+
+html.dark[data-contrast="high"] :focus-visible {
+  outline-color: #fde047 !important;
+}
+
+html[data-contrast="high"] a {
+  text-decoration: underline;
+}
+
 @layer base {
   html {
     font-family: var(--font-sans);
@@ -157,6 +196,14 @@
   font-size: 9px !important;
   padding: 1px 5px !important;
   border-top-left-radius: 6px;
+}
+
+.medsupply-leaflet .leaflet-control-attribution a {
+  color: #0b5a7a !important;
+}
+
+.dark .medsupply-leaflet .leaflet-control-attribution a {
+  color: #93c5fd !important;
 }
 
 .dark .medsupply-leaflet .leaflet-control-attribution {

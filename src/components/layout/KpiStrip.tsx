@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertTriangle, ArrowLeftRight, Clock, Pill } from 'lucide-react';
 import { HyderabadZone, NetworkSnapshot } from '../../../shared/types';
+import { useLanguage } from '../../hooks/useLanguage';
 import { NavTab } from '../../hooks/useLiveDemo';
 
 interface KpiStripProps {
@@ -24,20 +25,21 @@ export const KpiStrip: React.FC<KpiStripProps> = ({
   pendingTransfersCount,
   onSelectTab,
 }) => {
+  const { t } = useLanguage();
   return (
     <section
-      aria-label="Key Supply Metrics"
+      aria-label={t('kpiAria')}
       data-tour-id="tour-kpis"
       className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 rounded-3xl"
     >
       <button
         type="button"
         onClick={() => onSelectTab('inventory')}
-        className="text-left bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/75 dark:border-white/10 shadow-[0_8px_28px_rgba(12,38,34,0.07)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.38)] hover:bg-white/90 dark:hover:bg-[#112926]/85 rounded-3xl p-4 flex items-center justify-between gap-4 transition-all"
+        className="text-start bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/75 dark:border-white/10 shadow-[0_8px_28px_rgba(12,38,34,0.07)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.38)] hover:bg-white/90 dark:hover:bg-[#112926]/85 rounded-3xl p-4 flex items-center justify-between gap-4 transition-all"
       >
         <div>
-          <div className="text-xs text-teal-900/75 dark:text-slate-400">
-            Total Medicines Tracked
+          <div className="text-xs text-teal-900/80 dark:text-slate-400">
+            {t('kpiTotal')}
           </div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-2xl font-bold text-teal-950 dark:text-white font-mono tabular-nums">
@@ -46,7 +48,7 @@ export const KpiStrip: React.FC<KpiStripProps> = ({
             <span className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
               {selectedZone
                 ? selectedZone.split(' & ')[0]
-                : `${snapshot.facilities.length} hospitals`}
+                : t('nHospitals', { n: snapshot.facilities.length })}
             </span>
           </div>
         </div>
@@ -58,18 +60,18 @@ export const KpiStrip: React.FC<KpiStripProps> = ({
       <button
         type="button"
         onClick={() => onSelectTab('predictions')}
-        className="text-left bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/75 dark:border-white/10 shadow-[0_8px_28px_rgba(12,38,34,0.07)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.38)] hover:bg-white/90 dark:hover:bg-[#112926]/85 rounded-3xl p-4 flex items-center justify-between gap-4 transition-all"
+        className="text-start bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/75 dark:border-white/10 shadow-[0_8px_28px_rgba(12,38,34,0.07)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.38)] hover:bg-white/90 dark:hover:bg-[#112926]/85 rounded-3xl p-4 flex items-center justify-between gap-4 transition-all"
       >
         <div>
-          <div className="text-xs text-teal-900/75 dark:text-slate-400">
-            At Risk of Stockout (7d)
+          <div className="text-xs text-teal-900/80 dark:text-slate-400">
+            {t('kpiRisk')}
           </div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-2xl font-bold text-teal-950 dark:text-white font-mono tabular-nums">
               {atRiskCount}
             </span>
             <span className="text-xs text-rose-700 dark:text-rose-400 font-medium">
-              {atRiskCount > 0 ? 'Needs action' : 'All safe'}
+              {atRiskCount > 0 ? t('needsAction') : t('allSafe')}
             </span>
           </div>
         </div>
@@ -83,21 +85,21 @@ export const KpiStrip: React.FC<KpiStripProps> = ({
         onClick={() => onSelectTab('inventory')}
         title={
           snapshot.kpis.expiryWastageSaved > 0
-            ? `₹${snapshot.kpis.expiryWastageSaved.toLocaleString('en-IN')} already rescued via FEFO & quarantine`
+            ? t('rescuedTitle', { value: snapshot.kpis.expiryWastageSaved.toLocaleString('en-IN') })
             : undefined
         }
-        className="text-left bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/75 dark:border-white/10 shadow-[0_8px_28px_rgba(12,38,34,0.07)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.38)] hover:bg-white/90 dark:hover:bg-[#112926]/85 rounded-3xl p-4 flex items-center justify-between gap-4 transition-all"
+        className="text-start bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/75 dark:border-white/10 shadow-[0_8px_28px_rgba(12,38,34,0.07)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.38)] hover:bg-white/90 dark:hover:bg-[#112926]/85 rounded-3xl p-4 flex items-center justify-between gap-4 transition-all"
       >
         <div>
-          <div className="text-xs text-teal-900/75 dark:text-slate-400">
-            Expiring Soon (15–45d)
+          <div className="text-xs text-teal-900/80 dark:text-slate-400">
+            {t('kpiExpiring')}
           </div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-2xl font-bold text-teal-950 dark:text-white font-mono tabular-nums">
               {expiringSoonCount}
             </span>
             <span className="text-xs text-amber-700 dark:text-amber-300 font-mono tabular-nums font-medium">
-              ₹{scopedExpiryRiskValue.toLocaleString('en-IN')} at risk
+              {t('atRiskValue', { value: scopedExpiryRiskValue.toLocaleString('en-IN') })}
             </span>
           </div>
         </div>
@@ -109,18 +111,18 @@ export const KpiStrip: React.FC<KpiStripProps> = ({
       <button
         type="button"
         onClick={() => onSelectTab('redistribution')}
-        className="text-left bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/75 dark:border-white/10 shadow-[0_8px_28px_rgba(12,38,34,0.07)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.38)] hover:bg-white/90 dark:hover:bg-[#112926]/85 rounded-3xl p-4 flex items-center justify-between gap-4 transition-all"
+        className="text-start bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/75 dark:border-white/10 shadow-[0_8px_28px_rgba(12,38,34,0.07)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.38)] hover:bg-white/90 dark:hover:bg-[#112926]/85 rounded-3xl p-4 flex items-center justify-between gap-4 transition-all"
       >
         <div>
-          <div className="text-xs text-teal-900/75 dark:text-slate-400">
-            Suggested Transfers
+          <div className="text-xs text-teal-900/80 dark:text-slate-400">
+            {t('kpiTransfers')}
           </div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-2xl font-bold text-teal-950 dark:text-white font-mono tabular-nums">
               {pendingTransfersCount}
             </span>
             <span className="text-xs text-emerald-700 dark:text-emerald-400 font-mono tabular-nums font-medium">
-              {snapshot.kpis.stockoutsPrevented} prevented
+              {t('nPrevented', { n: snapshot.kpis.stockoutsPrevented })}
             </span>
           </div>
         </div>

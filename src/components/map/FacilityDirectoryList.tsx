@@ -34,7 +34,7 @@ export const FacilityDirectoryList: React.FC<FacilityDirectoryListProps> = ({
 }) => {
   return (
     <div className="mt-2 space-y-1.5">
-      <div className="flex items-center justify-between px-0.5 text-[10.5px] font-medium text-teal-900/70 dark:text-slate-400">
+      <div className="flex items-center justify-between px-0.5 text-[10.5px] font-medium text-teal-900/80 dark:text-slate-400">
         <span>
           Showing {matchingList.length}{' '}
           {matchingList.length === 1 ? 'facility' : 'facilities'} in{' '}
@@ -42,7 +42,7 @@ export const FacilityDirectoryList: React.FC<FacilityDirectoryListProps> = ({
         </span>
       </div>
 
-      <div className="space-y-1 max-h-24 overflow-y-auto pr-1.5">
+      <div className="space-y-1 max-h-24 overflow-y-auto pe-1.5">
         {matchingList.map((item) => {
           const selected = selectedFacilityId === item.facility.id;
           const statusDot =
@@ -56,21 +56,21 @@ export const FacilityDirectoryList: React.FC<FacilityDirectoryListProps> = ({
               key={item.facility.id}
               className={`w-full px-2.5 py-1.5 rounded-xl text-[11px] flex items-center justify-between gap-2 transition-colors ${
                 selected
-                  ? 'bg-[#0b2824] dark:bg-teal-600 text-white'
+                  ? 'bg-[#0b2824] dark:bg-teal-700 text-white'
                   : 'bg-white/60 dark:bg-black/25 hover:bg-white dark:hover:bg-white/10 text-teal-950 dark:text-slate-200'
               }`}
             >
               <button
                 type="button"
                 onClick={() => onToggleFacilityZoom(item.facility, selected)}
-                className="min-w-0 flex-1 text-left flex items-center gap-2 cursor-pointer"
+                className="min-w-0 flex-1 text-start flex items-center gap-2 cursor-pointer"
               >
                 <span className={`w-2 h-2 rounded-full shrink-0 ${statusDot}`} />
                 <div className="min-w-0 truncate">
                   <span className="font-medium">{item.facility.name}</span>
                   <span
-                    className={`text-[10px] ml-1.5 ${
-                      selected ? 'text-teal-200' : 'text-teal-900/65 dark:text-slate-400'
+                    className={`text-[10px] ms-1.5 ${
+                      selected ? 'text-teal-200' : 'text-teal-900/80 dark:text-slate-400'
                     }`}
                   >
                     {item.facility.city.replace(', Hyderabad', '')}
@@ -96,7 +96,7 @@ export const FacilityDirectoryList: React.FC<FacilityDirectoryListProps> = ({
                   className={`px-2 py-0.5 rounded-lg text-[10px] font-medium whitespace-nowrap transition-colors ${
                     selected
                       ? 'bg-white/20 hover:bg-white/30 text-white'
-                      : 'bg-teal-900/10 hover:bg-[#0b2824] text-teal-950 hover:text-white dark:bg-white/10 dark:text-teal-200 dark:hover:bg-teal-600 dark:hover:text-white'
+                      : 'bg-teal-900/10 hover:bg-[#0b2824] text-teal-950 hover:text-white dark:bg-white/10 dark:text-teal-200 dark:hover:bg-teal-700 dark:hover:text-white'
                   }`}
                 >
                   Directions
@@ -106,7 +106,7 @@ export const FacilityDirectoryList: React.FC<FacilityDirectoryListProps> = ({
           );
         })}
         {matchingList.length === 0 && (
-          <div className="text-[11px] text-center py-2.5 text-teal-900/65 dark:text-slate-400 space-y-1">
+          <div className="text-[11px] text-center py-2.5 text-teal-900/80 dark:text-slate-400 space-y-1">
             <div>
               No hospitals match "{searchQuery}" in {selectedZone ?? 'All Zones'}.
             </div>
