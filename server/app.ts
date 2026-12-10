@@ -1,3 +1,4 @@
+import compression from 'compression';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import {
   apiErrorHandler,
@@ -17,6 +18,7 @@ export function createApiApp() {
   app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? 1 : false);
   app.disable('x-powered-by');
 
+  app.use(compression());
   app.use(createHelmetMiddleware(isProduction));
   app.use(permissionsPolicyMiddleware);
   app.use('/api/inventory/import-csv', express.json({ limit: '1mb' }));
