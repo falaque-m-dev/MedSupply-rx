@@ -1,5 +1,6 @@
 import { Suspense, useCallback, useState } from 'react';
 import { DecisionProposal, ExecutionPacket } from '../shared/types';
+import { useTour } from './hooks/useTour';
 import { useTheme } from './hooks/useTheme';
 import { useNetworkState } from './hooks/useNetworkState';
 import { useMapNavigation } from './hooks/useMapNavigation';
@@ -8,6 +9,8 @@ import { NavTab, useLiveDemo } from './hooks/useLiveDemo';
 import { AppSidebar } from './components/layout/AppSidebar';
 import { AppHeader } from './components/layout/AppHeader';
 import { KpiStrip } from './components/layout/KpiStrip';
+import { MobileDrawer } from './components/layout/MobileDrawer';
+import { MobileNav } from './components/layout/MobileNav';
 import { DemoDock } from './components/layout/DemoDock';
 import { AppBackdrop } from './components/layout/AppBackdrop';
 import { ErrorBanner } from './components/layout/ErrorBanner';
@@ -47,15 +50,10 @@ export default function App() {
 
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
   const [copilotOpen, setCopilotOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [activePacket, setActivePacket] = useState<ExecutionPacket | null>(null);
   const [selectedProposal, setSelectedProposal] = useState<DecisionProposal | null>(null);
-  const [tourOpen, setTourOpen] = useState<boolean>(() => {
-    try {
-      return window.localStorage.getItem('medsupply_tour_completed_v1') !== '1';
-    } catch {
-      return true;
-    }
-  });
+  const { tourOpen, setTourOpen, handleCloseTour } = useTour();
 
   const {
     selectedFacilityId,
@@ -73,15 +71,6 @@ export default function App() {
     handleChangeArea,
     handleShowTransferRoute,
   } = useMapNavigation({ snapshot, setSelectedProposal, setActiveTab });
-
-  const handleCloseTour = useCallback(() => {
-    setTourOpen(false);
-    try {
-      window.localStorage.setItem('medsupply_tour_completed_v1', '1');
-    } catch {
-      return;
-    }
-  }, []);
 
   const { demoState, runAutomaticLiveDemo, stopLiveDemo } = useLiveDemo({
     setSnapshot,
@@ -119,9 +108,7 @@ export default function App() {
     [snapshot]
   );
 
-  const handleViewAllDecisions = useCallback(() => {
-    setActiveTab('redistribution');
-  }, []);
+  const handleViewAllDecisions = useCallback(() => setActiveTab('redistribution'), []);
 
   const {
     allowedFacilityIds,
@@ -133,24 +120,26 @@ export default function App() {
     pendingTransfersCount,
   } = useScopedNetwork({ snapshot, selectedZone, selectedFacilityId, facilitySearch, currentArea });
 
+  const sidebarProps = {
+    activeTab,
+    onSelectTab: setActiveTab,
+    snapshot,
+    sidebarFacilities,
+    currentArea,
+    onChangeArea: handleChangeArea,
+    facilitySearch,
+    onChangeSearch: setFacilitySearch,
+    selectedFacilityId,
+    onSelectFacility: setSelectedFacilityId,
+    selectedZone,
+    onSelectZone: handleSelectZone,
+  };
+
   return (
-    <div className="theme-transition relative min-h-screen flex overflow-x-hidden bg-[#c5d4d0] dark:bg-[#071312] text-teal-950 dark:text-slate-100">
+    <div className="theme-transition relative min-h-screen flex overflow-x-hidden bg-[#e9f0ee] dark:bg-[#071312] text-teal-950 dark:text-slate-100">
       <AppBackdrop />
 
-      <AppSidebar
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
-        snapshot={snapshot}
-        sidebarFacilities={sidebarFacilities}
-        currentArea={currentArea}
-        onChangeArea={handleChangeArea}
-        facilitySearch={facilitySearch}
-        onChangeSearch={setFacilitySearch}
-        selectedFacilityId={selectedFacilityId}
-        onSelectFacility={setSelectedFacilityId}
-        selectedZone={selectedZone}
-        onSelectZone={handleSelectZone}
-      />
+      <AppSidebar {...sidebarProps} />
 
       <div className="relative z-10 flex-1 min-w-0 flex flex-col">
         <AppHeader
@@ -164,22 +153,20 @@ export default function App() {
           }}
           onToggleTheme={toggleTheme}
           onOpenCopilot={() => setCopilotOpen(true)}
+          onOpenMenu={() => setMenuOpen(true)}
         />
 
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 px-6 pt-4 pb-20 max-w-[1440px] w-full mx-auto space-y-5 focus:outline-none"
+          className="flex-1 px-3 sm:px-6 pt-4 pb-24 lg:pb-20 max-w-[1440px] w-full mx-auto space-y-5 focus:outline-none"
         >
           {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
 
           {loading || !snapshot ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {[0, 1, 2, 3].map((idx) => (
-                <div
-                  key={idx}
-                  className="h-24 bg-white/60 dark:bg-[#0d1f1d]/60 backdrop-blur-xl border border-white/70 dark:border-white/10 rounded-3xl animate-pulse"
-                />
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="h-24 bg-white/60 dark:bg-[#0d1f1d]/60 border border-white/70 dark:border-white/10 rounded-3xl animate-pulse" />
               ))}
             </div>
           ) : (
@@ -246,6 +233,22 @@ export default function App() {
           )}
         </main>
       </div>
+
+      {menuOpen && (
+        <MobileDrawer label="Network filters" onClose={() => setMenuOpen(false)}>
+          <AppSidebar
+            {...sidebarProps}
+            drawer
+            onClose={() => setMenuOpen(false)}
+            onSelectFacility={(id) => {
+              setSelectedFacilityId(id);
+              setMenuOpen(false);
+            }}
+          />
+        </MobileDrawer>
+      )}
+
+      <MobileNav activeTab={activeTab} onSelectTab={setActiveTab} />
 
       <Suspense fallback={null}>
         {selectedProposal && (

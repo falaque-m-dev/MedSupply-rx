@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { TrendingDown } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { ForecastResult } from '../../shared/types';
 import { useChartSize } from '../hooks/useChartSize';
 import {
@@ -24,6 +25,7 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
 }) => {
   const [hoveredDay, setHoveredDay] = useState<number | null>(null);
   const { ref: chartWrapRef, size: chartSize } = useChartSize();
+  const reduce = useReducedMotion();
 
   const topSeries = useMemo(
     () => selectTopSeries(forecasts, selectedFacilityId, allowedFacilityIds),
@@ -158,7 +160,10 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
           ))}
 
           {seriesData[1] && (
-            <path
+            <motion.path
+              initial={reduce ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.5 }}
               d={buildAreaPath(
                 seriesData[1].points.map((p, idx) => ({
                   x: xForIndex(idx),
@@ -177,7 +182,10 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
             }));
             return (
               <g key={`${s.item.facilityId}-${s.item.sku}`}>
-                <path
+                <motion.path
+                  initial={reduce ? false : { pathLength: 0, opacity: 0 }}
+                  animate={{ pathLength: 1, opacity: 1 }}
+                  transition={{ duration: 1.1, ease: 'easeOut' }}
                   d={buildSmoothPath(coords)}
                   fill="none"
                   stroke={s.color}
@@ -185,8 +193,11 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
                   strokeLinecap="round"
                 />
                 {coords.map((c, idx) => (
-                  <circle
+                  <motion.circle
                     key={idx}
+                    initial={reduce ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.3, delay: 0.6 + idx * 0.05 }}
                     cx={c.x}
                     cy={c.y}
                     r={hoveredDay === idx ? 4.5 : 2.8}

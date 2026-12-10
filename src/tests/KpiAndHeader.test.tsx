@@ -23,6 +23,7 @@ describe('AppHeader and KpiStrip', () => {
         onOpenTour={onOpenTour}
         onToggleTheme={onToggleTheme}
         onOpenCopilot={onOpenCopilot}
+        onOpenMenu={() => {}}
       />
     );
 

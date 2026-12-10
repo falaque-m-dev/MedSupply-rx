@@ -42,9 +42,11 @@ interface AppSidebarProps {
   onSelectFacility: (id: string | null) => void;
   selectedZone: HyderabadZone | null;
   onSelectZone: (zone: HyderabadZone | null) => void;
+  drawer?: boolean;
+  onClose?: () => void;
 }
 
-const NAV_ITEMS: Array<{ id: NavTab; label: MessageKey; icon: React.ReactNode }> = [
+export const NAV_ITEMS: Array<{ id: NavTab; label: MessageKey; icon: React.ReactNode }> = [
   { id: 'dashboard', label: 'navDashboard', icon: <Home className="w-4 h-4" /> },
   { id: 'inventory', label: 'navInventory', icon: <Package className="w-4 h-4" /> },
   { id: 'predictions', label: 'navPredictions', icon: <TrendingUp className="w-4 h-4" /> },
@@ -66,10 +68,12 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   onSelectFacility,
   selectedZone,
   onSelectZone,
+  drawer = false,
+  onClose,
 }) => {
   const { t } = useLanguage();
   return (
-    <aside className="relative z-20 flex w-52 md:w-60 shrink-0 bg-white/60 dark:bg-[#0a1a18]/75 backdrop-blur-2xl border-r border-white/60 dark:border-white/10 flex-col justify-between p-4">
+    <aside className={`relative z-20 w-60 shrink-0 bg-white/60 dark:bg-[#0a1a18]/75 backdrop-blur-2xl border-r border-white/60 dark:border-white/10 flex-col justify-between p-4 ${drawer ? 'flex h-full overflow-y-auto w-72 max-w-[85vw] !bg-white dark:!bg-[#0a1a18]' : 'hidden lg:flex'}`}>
       <div className="space-y-6">
         <div className="px-1.5 pt-1 flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-[#0b2824] dark:bg-teal-500/20 border border-white/40 dark:border-teal-400/30 flex items-center justify-center shrink-0 shadow-sm">
@@ -101,14 +105,17 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
           </div>
         </div>
 
-        <nav className="space-y-1.5">
+        <nav aria-label="Primary" className="space-y-1.5">
           {NAV_ITEMS.map((item) => {
             const active = activeTab === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => onSelectTab(item.id)}
+                onClick={() => {
+                  onSelectTab(item.id);
+                  onClose?.();
+                }}
                 className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-medium rounded-2xl transition-all whitespace-nowrap ${
                   active
                     ? 'bg-[#0b2824] dark:bg-teal-700 text-white shadow-sm'

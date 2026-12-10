@@ -24,7 +24,7 @@ export const DemoDock: React.FC<DemoDockProps> = ({
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 end-6 z-30 max-w-sm rounded-2xl px-4 py-3 bg-white/95 dark:bg-[#0b1f1c]/95 backdrop-blur-2xl border border-teal-950/15 dark:border-white/15 shadow-[0_14px_38px_rgba(12,38,34,0.2)] dark:shadow-[0_18px_42px_rgba(0,0,0,0.6)] flex items-center gap-3"
+          className="fixed bottom-36 lg:bottom-20 end-3 sm:end-6 z-30 max-w-sm rounded-2xl px-4 py-3 bg-white/95 dark:bg-[#0b1f1c]/95 backdrop-blur-2xl border border-teal-950/15 dark:border-white/15 shadow-[0_14px_38px_rgba(12,38,34,0.2)] dark:shadow-[0_18px_42px_rgba(0,0,0,0.6)] flex items-center gap-3"
         >
           {demoState.active ? (
             <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping shrink-0" />
@@ -61,7 +61,7 @@ export const DemoDock: React.FC<DemoDockProps> = ({
         </div>
       )}
 
-      <div className="fixed bottom-5 end-6 z-30 flex items-center gap-2.5">
+      <div className="fixed bottom-20 lg:bottom-5 end-3 sm:end-6 z-30 flex items-center gap-2.5">
         <div className="relative group">
           <div
             id="live-demo-tooltip"
