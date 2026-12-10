@@ -1,27 +1,20 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { TrendingDown } from 'lucide-react';
-import { ForecastResult, PRIORITY_MED_SKUS } from '../../shared/types';
+import { ForecastResult } from '../../shared/types';
+import { useChartSize } from '../hooks/useChartSize';
+import {
+  CHART_DAYS,
+  CHART_DAY_LABELS,
+  buildAreaPath,
+  buildSeriesData,
+  buildSmoothPath,
+  selectTopSeries,
+} from './chart/forecastSeries';
 
 interface ForecastChartCardProps {
   forecasts: ForecastResult[];
   selectedFacilityId: string | null;
   allowedFacilityIds?: Set<string> | null;
-}
-
-const LINE_COLORS = ['#dc2626', '#0f766e', '#475569'];
-const PRIORITY_SET = new Set<string>(PRIORITY_MED_SKUS);
-const CHART_DAYS = [0, 3, 7, 10, 14] as const;
-const CHART_DAY_LABELS = ['Today', '3 Days', '7 Days', '10 Days', '14 Days'] as const;
-
-function shortMedicineLabel(name: string): string {
-  const base = name.split(' (')[0].trim();
-  if (base.startsWith('Vitamin D3')) return 'Vit D3';
-  if (base.startsWith('Vitamin B')) return 'Vit B';
-  if (base.startsWith('Vitamin A')) return 'Vit A';
-  if (base.startsWith('Electral ORS')) return 'ORS';
-  if (base.startsWith('Cetirizine')) return 'Cetirizine';
-  if (base.startsWith('Aspirin')) return 'Aspirin';
-  return base;
 }
 
 export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
@@ -30,100 +23,17 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
   allowedFacilityIds,
 }) => {
   const [hoveredDay, setHoveredDay] = useState<number | null>(null);
-  const chartWrapRef = useRef<HTMLDivElement | null>(null);
-  const [chartSize, setChartSize] = useState({ width: 420, height: 240 });
+  const { ref: chartWrapRef, size: chartSize } = useChartSize();
 
-  useEffect(() => {
-    const el = chartWrapRef.current;
-    if (!el) return;
-
-    const updateSize = () => {
-      const rect = el.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        const nextW = Math.max(260, Math.round(rect.width));
-        const nextH = Math.max(185, Math.round(rect.height));
-        setChartSize((prev) =>
-          prev.width === nextW && prev.height === nextH
-            ? prev
-            : { width: nextW, height: nextH }
-        );
-      }
-    };
-
-    updateSize();
-
-    if (typeof ResizeObserver === 'undefined') {
-      window.addEventListener('resize', updateSize);
-      return () => window.removeEventListener('resize', updateSize);
-    }
-
-    const observer = new ResizeObserver(() => updateSize());
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  const topSeries = useMemo(() => {
-    const scoped = selectedFacilityId
-      ? forecasts.filter((f) => f.facilityId === selectedFacilityId)
-      : allowedFacilityIds
-        ? forecasts.filter((f) => allowedFacilityIds.has(f.facilityId))
-        : forecasts;
-
-    const prioritySorted = [...scoped]
-      .filter((f) => PRIORITY_SET.has(f.sku))
-      .sort((a, b) => a.daysUntilStockout - b.daysUntilStockout);
-
-    const chosen: ForecastResult[] = [];
-    const seenSkus = new Set<string>();
-
-    for (const item of prioritySorted) {
-      if (!seenSkus.has(item.sku)) {
-        chosen.push(item);
-        seenSkus.add(item.sku);
-        if (chosen.length === 3) break;
-      }
-    }
-
-    if (chosen.length < 3) {
-      const remaining = [...scoped].sort(
-        (a, b) => a.daysUntilStockout - b.daysUntilStockout
-      );
-      for (const item of remaining) {
-        if (!seenSkus.has(item.sku)) {
-          chosen.push(item);
-          seenSkus.add(item.sku);
-          if (chosen.length === 3) break;
-        }
-      }
-    }
-
-    return chosen;
-  }, [forecasts, selectedFacilityId, allowedFacilityIds]);
+  const topSeries = useMemo(
+    () => selectTopSeries(forecasts, selectedFacilityId, allowedFacilityIds),
+    [forecasts, selectedFacilityId, allowedFacilityIds]
+  );
 
   const days = CHART_DAYS;
   const dayLabels = CHART_DAY_LABELS;
 
-  const seriesData = useMemo(() => {
-    return topSeries.map((item, idx) => {
-      const startCoverageDays = Math.max(1, item.daysUntilStockout);
-      const maxScaleDays = 16;
-      const points = CHART_DAYS.map((d) => {
-        const remainingDays = Math.max(0, startCoverageDays - d);
-        const pct = Math.min(100, Math.round((remainingDays / maxScaleDays) * 100));
-        const unitsLeft = Math.max(
-          0,
-          Math.round(item.currentStock - d * item.effectiveDailyDemand)
-        );
-        return { day: d, pct, unitsLeft };
-      });
-      return {
-        item,
-        shortLabel: shortMedicineLabel(item.medicineName),
-        color: LINE_COLORS[idx % LINE_COLORS.length],
-        points,
-      };
-    });
-  }, [topSeries]);
+  const seriesData = useMemo(() => buildSeriesData(topSeries), [topSeries]);
 
   const primaryRisk = seriesData[0];
 
@@ -144,25 +54,6 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
     (pct: number) => padT + ((100 - pct) / 100) * plotH,
     [plotH]
   );
-
-  const buildSmoothPath = (pts: Array<{ x: number; y: number }>) => {
-    if (pts.length === 0) return '';
-    let d = `M ${pts[0].x} ${pts[0].y}`;
-    for (let i = 0; i < pts.length - 1; i++) {
-      const curr = pts[i];
-      const next = pts[i + 1];
-      const midX = (curr.x + next.x) / 2;
-      d += ` C ${midX} ${curr.y}, ${midX} ${next.y}, ${next.x} ${next.y}`;
-    }
-    return d;
-  };
-
-  const buildAreaPath = (pts: Array<{ x: number; y: number }>) => {
-    if (pts.length === 0) return '';
-    const line = buildSmoothPath(pts);
-    const baselineY = padT + plotH;
-    return `${line} L ${pts[pts.length - 1].x} ${baselineY} L ${pts[0].x} ${baselineY} Z`;
-  };
 
   const riskCalloutPt = useMemo(() => {
     if (!primaryRisk) return null;
@@ -272,7 +163,8 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
                 seriesData[1].points.map((p, idx) => ({
                   x: xForIndex(idx),
                   y: yForPct(p.pct),
-                }))
+                })),
+                padT + plotH
               )}
               fill="url(#glass-area-grad)"
             />
@@ -352,7 +244,7 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
         </div>
       </div>
 
-      <div className="pt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-teal-900/75 dark:text-slate-400">
+      <div className="pt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-teal-900/80 dark:text-slate-400">
         {hoveredDay !== null && primaryRisk ? (
           <span className="font-mono tabular-nums text-teal-950 dark:text-slate-100">
             Day {days[hoveredDay]}:{' '}

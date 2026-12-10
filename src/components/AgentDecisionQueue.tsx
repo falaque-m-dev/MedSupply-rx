@@ -1,17 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import {
-  CheckCircle2,
-  ChevronRight,
-  ShieldCheck,
-  Sparkles,
-  XCircle,
-} from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import {
   DecisionProposal,
   ExecutionPacket,
   OptimizationOption,
 } from '../../shared/types';
+import { DecisionReasoning } from './decision/DecisionReasoning';
+import { OptionCard } from './decision/OptionCard';
+import { ProposalList } from './decision/ProposalList';
 
 interface AgentDecisionQueueProps {
   proposals: DecisionProposal[];
@@ -80,7 +77,7 @@ export const AgentDecisionQueue: React.FC<AgentDecisionQueueProps> = ({
         <h3 className="text-base font-semibold text-teal-950 dark:text-white">
           No Action Items Needed
         </h3>
-        <p className="text-xs text-teal-900/75 dark:text-slate-400 mt-1 max-w-md mx-auto">
+        <p className="text-xs text-teal-900/80 dark:text-slate-400 mt-1 max-w-md mx-auto">
           All medicines at the selected hospital have safe inventory buffers.
         </p>
       </div>
@@ -118,70 +115,12 @@ export const AgentDecisionQueue: React.FC<AgentDecisionQueueProps> = ({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div className="lg:col-span-4 bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/70 dark:border-white/10 shadow-[0_8px_32px_rgba(12,38,34,0.08)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)] rounded-3xl overflow-hidden flex flex-col">
-        <div className="px-5 py-4 border-b border-teal-950/10 dark:border-white/10">
-          <h2 className="text-sm font-semibold text-teal-950 dark:text-white">
-            {filterMode === 'procurement'
-              ? 'Vendor Purchase Options'
-              : 'Redistribution & Action Queue'}
-          </h2>
-          <p className="text-xs text-teal-900/70 dark:text-slate-400">
-            {filtered.filter((p) => p.status === 'pending').length} waiting for review
-          </p>
-        </div>
-
-        <div className="divide-y divide-teal-950/10 dark:divide-white/10 max-h-[600px] overflow-y-auto mb-2 mr-1.5">
-          {filtered.map((prop) => {
-            const isActive = prop.id === activeProposal?.id;
-            const riskColor =
-              prop.forecast.riskLevel === 'critical'
-                ? 'text-rose-700 dark:text-rose-400'
-                : prop.forecast.riskLevel === 'warning'
-                  ? 'text-amber-700 dark:text-amber-400'
-                  : 'text-emerald-700 dark:text-emerald-400';
-
-            return (
-              <button
-                key={prop.id}
-                type="button"
-                onClick={() => setActiveId(prop.id)}
-                className={`w-full text-left px-5 py-3.5 transition-colors flex items-start justify-between gap-3 ${
-                  isActive
-                    ? 'bg-white/70 dark:bg-white/10'
-                    : 'hover:bg-white/40 dark:hover:bg-white/5'
-                }`}
-              >
-                <div className="min-w-0">
-                  <div className="text-xs text-teal-900/70 dark:text-slate-400 truncate">
-                    {prop.targetFacilityName} ·{' '}
-                    <span className={`font-semibold ${riskColor}`}>
-                      {prop.forecast.daysUntilStockout}d left
-                    </span>
-                  </div>
-                  <div className="text-sm font-semibold text-teal-950 dark:text-white mt-0.5 truncate">
-                    {prop.medicineName}
-                  </div>
-                  <div className="text-xs text-teal-900/70 dark:text-slate-400 mt-1 font-mono tabular-nums">
-                    {prop.forecast.currentStock} in stock ·{' '}
-                    {prop.status === 'approved'
-                      ? 'Approved'
-                      : prop.status === 'rejected'
-                        ? 'Dismissed'
-                        : 'Needs Review'}
-                  </div>
-                </div>
-                <ChevronRight
-                  className={`w-4 h-4 mt-1 shrink-0 ${
-                    isActive
-                      ? 'text-teal-800 dark:text-teal-300'
-                      : 'text-teal-900/30 dark:text-slate-600'
-                  }`}
-                />
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <ProposalList
+        proposals={filtered}
+        activeId={activeProposal?.id}
+        title={filterMode === 'procurement' ? 'Vendor Purchase Options' : 'Redistribution & Action Queue'}
+        onSelect={setActiveId}
+      />
 
       {activeProposal && (
         <motion.div
@@ -200,7 +139,7 @@ export const AgentDecisionQueue: React.FC<AgentDecisionQueueProps> = ({
               <h3 className="text-lg font-semibold text-teal-950 dark:text-white mt-0.5">
                 {activeProposal.medicineName}
               </h3>
-              <div className="text-xs text-teal-900/75 dark:text-slate-400 mt-1 font-mono tabular-nums">
+              <div className="text-xs text-teal-900/80 dark:text-slate-400 mt-1 font-mono tabular-nums">
                 In Stock: {activeProposal.forecast.currentStock} · Usage:{' '}
                 {activeProposal.forecast.effectiveDailyDemand}/day (
                 {activeProposal.forecast.trendVelocityPct >= 0 ? '+' : ''}
@@ -259,181 +198,32 @@ export const AgentDecisionQueue: React.FC<AgentDecisionQueueProps> = ({
               Compare Solutions
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {activeProposal.options.map((opt) => {
-                const isSelected = chosenOptionKind === opt.kind;
-                const isRecommended =
-                  activeProposal.recommendedOptionKind === opt.kind;
-                const isDisabled = !opt.feasible || activeProposal.status !== 'pending';
-
-                return (
-                  <div
-                    key={opt.kind}
-                    className={`p-4 rounded-2xl border transition-all flex flex-col justify-between gap-3 ${
-                      !opt.feasible
-                        ? 'bg-white/35 dark:bg-black/15 border-white/50 dark:border-white/5 opacity-55'
-                        : isSelected
-                          ? 'bg-white/95 dark:bg-teal-950/50 border-teal-700 dark:border-teal-400 ring-1 ring-teal-700 dark:ring-teal-400'
-                          : 'bg-white/60 dark:bg-black/20 border-white/75 dark:border-white/10 hover:bg-white/85 dark:hover:bg-white/5'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      disabled={isDisabled}
-                      aria-pressed={isSelected}
-                      onClick={() => setChosenOptionKind(opt.kind)}
-                      className="text-left flex-1 flex flex-col justify-between gap-3 cursor-pointer disabled:cursor-not-allowed"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between gap-2 text-[11px] text-teal-900/70 dark:text-slate-400">
-                          <span
-                            className={
-                              isRecommended
-                                ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
-                                : ''
-                            }
-                          >
-                            {isRecommended
-                              ? 'Recommended'
-                              : opt.feasible
-                                ? 'Available'
-                                : 'Blocked'}
-                          </span>
-                          <span className="font-mono tabular-nums text-teal-950 dark:text-slate-300">
-                            {opt.feasible ? `${opt.score}/100` : '—'}
-                          </span>
-                        </div>
-                        <div className="text-xs font-semibold text-teal-950 dark:text-white mt-1">
-                          {opt.title}
-                        </div>
-                        {opt.legs && opt.legs.length > 0 && (
-                          <div className="mt-2 space-y-1 text-[11px] text-teal-900/80 dark:text-slate-300">
-                            {opt.legs.map((l, idx) => (
-                              <div key={idx} className="font-mono">
-                                {l.quantity}u from {l.fromFacilityName} ({l.daysToExpiry}d exp)
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                        {opt.substitutionDetail && (
-                          <div className="mt-2 text-[11px] text-teal-900/80 dark:text-slate-300">
-                            {opt.substitutionDetail.equivalenceNote}
-                          </div>
-                        )}
-                        {opt.procurementDetail && (
-                          <div className="mt-2 font-mono text-[11px] text-teal-900/80 dark:text-slate-300">
-                            Order {opt.procurementDetail.recommendedOrderQty}u · Lead{' '}
-                            {opt.procurementDetail.leadTimeDays +
-                              opt.procurementDetail.leadTimeBufferDays}
-                            d
-                          </div>
-                        )}
-                        {opt.rejectionReasons.length > 0 && (
-                          <div className="mt-2 text-[11px] text-rose-700 dark:text-rose-300">
-                            {opt.rejectionReasons[0]}
-                          </div>
-                        )}
-                      </div>
-                    </button>
-
-                    {opt.procurementDetail?.vendorQuotes &&
-                      opt.procurementDetail.vendorQuotes.length > 0 && (
-                        <div className="space-y-1 pt-1">
-                          <div className="text-[10px] font-semibold uppercase tracking-wide text-teal-900/60 dark:text-slate-400">
-                            Compare Vendor Quotes
-                          </div>
-                          {opt.procurementDetail.vendorQuotes.map((q) => {
-                            const qActive =
-                              (selectedVendorName ?? opt.procurementDetail?.vendorName) ===
-                              q.vendorName;
-                            return (
-                              <button
-                                key={q.vendorName}
-                                type="button"
-                                disabled={activeProposal.status !== 'pending'}
-                                aria-pressed={qActive}
-                                onClick={() => {
-                                  setChosenOptionKind('emergency_procurement');
-                                  setSelectedVendorName(q.vendorName);
-                                }}
-                                className={`w-full px-2 py-1 rounded-lg border text-[10px] flex items-center justify-between gap-1.5 cursor-pointer disabled:cursor-not-allowed ${
-                                  qActive
-                                    ? 'bg-teal-900/10 dark:bg-teal-400/20 border-teal-700/40 dark:border-teal-400/50 text-teal-950 dark:text-white font-medium'
-                                    : 'bg-white/50 dark:bg-black/20 border-white/60 dark:border-white/10 hover:bg-white dark:hover:bg-white/10'
-                                }`}
-                              >
-                                <span className="truncate">{q.vendorName}</span>
-                                <span className="font-mono shrink-0">
-                                  {q.leadTimeDays + q.leadTimeBufferDays}d · ₹
-                                  {q.totalCost.toLocaleString('en-IN', {
-                                    maximumFractionDigits: 0,
-                                  })}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                    <div className="pt-2 border-t border-teal-950/10 dark:border-white/10 flex items-center justify-between text-[11px] font-mono tabular-nums text-teal-950 dark:text-slate-200">
-                      <span>₹{opt.estimatedCost.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</span>
-                      <span>{opt.fulfillmentHours}h ETA</span>
-                      {opt.wasteSavedValue > 0 && (
-                        <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
-                          +₹{opt.wasteSavedValue.toLocaleString('en-IN', { maximumFractionDigits: 0 })} saved
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
+              {activeProposal.options.map((opt) => (
+                <OptionCard
+                  key={opt.kind}
+                  opt={opt}
+                  isSelected={chosenOptionKind === opt.kind}
+                  isRecommended={activeProposal.recommendedOptionKind === opt.kind}
+                  locked={activeProposal.status !== 'pending'}
+                  selectedVendorName={selectedVendorName}
+                  onSelectOption={() => setChosenOptionKind(opt.kind)}
+                  onSelectVendor={(vendorName) => {
+                    setChosenOptionKind('emergency_procurement');
+                    setSelectedVendorName(vendorName);
+                  }}
+                />
+              ))}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-teal-950/10 dark:border-white/10">
-            <div>
-              <h4 className="text-xs font-semibold text-teal-900 dark:text-slate-300 mb-2.5">
-                How AI Decided
-              </h4>
-              <div className="space-y-3">
-                {activeProposal.agentTrace.map((step) => (
-                  <div key={step.agent} className="text-xs">
-                    <div className="text-teal-800 dark:text-teal-300 font-semibold">
-                      {step.agent}
-                    </div>
-                    <p className="text-teal-900/80 dark:text-slate-300 mt-0.5 leading-relaxed">
-                      {step.summary}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <h4 className="text-xs font-semibold text-teal-900 dark:text-slate-300 mb-2.5 flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-                Safety Checks
-              </h4>
-              <div className="space-y-2">
-                {activeProposal.complianceChecks.map((chk) => (
-                  <div
-                    key={chk.rule}
-                    className="flex items-start gap-2 text-xs text-teal-900/80 dark:text-slate-300"
-                  >
-                    {chk.passed ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 mt-0.5 shrink-0" />
-                    ) : (
-                      <XCircle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
-                    )}
-                    <span>{chk.detail}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+          <DecisionReasoning
+            agentTrace={activeProposal.agentTrace}
+            complianceChecks={activeProposal.complianceChecks}
+          />
 
           {activeProposal.status === 'pending' && (
             <div className="pt-4 border-t border-teal-950/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs text-teal-900/70 dark:text-slate-400">
+              <span className="text-xs text-teal-900/80 dark:text-slate-400">
                 Pharmacist confirmation updates stock across both hospitals
               </span>
               <div className="flex items-center gap-2.5">
@@ -448,7 +238,7 @@ export const AgentDecisionQueue: React.FC<AgentDecisionQueueProps> = ({
                   type="button"
                   disabled={submitting}
                   onClick={handleApproveClick}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-[#0b2824] dark:bg-teal-600 rounded-xl hover:bg-[#123d37] dark:hover:bg-teal-500 disabled:opacity-50"
+                  className="px-4 py-2 text-xs font-semibold text-white bg-[#0b2824] dark:bg-teal-700 rounded-xl hover:bg-[#123d37] dark:hover:bg-teal-800 disabled:opacity-50"
                 >
                   {submitting ? 'Approving...' : 'Approve & Create Manifest'}
                 </button>

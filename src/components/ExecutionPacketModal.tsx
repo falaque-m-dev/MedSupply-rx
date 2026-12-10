@@ -84,7 +84,7 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
                       ? 'Therapeutic Substitution Order'
                       : 'Vendor Purchase Order'}
                 </h3>
-                <p className="text-xs text-teal-900/70 dark:text-slate-400 font-mono tabular-nums">
+                <p className="text-xs text-teal-900/80 dark:text-slate-400 font-mono tabular-nums">
                   {packet.packetId} · Approved by {packet.approvedBy}
                 </p>
               </div>
@@ -93,7 +93,7 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close packet"
-              className="p-2 text-teal-900/60 dark:text-slate-400 hover:text-teal-950 dark:hover:text-white rounded-full hover:bg-teal-950/5 dark:hover:bg-white/10"
+              className="p-2 text-teal-900/80 dark:text-slate-400 hover:text-teal-950 dark:hover:text-white rounded-full hover:bg-teal-950/5 dark:hover:bg-white/10"
             >
               <X className="w-4 h-4" />
             </button>
@@ -102,25 +102,25 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
           <div className="p-6 overflow-y-auto space-y-5 text-sm">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pb-4 border-b border-teal-950/10 dark:border-white/10">
               <div>
-                <div className="text-xs text-teal-900/70 dark:text-slate-400">Destination</div>
+                <div className="text-xs text-teal-900/80 dark:text-slate-400">Destination</div>
                 <div className="font-medium text-teal-950 dark:text-white mt-0.5">
                   {packet.targetFacilityName}
                 </div>
               </div>
               <div>
-                <div className="text-xs text-teal-900/70 dark:text-slate-400">Medicine</div>
+                <div className="text-xs text-teal-900/80 dark:text-slate-400">Medicine</div>
                 <div className="font-medium text-teal-950 dark:text-white mt-0.5">
                   {packet.medicineName}
                 </div>
               </div>
               <div>
-                <div className="text-xs text-teal-900/70 dark:text-slate-400">Quantity</div>
+                <div className="text-xs text-teal-900/80 dark:text-slate-400">Quantity</div>
                 <div className="font-semibold text-teal-950 dark:text-white font-mono tabular-nums mt-0.5">
                   {packet.totalPrimaryUnits} units
                 </div>
               </div>
               <div>
-                <div className="text-xs text-teal-900/70 dark:text-slate-400">Estimated Cost</div>
+                <div className="text-xs text-teal-900/80 dark:text-slate-400">Estimated Cost</div>
                 <div className="font-semibold text-teal-950 dark:text-white font-mono tabular-nums mt-0.5">
                   ₹{packet.estimatedCost.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </div>
@@ -134,7 +134,7 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
                 </h4>
                 <div className="border border-teal-950/10 dark:border-white/10 rounded-2xl overflow-hidden">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-white/50 dark:bg-black/25 text-teal-900/70 dark:text-slate-400 border-b border-teal-950/10 dark:border-white/10">
+                    <thead className="bg-white/50 dark:bg-black/25 text-teal-900/80 dark:text-slate-400 border-b border-teal-950/10 dark:border-white/10">
                       <tr>
                         <th scope="col" className="py-2 px-3 font-medium">From</th>
                         <th scope="col" className="py-2 px-3 font-medium">Batch ID</th>
@@ -148,7 +148,7 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
                         <tr key={`${leg.batchId}-${i}`}>
                           <td className="py-2 px-3 text-teal-950 dark:text-white">
                             {leg.fromFacilityName}
-                            <div className="text-[11px] text-teal-900/65 dark:text-slate-400">
+                            <div className="text-[11px] text-teal-900/80 dark:text-slate-400">
                               {leg.routePathNames.join(' → ')}
                             </div>
                           </td>
@@ -235,7 +235,7 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
           </div>
 
           <div className="px-6 py-3.5 bg-white/60 dark:bg-black/25 border-t border-teal-950/10 dark:border-white/10 flex items-center justify-between gap-3">
-            <span className="text-xs text-teal-900/70 dark:text-slate-400">
+            <span className="text-xs text-teal-900/80 dark:text-slate-400">
               Saved to Reports & Audit Log
             </span>
             <div className="flex items-center gap-2">
@@ -258,7 +258,7 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-1.5 text-xs font-medium text-white bg-[#0b2824] dark:bg-teal-600 rounded-xl hover:bg-[#123d37] dark:hover:bg-teal-500 whitespace-nowrap shrink-0"
+                className="px-4 py-1.5 text-xs font-medium text-white bg-[#0b2824] dark:bg-teal-700 rounded-xl hover:bg-[#123d37] dark:hover:bg-teal-800 whitespace-nowrap shrink-0"
               >
                 Done
               </button>

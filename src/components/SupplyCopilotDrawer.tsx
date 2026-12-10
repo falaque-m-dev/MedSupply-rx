@@ -88,7 +88,7 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
                   >
                     Supply Assistant
                   </h3>
-                  <p className="text-xs text-teal-900/70 dark:text-slate-400">
+                  <p className="text-xs text-teal-900/80 dark:text-slate-400">
                     Ask plain-English questions about live stock, delays, and transfers
                   </p>
                 </div>
@@ -97,7 +97,7 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close assistant"
-                className="p-2 text-teal-900/60 dark:text-slate-400 hover:text-teal-950 dark:hover:text-white rounded-full hover:bg-teal-950/5 dark:hover:bg-white/10"
+                className="p-2 text-teal-900/80 dark:text-slate-400 hover:text-teal-950 dark:hover:text-white rounded-full hover:bg-teal-950/5 dark:hover:bg-white/10"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -115,7 +115,7 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
                     Try asking a question below—answers use live Hyderabad hospital stock levels, ₹ costs, and safety rules.
                   </p>
                   <div className="space-y-2">
-                    <div className="text-[11px] font-semibold text-teal-900/65 dark:text-slate-400">
+                    <div className="text-[11px] font-semibold text-teal-900/80 dark:text-slate-400">
                       Quick Questions
                     </div>
                     {STARTER_PROMPTS.map((q, idx) => (
@@ -142,7 +142,7 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
                   <div
                     className={`max-w-[88%] rounded-2xl px-4 py-3 text-xs leading-relaxed whitespace-pre-wrap ${
                       m.role === 'user'
-                        ? 'bg-[#0b2824] dark:bg-teal-600 text-white'
+                        ? 'bg-[#0b2824] dark:bg-teal-700 text-white'
                         : 'bg-white/75 dark:bg-black/25 border border-white/80 dark:border-white/10 text-teal-950 dark:text-slate-200'
                     }`}
                   >
@@ -152,7 +152,7 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
               ))}
 
               {loading && (
-                <div className="text-xs text-teal-900/70 dark:text-slate-400">
+                <div className="text-xs text-teal-900/80 dark:text-slate-400">
                   Checking Hyderabad facility inventory and transport routes...
                 </div>
               )}
@@ -178,12 +178,12 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
                 aria-label="Ask the supply assistant a question"
                 data-autofocus
                 placeholder="Ask about stockouts, delays, or cheapest transfer plans..."
-                className="flex-1 min-w-0 px-4 py-2.5 text-xs bg-white/80 dark:bg-black/30 border border-white/90 dark:border-white/15 rounded-2xl text-teal-950 dark:text-white placeholder:text-teal-900/50 dark:placeholder:text-slate-400 focus:outline-none focus:border-teal-700 dark:focus:border-teal-400"
+                className="flex-1 min-w-0 px-4 py-2.5 text-xs bg-white/80 dark:bg-black/30 border border-white/90 dark:border-white/15 rounded-2xl text-teal-950 dark:text-white placeholder:text-teal-900/80 dark:placeholder:text-slate-400 focus:outline-none focus:border-teal-700 dark:focus:border-teal-400"
               />
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
-                className="px-4 py-2.5 bg-[#0b2824] dark:bg-teal-600 text-white text-xs font-medium rounded-2xl hover:bg-[#123d37] dark:hover:bg-teal-500 disabled:opacity-50 flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="px-4 py-2.5 bg-[#0b2824] dark:bg-teal-700 text-white text-xs font-medium rounded-2xl hover:bg-[#123d37] dark:hover:bg-teal-800 disabled:opacity-50 flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <Send className="w-3.5 h-3.5" />
                 Ask

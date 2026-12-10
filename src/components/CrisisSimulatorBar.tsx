@@ -68,7 +68,7 @@ export const CrisisSimulatorBar: React.FC<CrisisSimulatorBarProps> = ({
               </span>
             )}
           </div>
-          <p className="text-xs text-teal-900/75 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-teal-900/80 dark:text-slate-400 mt-0.5">
             Toggle an emergency scenario, step time forward, or enter a local hospital note to watch forecasts update live.
           </p>
         </div>
@@ -80,7 +80,7 @@ export const CrisisSimulatorBar: React.FC<CrisisSimulatorBarProps> = ({
               disabled={advancingDay}
               onClick={onAdvanceDay}
               title="Advance simulation clock by 1 day and deduct daily hospital consumption"
-              className="px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 bg-[#0b2824] dark:bg-teal-600 text-white hover:bg-[#123d37] dark:hover:bg-teal-500 disabled:opacity-50 cursor-pointer"
+              className="px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 bg-[#0b2824] dark:bg-teal-700 text-white hover:bg-[#123d37] dark:hover:bg-teal-800 disabled:opacity-50 cursor-pointer"
             >
               <FastForward className="w-3.5 h-3.5" />
               {advancingDay ? 'Advancing...' : '+1 Day'}
@@ -131,12 +131,12 @@ export const CrisisSimulatorBar: React.FC<CrisisSimulatorBarProps> = ({
             onChange={(e) => setNoteInput(e.target.value)}
             aria-label="Add a clinical or operational advisory note"
             placeholder="Add hospital context (e.g., Monsoon dengue spike at Apollo Jubilee Hills; Dolo 650 vendor closed 3 days)"
-            className="flex-1 min-w-0 px-4 py-2.5 text-xs bg-white/70 dark:bg-black/25 border border-white/80 dark:border-white/15 rounded-2xl text-teal-950 dark:text-slate-100 placeholder:text-teal-900/50 dark:placeholder:text-slate-400 focus:outline-none focus:border-teal-700 dark:focus:border-teal-400"
+            className="flex-1 min-w-0 px-4 py-2.5 text-xs bg-white/70 dark:bg-black/25 border border-white/80 dark:border-white/15 rounded-2xl text-teal-950 dark:text-slate-100 placeholder:text-teal-900/80 dark:placeholder:text-slate-400 focus:outline-none focus:border-teal-700 dark:focus:border-teal-400"
           />
           <button
             type="submit"
             disabled={injectingSignal}
-            className="px-4 py-2.5 bg-[#0b2824] dark:bg-teal-600 text-white text-xs font-medium rounded-2xl hover:bg-[#123d37] dark:hover:bg-teal-500 disabled:opacity-50 flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="px-4 py-2.5 bg-[#0b2824] dark:bg-teal-700 text-white text-xs font-medium rounded-2xl hover:bg-[#123d37] dark:hover:bg-teal-800 disabled:opacity-50 flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <Sparkles className="w-3.5 h-3.5" />
             {injectingSignal ? 'Applying...' : 'Apply AI Signal'}
@@ -153,7 +153,7 @@ export const CrisisSimulatorBar: React.FC<CrisisSimulatorBarProps> = ({
                 className={`px-3 py-1.5 rounded-full text-[11px] font-medium border transition-colors whitespace-nowrap shrink-0 ${
                   sig.active
                     ? 'bg-teal-900/10 dark:bg-teal-500/20 border-teal-800/20 dark:border-teal-400/30 text-teal-950 dark:text-teal-200'
-                    : 'bg-white/40 dark:bg-white/5 border-white/60 dark:border-white/10 text-teal-900/50 dark:text-slate-400'
+                    : 'bg-white/40 dark:bg-white/5 border-white/60 dark:border-white/10 text-teal-900/80 dark:text-slate-400'
                 }`}
               >
                 {sig.title} (×{sig.demandMultiplier.toFixed(1)})

@@ -2,6 +2,9 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { AnimatePresence, motion } from 'motion/react';
 import { Play } from 'lucide-react';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { COACH_STEPS } from './tourSteps';
+import { CalloutArrow } from './tour/CalloutArrow';
+import { CALLOUT_WIDTH, computeCalloutPosition } from './tour/calloutPosition';
 
 interface GuidedTourModalProps {
   open: boolean;
@@ -10,91 +13,12 @@ interface GuidedTourModalProps {
   onStartLiveDemo: () => void;
 }
 
-type PlacementSide = 'right' | 'left' | 'bottom' | 'top';
-
-interface CoachStep {
-  targetId: string;
-  title: string;
-  description: string;
-  preferredSide: PlacementSide;
-  padding?: number;
-  borderRadius?: number;
-}
-
-const COACH_STEPS: CoachStep[] = [
-  {
-    targetId: 'tour-my-area',
-    title: 'Pick Your Area',
-    description:
-      'Switch between Charminar, Jubilee Hills, or any Hyderabad zone to filter nearby hospitals.',
-    preferredSide: 'right',
-    padding: 6,
-    borderRadius: 16,
-  },
-  {
-    targetId: 'tour-kpis',
-    title: 'Live Stock Health',
-    description:
-      'Check total medicines tracked, 7-day stockout risks, expiring value in ₹, and active transfers.',
-    preferredSide: 'bottom',
-    padding: 8,
-    borderRadius: 24,
-  },
-  {
-    targetId: 'tour-forecast-chart',
-    title: 'Shortage Timeline',
-    description:
-      'Spot which essential medicines will run out first over the next 14 days.',
-    preferredSide: 'right',
-    padding: 6,
-    borderRadius: 24,
-  },
-  {
-    targetId: 'tour-network-map',
-    title: 'Local Hospital Map',
-    description:
-      'See nearby clinics by stock status and get instant turn-by-turn road directions.',
-    preferredSide: 'right',
-    padding: 6,
-    borderRadius: 24,
-  },
-  {
-    targetId: 'tour-recommendations',
-    title: 'Smart Action Plans',
-    description:
-      'Approve safe inter-hospital transfers or substitutions in one click before shelves run dry.',
-    preferredSide: 'left',
-    padding: 6,
-    borderRadius: 24,
-  },
-  {
-    targetId: 'tour-live-demo',
-    title: 'Run the Full Simulation',
-    description:
-      'Tap Run Live Demo to watch an automated dengue surge, map transfer, and stock rescue in action.',
-    preferredSide: 'top',
-    padding: 6,
-    borderRadius: 9999,
-  },
-];
-
 interface TargetRect {
   top: number;
   left: number;
   width: number;
   height: number;
 }
-
-interface CalloutPosition {
-  top: number;
-  left: number;
-  side: PlacementSide;
-  arrowOffset: number;
-}
-
-const CALLOUT_WIDTH = 290;
-const VIEWPORT_MARGIN = 12;
-const TARGET_GAP = 14;
 
 export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
   open,
@@ -203,71 +127,17 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
   const cutLeft = Math.max(4, targetRect.left - pad);
   const cutWidth = targetRect.width + pad * 2;
   const cutHeight = targetRect.height + pad * 2;
-  const cutRight = cutLeft + cutWidth;
-  const cutBottom = cutTop + cutHeight;
 
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1440;
   const vh = typeof window !== 'undefined' ? window.innerHeight : 900;
 
-  const computeCalloutPosition = (): CalloutPosition => {
-    const order: PlacementSide[] = (() => {
-      switch (step.preferredSide) {
-        case 'right':
-          return ['right', 'bottom', 'left', 'top'];
-        case 'left':
-          return ['left', 'bottom', 'right', 'top'];
-        case 'top':
-          return ['top', 'left', 'bottom', 'right'];
-        case 'bottom':
-        default:
-          return ['bottom', 'top', 'right', 'left'];
-      }
-    })();
-
-    const fitsSide = (side: PlacementSide): boolean => {
-      if (side === 'right') return cutRight + TARGET_GAP + CALLOUT_WIDTH + VIEWPORT_MARGIN <= vw;
-      if (side === 'left') return cutLeft - TARGET_GAP - CALLOUT_WIDTH - VIEWPORT_MARGIN >= 0;
-      if (side === 'bottom') return cutBottom + TARGET_GAP + calloutHeight + VIEWPORT_MARGIN <= vh;
-      return cutTop - TARGET_GAP - calloutHeight - VIEWPORT_MARGIN >= 0;
-    };
-
-    const chosenSide = order.find(fitsSide) ?? step.preferredSide;
-    const targetCenterX = cutLeft + cutWidth / 2;
-    const targetCenterY = cutTop + cutHeight / 2;
-
-    const clampLeft = (val: number) =>
-      Math.max(VIEWPORT_MARGIN, Math.min(vw - CALLOUT_WIDTH - VIEWPORT_MARGIN, val));
-    const clampTop = (val: number) =>
-      Math.max(VIEWPORT_MARGIN, Math.min(vh - calloutHeight - VIEWPORT_MARGIN, val));
-
-    if (chosenSide === 'right') {
-      const left = clampLeft(cutRight + TARGET_GAP);
-      const top = clampTop(targetCenterY - calloutHeight / 2);
-      const arrowOffset = Math.max(20, Math.min(calloutHeight - 20, targetCenterY - top));
-      return { top, left, side: 'right', arrowOffset };
-    }
-
-    if (chosenSide === 'left') {
-      const left = clampLeft(cutLeft - TARGET_GAP - CALLOUT_WIDTH);
-      const top = clampTop(targetCenterY - calloutHeight / 2);
-      const arrowOffset = Math.max(20, Math.min(calloutHeight - 20, targetCenterY - top));
-      return { top, left, side: 'left', arrowOffset };
-    }
-
-    if (chosenSide === 'top') {
-      const top = clampTop(cutTop - TARGET_GAP - calloutHeight);
-      const left = clampLeft(targetCenterX - CALLOUT_WIDTH / 2);
-      const arrowOffset = Math.max(20, Math.min(CALLOUT_WIDTH - 20, targetCenterX - left));
-      return { top, left, side: 'top', arrowOffset };
-    }
-
-    const top = clampTop(cutBottom + TARGET_GAP);
-    const left = clampLeft(targetCenterX - CALLOUT_WIDTH / 2);
-    const arrowOffset = Math.max(20, Math.min(CALLOUT_WIDTH - 20, targetCenterX - left));
-    return { top, left, side: 'bottom', arrowOffset };
-  };
-
-  const pos = computeCalloutPosition();
+  const pos = computeCalloutPosition(
+    step.preferredSide,
+    { top: cutTop, left: cutLeft, width: cutWidth, height: cutHeight },
+    vw,
+    vh,
+    calloutHeight
+  );
 
   const handleLaunchDemo = () => {
     setStepIdx(0);
@@ -334,34 +204,7 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
           className="bg-white/95 dark:bg-[#0d1f1d]/95 backdrop-blur-2xl border border-teal-500/35 dark:border-teal-400/35 shadow-[0_18px_48px_rgba(7,19,18,0.28)] dark:shadow-[0_20px_54px_rgba(0,0,0,0.65)] p-4 text-teal-950 dark:text-slate-100"
         >
 
-          {pos.side === 'bottom' && (
-            <span
-              aria-hidden="true"
-              style={{ left: pos.arrowOffset - 6 }}
-              className="absolute -top-[7px] w-3 h-3 rotate-45 bg-white/95 dark:bg-[#0d1f1d]/95 border-l border-t border-teal-500/35 dark:border-teal-400/35"
-            />
-          )}
-          {pos.side === 'top' && (
-            <span
-              aria-hidden="true"
-              style={{ left: pos.arrowOffset - 6 }}
-              className="absolute -bottom-[7px] w-3 h-3 rotate-45 bg-white/95 dark:bg-[#0d1f1d]/95 border-r border-b border-teal-500/35 dark:border-teal-400/35"
-            />
-          )}
-          {pos.side === 'right' && (
-            <span
-              aria-hidden="true"
-              style={{ top: pos.arrowOffset - 6 }}
-              className="absolute -left-[7px] w-3 h-3 rotate-45 bg-white/95 dark:bg-[#0d1f1d]/95 border-l border-b border-teal-500/35 dark:border-teal-400/35"
-            />
-          )}
-          {pos.side === 'left' && (
-            <span
-              aria-hidden="true"
-              style={{ top: pos.arrowOffset - 6 }}
-              className="absolute -right-[7px] w-3 h-3 rotate-45 bg-white/95 dark:bg-[#0d1f1d]/95 border-r border-t border-teal-500/35 dark:border-teal-400/35"
-            />
-          )}
+          <CalloutArrow pos={pos} />
 
           <h2 className="text-[15px] font-bold tracking-tight text-teal-950 dark:text-white font-display leading-snug">
             {step.title}
@@ -391,7 +234,7 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="text-xs font-medium text-teal-900/65 dark:text-slate-400 hover:text-teal-950 dark:hover:text-white transition-colors cursor-pointer"
+                className="text-xs font-medium text-teal-900/80 dark:text-slate-400 hover:text-teal-950 dark:hover:text-white transition-colors cursor-pointer"
               >
                 Skip
               </button>
@@ -400,7 +243,7 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
                 type="button"
                 data-autofocus
                 onClick={handleNextOrRun}
-                className="px-3.5 py-1.5 text-xs font-semibold rounded-full bg-[#0b2824] dark:bg-teal-600 hover:bg-[#123d37] dark:hover:bg-teal-500 text-white inline-flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer whitespace-nowrap"
+                className="px-3.5 py-1.5 text-xs font-semibold rounded-full bg-[#0b2824] dark:bg-teal-700 hover:bg-[#123d37] dark:hover:bg-teal-800 text-white inline-flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer whitespace-nowrap"
               >
                 {isLast ? (
                   <>

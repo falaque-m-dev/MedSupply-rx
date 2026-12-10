@@ -124,7 +124,7 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
           </span>
         </span>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-teal-900/70 dark:text-slate-300 shrink-0 transition-transform duration-200 ${
+          className={`w-3.5 h-3.5 text-teal-900/80 dark:text-slate-300 shrink-0 transition-transform duration-200 ${
             open ? 'rotate-180' : ''
           }`}
         />
@@ -161,7 +161,7 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
                       }}
                       className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-left text-[11.5px] transition-colors cursor-pointer ${
                         isSelected
-                          ? 'bg-[#0b2824] dark:bg-teal-600 text-white font-medium shadow-xs'
+                          ? 'bg-[#0b2824] dark:bg-teal-700 text-white font-medium shadow-xs'
                           : isHighlighted
                             ? 'bg-teal-950/[0.06] dark:bg-white/10 text-teal-950 dark:text-white'
                             : 'text-teal-950/90 dark:text-slate-200 hover:bg-teal-950/[0.06] dark:hover:bg-white/10'
@@ -174,7 +174,7 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
                             className={`text-[10px] truncate mt-0.5 ${
                               isSelected
                                 ? 'text-teal-100/85'
-                                : 'text-teal-900/60 dark:text-slate-400'
+                                : 'text-teal-900/80 dark:text-slate-400'
                             }`}
                           >
                             {opt.sublabel}

@@ -12,6 +12,7 @@ export const STATUS_META: Record<
     badgeBg: string;
     badgeText: string;
     pillStyle: string;
+    pillStyleDark: string;
   }
 > = {
   surplus: {
@@ -20,6 +21,7 @@ export const STATUS_META: Record<
     badgeBg: 'rgba(16, 185, 129, 0.14)',
     badgeText: 'text-emerald-700 dark:text-emerald-400',
     pillStyle: 'background:rgba(16,185,129,0.16);color:#047857;',
+    pillStyleDark: 'background:rgba(16,185,129,0.22);color:#6ee7b7;',
   },
   warning: {
     label: 'Low Stock',
@@ -27,6 +29,7 @@ export const STATUS_META: Record<
     badgeBg: 'rgba(245, 158, 11, 0.16)',
     badgeText: 'text-amber-700 dark:text-amber-400',
     pillStyle: 'background:rgba(245,158,11,0.18);color:#b45309;',
+    pillStyleDark: 'background:rgba(245,158,11,0.22);color:#fcd34d;',
   },
   critical: {
     label: 'Stockout Risk',
@@ -34,6 +37,7 @@ export const STATUS_META: Record<
     badgeBg: 'rgba(239, 68, 68, 0.15)',
     badgeText: 'text-rose-700 dark:text-rose-400',
     pillStyle: 'background:rgba(239,68,68,0.16);color:#b91c1c;',
+    pillStyleDark: 'background:rgba(239,68,68,0.22);color:#fca5a5;',
   },
 };
 

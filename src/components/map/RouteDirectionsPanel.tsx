@@ -37,7 +37,7 @@ export const RouteDirectionsPanel: React.FC<RouteDirectionsPanelProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             title="Open route in Google Maps"
-            className="px-2.5 py-1 rounded-lg bg-[#0b2824] dark:bg-teal-600 hover:bg-[#123d37] dark:hover:bg-teal-500 text-white text-[10.5px] font-medium inline-flex items-center gap-1 whitespace-nowrap transition-colors"
+            className="px-2.5 py-1 rounded-lg bg-[#0b2824] dark:bg-teal-700 hover:bg-[#123d37] dark:hover:bg-teal-800 text-white text-[10.5px] font-medium inline-flex items-center gap-1 whitespace-nowrap transition-colors"
           >
             <span>Google Maps</span>
             <ExternalLink className="w-3 h-3" />
@@ -46,7 +46,7 @@ export const RouteDirectionsPanel: React.FC<RouteDirectionsPanelProps> = ({
             type="button"
             aria-label="Close directions"
             onClick={onClose}
-            className="p-1 rounded-lg text-teal-900/60 dark:text-slate-400 hover:bg-teal-950/10 dark:hover:bg-white/10 shrink-0 cursor-pointer"
+            className="p-1 rounded-lg text-teal-900/80 dark:text-slate-400 hover:bg-teal-950/10 dark:hover:bg-white/10 shrink-0 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -89,7 +89,7 @@ export const RouteDirectionsPanel: React.FC<RouteDirectionsPanelProps> = ({
               </span>
               {step.instruction}
             </span>
-            <span className="font-mono text-[10px] tabular-nums text-teal-900/60 dark:text-slate-400 shrink-0">
+            <span className="font-mono text-[10px] tabular-nums text-teal-900/80 dark:text-slate-400 shrink-0">
               {step.distanceKm} km
             </span>
           </li>
