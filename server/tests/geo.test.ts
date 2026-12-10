@@ -13,7 +13,7 @@ import {
   SIMULATED_AREAS,
   buildGoogleMapsDirectionsUrl,
   buildGoogleMapsPinUrl,
-  computeHyderabadRoute,
+  computeRoute,
   computeRoadDistanceAndDrive,
   facilityMatchesSearch,
 } from '../../src/utils/geo.ts';
@@ -80,11 +80,11 @@ test('geo utilities: Google Maps directions & pin URLs use full verified facilit
   assert.ok(pinUrl.searchParams.get('query')?.includes(osmania.fullAddress!));
 });
 
-test('geo utilities: computeHyderabadRoute & facilityMatchesSearch resolve corridors and SKUs cleanly', () => {
+test('geo utilities: computeRoute & facilityMatchesSearch resolve corridors and SKUs cleanly', () => {
   const apollo = SEED_FACILITIES.find((f) => f.name.includes('Apollo'))!;
   const gandhi = SEED_FACILITIES.find((f) => f.name.includes('Gandhi'))!;
 
-  const route = computeHyderabadRoute({
+  const route = computeRoute({
     mode: 'transfer',
     title: 'Transfer Corridor',
     subtitle: 'Safe FEFO relay',

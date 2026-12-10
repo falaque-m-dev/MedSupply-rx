@@ -1,7 +1,7 @@
 import { MutableRefObject, useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
-import { Facility, ForecastResult, HyderabadZone } from '../../../shared/types';
-import { ComputedHyderabadRoute, SimulatedArea } from '../../utils/geo';
+import { Facility, ForecastResult, Zone } from '../../../shared/types';
+import { ComputedRoute, SimulatedArea } from '../../utils/geo';
 import { EnrichedFacility } from './facilityMapData';
 import { STATUS_META, TooltipDir, assignNonOverlappingDirections } from './mapConfig';
 
@@ -9,10 +9,10 @@ interface UseFacilityMarkersArgs {
   markersLayerRef: MutableRefObject<L.LayerGroup | null>;
   theme: 'light' | 'dark';
   zoneFacilities: EnrichedFacility[];
-  selectedZone: HyderabadZone | null;
+  selectedZone: Zone | null;
   selectedFacilityId: string | null;
   currentArea: SimulatedArea;
-  activeRoute: ComputedHyderabadRoute | null;
+  activeRoute: ComputedRoute | null;
   matchedByFacilityId: Map<string, { matchesQuery: boolean; matchedMeds: ForecastResult[] }>;
   onSelectFacility: (id: string | null) => void;
   onGetDirections: (facility: Facility) => void;

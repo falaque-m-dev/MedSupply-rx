@@ -1,8 +1,8 @@
 import React from 'react';
 import { MapPin, Navigation, Search, X } from 'lucide-react';
-import { Facility, HyderabadZone } from '../../../shared/types';
+import { Facility, Zone } from '../../../shared/types';
 import {
-  ComputedHyderabadRoute,
+  ComputedRoute,
   HYDERABAD_ZONES,
   SIMULATED_AREAS,
   SimulatedArea,
@@ -12,16 +12,16 @@ import { GlassSelect } from '../GlassSelect';
 interface MapHeaderControlsProps {
   facilities: Facility[];
   zoneFacilityCount: number;
-  selectedZone: HyderabadZone | null;
+  selectedZone: Zone | null;
   currentArea: SimulatedArea;
   searchQuery: string;
   selectedFacilityId: string | null;
-  activeRoute: ComputedHyderabadRoute | null;
+  activeRoute: ComputedRoute | null;
   onSelectFacility: (id: string | null) => void;
-  onSelectZone: (zone: HyderabadZone | null) => void;
+  onSelectZone: (zone: Zone | null) => void;
   onChangeArea: (areaId: string) => void;
   onChangeSearch: (query: string) => void;
-  onSetActiveRoute: (route: ComputedHyderabadRoute | null) => void;
+  onSetActiveRoute: (route: ComputedRoute | null) => void;
   onFitLocalZone: () => void;
 }
 
@@ -88,7 +88,7 @@ export const MapHeaderControls: React.FC<MapHeaderControlsProps> = ({
         <GlassSelect
           ariaLabel="Filter map by zone"
           value={selectedZone ?? ''}
-          onChange={(val) => onSelectZone((val || null) as HyderabadZone | null)}
+          onChange={(val) => onSelectZone((val || null) as Zone | null)}
           buttonClassName="py-1.5 text-[11px] rounded-lg"
           options={[
             {

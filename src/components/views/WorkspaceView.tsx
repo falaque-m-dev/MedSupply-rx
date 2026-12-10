@@ -1,5 +1,5 @@
 import React, { Suspense } from 'react';
-import { ExecutionPacket, HyderabadZone, NetworkSnapshot } from '../../../shared/types';
+import { ExecutionPacket, Zone, NetworkSnapshot } from '../../../shared/types';
 import {
   AgentDecisionQueue,
   ExecutionPacketsView,
@@ -15,7 +15,7 @@ interface WorkspaceViewProps {
   activeTab: Exclude<NavTab, 'dashboard'>;
   snapshot: NetworkSnapshot;
   selectedFacilityId: string | null;
-  selectedZone: HyderabadZone | null;
+  selectedZone: Zone | null;
   allowedFacilityIds: Set<string> | null;
   onSelectZone: LedgerProps['onSelectZone'];
   onVerifyBatch: LedgerProps['onVerifyBatch'];

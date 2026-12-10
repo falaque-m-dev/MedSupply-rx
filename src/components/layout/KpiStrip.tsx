@@ -1,12 +1,12 @@
 import React from 'react';
 import { AlertTriangle, ArrowLeftRight, Clock, Pill } from 'lucide-react';
-import { HyderabadZone, NetworkSnapshot } from '../../../shared/types';
+import { Zone, NetworkSnapshot } from '../../../shared/types';
 import { useLanguage } from '../../hooks/useLanguage';
 import { NavTab } from '../../hooks/useLiveDemo';
 
 interface KpiStripProps {
   snapshot: NetworkSnapshot;
-  selectedZone: HyderabadZone | null;
+  selectedZone: Zone | null;
   totalTracked: number;
   atRiskCount: number;
   expiringSoonCount: number;

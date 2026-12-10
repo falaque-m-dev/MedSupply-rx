@@ -4,11 +4,11 @@ import {
   DecisionProposal,
   Facility,
   ForecastResult,
-  HyderabadZone,
+  Zone,
   RouteEdge,
 } from '../../shared/types';
 import {
-  ComputedHyderabadRoute,
+  ComputedRoute,
   SimulatedArea,
   facilityMatchesSearch,
   getMatchingMedicinesForFacility,
@@ -33,16 +33,16 @@ interface FacilityOverviewCardProps {
   forecasts: ForecastResult[];
   proposals: DecisionProposal[];
   selectedFacilityId: string | null;
-  selectedZone: HyderabadZone | null;
+  selectedZone: Zone | null;
   currentArea: SimulatedArea;
   searchQuery: string;
   theme: 'light' | 'dark';
-  activeRoute: ComputedHyderabadRoute | null;
+  activeRoute: ComputedRoute | null;
   onSelectFacility: (id: string | null) => void;
-  onSelectZone: (zone: HyderabadZone | null) => void;
+  onSelectZone: (zone: Zone | null) => void;
   onChangeArea: (areaId: string) => void;
   onChangeSearch: (query: string) => void;
-  onSetActiveRoute: (route: ComputedHyderabadRoute | null) => void;
+  onSetActiveRoute: (route: ComputedRoute | null) => void;
   onReviewProposal?: (proposalId: string) => void;
   onViewTransferRoute?: (proposal: DecisionProposal) => void;
 }

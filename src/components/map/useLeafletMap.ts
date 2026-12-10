@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Facility, HyderabadZone, RouteEdge } from '../../../shared/types';
-import { ComputedHyderabadRoute, SimulatedArea } from '../../utils/geo';
+import { Facility, Zone, RouteEdge } from '../../../shared/types';
+import { ComputedRoute, SimulatedArea } from '../../utils/geo';
 import { EnrichedFacility } from './facilityMapData';
 import { renderTilesForTheme } from './mapConfig';
 
@@ -13,8 +13,8 @@ interface UseLeafletMapArgs {
   zoneFacilities: EnrichedFacility[];
   zoneFacilityIds: Set<string>;
   activeTransferEdges: Set<string>;
-  activeRoute: ComputedHyderabadRoute | null;
-  selectedZone: HyderabadZone | null;
+  activeRoute: ComputedRoute | null;
+  selectedZone: Zone | null;
   currentArea: SimulatedArea;
 }
 

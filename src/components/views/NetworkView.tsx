@@ -1,6 +1,6 @@
 import React from 'react';
 import { Search, X } from 'lucide-react';
-import { Facility, ForecastResult, HyderabadZone } from '../../../shared/types';
+import { Facility, ForecastResult, Zone } from '../../../shared/types';
 import { useLanguage } from '../../hooks/useLanguage';
 import { CrisisSimulatorBar } from '../CrisisSimulatorBar';
 import { Card } from '../ui/card';
@@ -21,8 +21,8 @@ interface NetworkViewProps {
   onChangeSearch: (q: string) => void;
   selectedFacilityId: string | null;
   onSelectFacility: (id: string | null) => void;
-  selectedZone: HyderabadZone | null;
-  onSelectZone: (zone: HyderabadZone | null) => void;
+  selectedZone: Zone | null;
+  onSelectZone: (zone: Zone | null) => void;
   crisis: CrisisProps;
 }
 

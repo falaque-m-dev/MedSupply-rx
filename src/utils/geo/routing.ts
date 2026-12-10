@@ -6,7 +6,7 @@ import {
   resolveGoogleEndpoint,
 } from './distance';
 import {
-  ComputedHyderabadRoute,
+  ComputedRoute,
   getCorridorDef,
   RoadDirectionStep,
   RouteWaypoint,
@@ -38,7 +38,7 @@ interface OsrmResponse {
   }>;
 }
 
-export function computeHyderabadRoute(params: {
+export function computeRoute(params: {
   mode: 'directions' | 'transfer';
   title: string;
   subtitle: string;
@@ -46,7 +46,7 @@ export function computeHyderabadRoute(params: {
   destination: RouteWaypoint;
   intermediateStops?: RouteWaypoint[];
   proposalId?: string;
-}): ComputedHyderabadRoute {
+}): ComputedRoute {
   const {
     mode,
     title,
@@ -198,9 +198,9 @@ function formatOsrmInstruction(
   return `Turn ${turnDir} onto ${road}`;
 }
 
-export async function fetchOsrmHyderabadRoute(
-  baseRoute: ComputedHyderabadRoute
-): Promise<ComputedHyderabadRoute> {
+export async function fetchOsrmRoute(
+  baseRoute: ComputedRoute
+): Promise<ComputedRoute> {
   const waypoints = [
     baseRoute.origin,
     ...(baseRoute.intermediateStops ?? []),

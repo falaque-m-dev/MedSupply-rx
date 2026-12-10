@@ -1,5 +1,5 @@
 import React, { Suspense } from 'react';
-import { HyderabadZone, NetworkSnapshot } from '../../../shared/types';
+import { Zone, NetworkSnapshot } from '../../../shared/types';
 import { SimulatedArea } from '../../utils/geo';
 import { ForecastChartCard } from '../ForecastChartCard';
 import { RecommendationsCard } from '../RecommendationsCard';
@@ -12,7 +12,7 @@ type RecommendationProps = Props<typeof RecommendationsCard>;
 interface DashboardViewProps {
   snapshot: NetworkSnapshot;
   selectedFacilityId: string | null;
-  selectedZone: HyderabadZone | null;
+  selectedZone: Zone | null;
   currentArea: SimulatedArea;
   facilitySearch: string;
   theme: 'light' | 'dark';

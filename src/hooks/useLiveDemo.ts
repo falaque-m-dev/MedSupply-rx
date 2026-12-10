@@ -2,11 +2,11 @@ import { useCallback, useRef, useState } from 'react';
 import {
   DecisionProposal,
   ExecutionPacket,
-  HyderabadZone,
+  Zone,
   NetworkSnapshot,
 } from '../../shared/types';
 import { apiJson, apiSnapshot, getErrorMessage, jsonRequest } from '../utils/api';
-import { ComputedHyderabadRoute } from '../utils/geo';
+import { ComputedRoute } from '../utils/geo';
 
 export type NavTab =
   | 'dashboard'
@@ -32,11 +32,11 @@ interface UseLiveDemoParams {
   setSelectedProposal: (prop: DecisionProposal | null) => void;
   setActivePacket: (pkt: ExecutionPacket | null) => void;
   setActiveTab: (tab: NavTab) => void;
-  setSelectedZone: (zone: HyderabadZone | null) => void;
+  setSelectedZone: (zone: Zone | null) => void;
   setCurrentAreaId: (id: string) => void;
   setSelectedFacilityId: (id: string | null) => void;
   setFacilitySearch: (q: string) => void;
-  setActiveRoute: (route: ComputedHyderabadRoute | null) => void;
+  setActiveRoute: (route: ComputedRoute | null) => void;
   plotTransferRouteFromSnapshot: (
     snap: NetworkSnapshot,
     proposal: DecisionProposal

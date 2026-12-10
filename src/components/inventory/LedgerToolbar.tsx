@@ -1,11 +1,11 @@
 import React, { useRef, useState } from 'react';
 import { Download, Search, Upload, X } from 'lucide-react';
-import { Facility, HyderabadZone } from '../../../shared/types';
+import { Facility, Zone } from '../../../shared/types';
 import { downloadCsv, SAMPLE_CLINIC_CSV } from '../../utils/csv';
 import { GlassSelect } from '../GlassSelect';
 import { RiskFilter } from './filterForecasts';
 
-const HYDERABAD_ZONES: HyderabadZone[] = [
+const HYDERABAD_ZONES: Zone[] = [
   'Charminar & Old City',
   'Jubilee & Banjara Hills',
   'Secunderabad & Begumpet',
@@ -17,8 +17,8 @@ const HYDERABAD_ZONES: HyderabadZone[] = [
 interface LedgerToolbarProps {
   mode: 'inventory' | 'predictions';
   facilities: Facility[];
-  selectedZone: HyderabadZone | null;
-  onSelectZone?: (zone: HyderabadZone | null) => void;
+  selectedZone: Zone | null;
+  onSelectZone?: (zone: Zone | null) => void;
   search: string;
   onSearchChange: (value: string) => void;
   riskFilter: RiskFilter;
@@ -107,7 +107,7 @@ export const LedgerToolbar: React.FC<LedgerToolbarProps> = ({
                 ariaLabel="Filter by Hyderabad Zone"
                 value={selectedZone ?? ''}
                 onChange={(val) =>
-                  onSelectZone((val || null) as HyderabadZone | null)
+                  onSelectZone((val || null) as Zone | null)
                 }
                 buttonClassName="py-1.5 text-xs rounded-full"
                 options={[

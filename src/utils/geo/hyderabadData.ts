@@ -1,10 +1,10 @@
-import { HyderabadZone } from '../../../shared/types';
+import { Zone } from '../../../shared/types';
 
 export interface SimulatedArea {
   id: string;
   label: string;
   fullAddress: string;
-  zone: HyderabadZone;
+  zone: Zone;
   lat: number;
   lng: number;
 }
@@ -12,7 +12,7 @@ export interface SimulatedArea {
 export interface RouteWaypoint {
   label: string;
   fullAddress?: string;
-  zone: HyderabadZone;
+  zone: Zone;
   lat: number;
   lng: number;
 }
@@ -23,7 +23,7 @@ export interface RoadDirectionStep {
   distanceKm: number;
 }
 
-export interface ComputedHyderabadRoute {
+export interface ComputedRoute {
   mode: 'directions' | 'transfer';
   title: string;
   subtitle: string;
@@ -52,7 +52,7 @@ export interface CorridorDef {
   junctionLng: number;
 }
 
-export const HYDERABAD_ZONES: Array<{ value: HyderabadZone; label: string }> = [
+export const HYDERABAD_ZONES: Array<{ value: Zone; label: string }> = [
   { value: 'Charminar & Old City', label: 'Charminar & Old City' },
   { value: 'Jubilee & Banjara Hills', label: 'Jubilee & Banjara Hills' },
   { value: 'Secunderabad & Begumpet', label: 'Secunderabad' },
@@ -169,7 +169,7 @@ export const EXACT_GOOGLE_MAPS_HOSPITAL_QUERIES: Record<string, string> = {
   'Remedy Hospital': 'Remedy Hospital, KPHB Colony, Kukatpally, Hyderabad, Telangana',
 };
 
-const SAME_ZONE_CORRIDOR: Record<HyderabadZone, CorridorDef> = {
+const SAME_ZONE_CORRIDOR: Record<Zone, CorridorDef> = {
   'Charminar & Old City': {
     viaLabel: 'Pathergatti Rd & Inner Ring Rd',
     primaryArterial: 'Charminar Rd / Pathergatti Rd (NH 765)',
@@ -220,7 +220,7 @@ const SAME_ZONE_CORRIDOR: Record<HyderabadZone, CorridorDef> = {
   },
 };
 
-function zonePairKey(a: HyderabadZone, b: HyderabadZone): string {
+function zonePairKey(a: Zone, b: Zone): string {
   return [a, b].sort().join('||');
 }
 
@@ -347,7 +347,7 @@ const INTER_ZONE_CORRIDORS: Record<string, CorridorDef> = {
   },
 };
 
-export function getCorridorDef(fromZone: HyderabadZone, toZone: HyderabadZone): CorridorDef {
+export function getCorridorDef(fromZone: Zone, toZone: Zone): CorridorDef {
   if (fromZone === toZone) {
     return SAME_ZONE_CORRIDOR[fromZone];
   }

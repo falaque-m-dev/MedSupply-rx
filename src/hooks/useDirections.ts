@@ -1,23 +1,23 @@
 import { useRef } from 'react';
 import { Facility } from '../../shared/types';
 import {
-  ComputedHyderabadRoute,
+  ComputedRoute,
   SimulatedArea,
-  computeHyderabadRoute,
-  fetchOsrmHyderabadRoute,
+  computeRoute,
+  fetchOsrmRoute,
 } from '../utils/geo';
 
 export function useDirections(
   currentArea: SimulatedArea,
   onSelectFacility: (id: string | null) => void,
-  onSetActiveRoute: (route: ComputedHyderabadRoute | null) => void
+  onSetActiveRoute: (route: ComputedRoute | null) => void
 ) {
   const routeReqIdRef = useRef(0);
 
   const getDirections = (facility: Facility) => {
     onSelectFacility(facility.id);
     const reqId = ++routeReqIdRef.current;
-    const baseRoute = computeHyderabadRoute({
+    const baseRoute = computeRoute({
       mode: 'directions',
       title: `Directions to ${facility.name}`,
       subtitle: `From ${currentArea.label} · ${facility.city.replace(', Hyderabad', '')}`,
@@ -37,7 +37,7 @@ export function useDirections(
       },
     });
     onSetActiveRoute(baseRoute);
-    fetchOsrmHyderabadRoute(baseRoute).then((refined) => {
+    fetchOsrmRoute(baseRoute).then((refined) => {
       if (routeReqIdRef.current === reqId && refined.isLiveRoadRoute) {
         onSetActiveRoute(refined);
       }

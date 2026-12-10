@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Facility, ForecastResult, HyderabadZone, InventoryBatch } from '../../shared/types';
+import { Facility, ForecastResult, Zone, InventoryBatch } from '../../shared/types';
 import { downloadCsv, exportInventoryForecastsCsv } from '../utils/csv';
 import { ForecastTable } from './inventory/ForecastTable';
 import { LedgerToolbar } from './inventory/LedgerToolbar';
@@ -11,8 +11,8 @@ interface InventoryLedgerProps {
   forecasts: ForecastResult[];
   batches: InventoryBatch[];
   selectedFacilityId: string | null;
-  selectedZone?: HyderabadZone | null;
-  onSelectZone?: (zone: HyderabadZone | null) => void;
+  selectedZone?: Zone | null;
+  onSelectZone?: (zone: Zone | null) => void;
   allowedFacilityIds?: Set<string> | null;
   mode: 'inventory' | 'predictions';
   initialSearch?: string;

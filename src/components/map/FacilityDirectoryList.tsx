@@ -1,5 +1,5 @@
 import React from 'react';
-import { Facility, ForecastResult, HyderabadZone } from '../../../shared/types';
+import { Facility, ForecastResult, Zone } from '../../../shared/types';
 import { FacilityPinStatus } from './mapConfig';
 
 export interface DirectoryFacilityItem {
@@ -15,11 +15,11 @@ interface FacilityDirectoryListProps {
   matchingList: DirectoryFacilityItem[];
   totalFacilities: number;
   selectedFacilityId: string | null;
-  selectedZone: HyderabadZone | null;
+  selectedZone: Zone | null;
   searchQuery: string;
   onToggleFacilityZoom: (facility: Facility, currentlySelected: boolean) => void;
   onGetDirections: (facility: Facility) => void;
-  onSelectZone: (zone: HyderabadZone | null) => void;
+  onSelectZone: (zone: Zone | null) => void;
 }
 
 export const FacilityDirectoryList: React.FC<FacilityDirectoryListProps> = ({

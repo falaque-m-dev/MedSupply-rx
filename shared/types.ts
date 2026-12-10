@@ -22,13 +22,30 @@ export const PRIORITY_MED_SKUS = [
   'MED-CETZ',
 ] as const;
 
-export type HyderabadZone =
-  | 'Charminar & Old City'
-  | 'Jubilee & Banjara Hills'
-  | 'Secunderabad & Begumpet'
-  | 'Somajiguda & Ameerpet'
-  | 'Gachibowli & HITEC City'
-  | 'Balanagar & Kukatpally';
+export type Zone = string;
+
+export type CityId = 'hyderabad' | 'delhi' | 'mumbai' | 'bengaluru';
+
+export interface CityArea {
+  id: string;
+  label: string;
+  fullAddress: string;
+  zone: Zone;
+  lat: number;
+  lng: number;
+}
+
+export interface CityInfo {
+  id: CityId;
+  name: string;
+  state: string;
+  center: { lat: number; lng: number };
+  zoom: number;
+  zones: Array<{ value: Zone; label: string }>;
+  areas: CityArea[];
+  defaultAreaId: string;
+  facilityCount: number;
+}
 
 export interface Facility {
   id: string;
@@ -36,7 +53,7 @@ export interface Facility {
   name: string;
   city: string;
   fullAddress: string;
-  zone: HyderabadZone;
+  zone: Zone;
   lat: number;
   lng: number;
   type: FacilityType;
@@ -283,6 +300,7 @@ export interface AuditEvent {
 }
 
 export interface NetworkSnapshot {
+  city: CityInfo;
   currentSimDate: string;
   currencySymbol: string;
   facilities: Facility[];

@@ -1,4 +1,4 @@
-import { DecisionProposal, Facility, ForecastResult, HyderabadZone } from '../../../shared/types';
+import { DecisionProposal, Facility, ForecastResult, Zone } from '../../../shared/types';
 import { SimulatedArea, computeRoadDistanceAndDrive } from '../../utils/geo';
 import { FacilityPinStatus } from './mapConfig';
 
@@ -52,7 +52,7 @@ export interface IncomingTransfer {
 
 export function findIncomingCrossZoneTransfers(
   proposals: DecisionProposal[],
-  selectedZone: HyderabadZone | null,
+  selectedZone: Zone | null,
   facilityById: Map<string, Facility>
 ): IncomingTransfer[] {
   if (!selectedZone) return [];

@@ -1,10 +1,10 @@
 import { Dispatch, SetStateAction, useCallback, useRef, useState } from 'react';
-import { DecisionProposal, HyderabadZone, NetworkSnapshot } from '../../shared/types';
+import { DecisionProposal, Zone, NetworkSnapshot } from '../../shared/types';
 import {
-  ComputedHyderabadRoute,
+  ComputedRoute,
   SIMULATED_AREAS,
-  computeHyderabadRoute,
-  fetchOsrmHyderabadRoute,
+  computeRoute,
+  fetchOsrmRoute,
 } from '../utils/geo';
 import type { NavTab } from './useLiveDemo';
 
@@ -20,12 +20,12 @@ export function useMapNavigation({
   setActiveTab,
 }: UseMapNavigationArgs) {
   const [selectedFacilityId, setSelectedFacilityId] = useState<string | null>(null);
-  const [selectedZone, setSelectedZone] = useState<HyderabadZone | null>(
+  const [selectedZone, setSelectedZone] = useState<Zone | null>(
     'Charminar & Old City'
   );
   const [currentAreaId, setCurrentAreaId] = useState<string>('charminar');
   const [facilitySearch, setFacilitySearch] = useState('');
-  const [activeRoute, setActiveRoute] = useState<ComputedHyderabadRoute | null>(null);
+  const [activeRoute, setActiveRoute] = useState<ComputedRoute | null>(null);
 
   const routeSeqRef = useRef(0);
 
@@ -61,7 +61,7 @@ export function useMapNavigation({
         transferOpt?.legs?.reduce((s, l) => s + l.quantity, 0) ?? leg.quantity;
 
       const seq = ++routeSeqRef.current;
-      const computed = computeHyderabadRoute({
+      const computed = computeRoute({
         mode: 'transfer',
         title: `Transfer: ${fromFac.name} → ${targetFac.name}`,
         subtitle: `Move ${totalQty}u of ${proposal.medicineName} (Cold-chain courier)`,
@@ -88,7 +88,7 @@ export function useMapNavigation({
       setSelectedZone(targetFac.zone);
       setSelectedFacilityId(targetFac.id);
       setActiveRoute(computed);
-      fetchOsrmHyderabadRoute(computed).then((refined) => {
+      fetchOsrmRoute(computed).then((refined) => {
         if (routeSeqRef.current === seq && refined.isLiveRoadRoute) {
           setActiveRoute(refined);
         }
@@ -98,7 +98,7 @@ export function useMapNavigation({
   );
 
   const handleSelectZone = useCallback(
-    (zone: HyderabadZone | null) => {
+    (zone: Zone | null) => {
       setSelectedZone(zone);
       if (zone) {
         const curr = SIMULATED_AREAS.find((a) => a.id === currentAreaId);
@@ -140,7 +140,7 @@ export function useMapNavigation({
           activeRoute.destination.zone === nextArea.zone
         ) {
           const seq = ++routeSeqRef.current;
-          const base = computeHyderabadRoute({
+          const base = computeRoute({
             mode: 'directions',
             title: activeRoute.title,
             subtitle: `From ${nextArea.label} · ${activeRoute.destination.zone.split(' & ')[0]}`,
@@ -154,7 +154,7 @@ export function useMapNavigation({
             destination: activeRoute.destination,
           });
           setActiveRoute(base);
-          fetchOsrmHyderabadRoute(base).then((refined) => {
+          fetchOsrmRoute(base).then((refined) => {
             if (routeSeqRef.current === seq && refined.isLiveRoadRoute) {
               setActiveRoute(refined);
             }

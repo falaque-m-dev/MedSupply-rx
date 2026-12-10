@@ -1,13 +1,13 @@
 import React from 'react';
 import { Compass, MapPin, Moon, Sparkles, Sun } from 'lucide-react';
-import { HyderabadZone, NetworkSnapshot } from '../../../shared/types';
+import { Zone, NetworkSnapshot } from '../../../shared/types';
 import { useLanguage } from '../../hooks/useLanguage';
 import { Button } from '../ui/button';
 import { AreaSelect } from './AreaSelect';
 import { PreferencesMenu } from './PreferencesMenu';
 
 interface AppHeaderProps {
-  selectedZone: HyderabadZone | null;
+  selectedZone: Zone | null;
   selectedFacilityId: string | null;
   snapshot: NetworkSnapshot | null;
   theme: 'light' | 'dark';

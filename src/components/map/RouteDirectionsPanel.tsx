@@ -1,9 +1,9 @@
 import React from 'react';
 import { CheckCircle2, ExternalLink, Route as RouteIcon, X } from 'lucide-react';
-import { ComputedHyderabadRoute } from '../../utils/geo';
+import { ComputedRoute } from '../../utils/geo';
 
 interface RouteDirectionsPanelProps {
-  activeRoute: ComputedHyderabadRoute;
+  activeRoute: ComputedRoute;
   onClose: () => void;
   onReviewProposal?: (proposalId: string) => void;
 }
