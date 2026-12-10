@@ -2,6 +2,7 @@ import React from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { NavTab } from '../../hooks/useLiveDemo';
 import { cn } from '@/lib/utils';
+import { AreaSelect } from './AreaSelect';
 import { NAV_GROUPS, groupOf } from './navGroups';
 
 interface NavProps {
@@ -9,7 +10,12 @@ interface NavProps {
   onSelectTab: (tab: NavTab) => void;
 }
 
-export const AppSidebar: React.FC<NavProps> = ({ activeTab, onSelectTab }) => {
+interface SidebarProps extends NavProps {
+  areaId: string;
+  onChangeArea: (areaId: string) => void;
+}
+
+export const AppSidebar: React.FC<SidebarProps> = ({ activeTab, onSelectTab, areaId, onChangeArea }) => {
   const { t } = useLanguage();
   const current = groupOf(activeTab).id;
   return (
@@ -46,6 +52,13 @@ export const AppSidebar: React.FC<NavProps> = ({ activeTab, onSelectTab }) => {
             </button>
           ))}
         </nav>
+
+        <div className="space-y-1.5 border-t border-border pt-4">
+          <div className="px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            {t('network')}
+          </div>
+          <AreaSelect areaId={areaId} onChangeArea={onChangeArea} />
+        </div>
       </div>
 
       <div className="border-t border-border pt-4">

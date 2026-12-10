@@ -24,6 +24,8 @@ describe('AppHeader, AppSidebar and KpiStrip', () => {
         onOpenTour={onOpenTour}
         onToggleTheme={onToggleTheme}
         onOpenCopilot={onOpenCopilot}
+        areaId="charminar"
+        onChangeArea={() => {}}
       />
     );
 
@@ -40,7 +42,7 @@ describe('AppHeader, AppSidebar and KpiStrip', () => {
   it('sidebar switches tabs and marks the current one', async () => {
     const user = userEvent.setup();
     const onSelectTab = vi.fn();
-    render(<AppSidebar activeTab="inventory" onSelectTab={onSelectTab} />);
+    render(<AppSidebar activeTab="inventory" onSelectTab={onSelectTab} areaId="charminar" onChangeArea={() => {}} />);
     expect(screen.getByRole('button', { name: 'Stock' })).toHaveAttribute('aria-current', 'page');
     await user.click(screen.getByRole('button', { name: 'AI Recommendations' }));
     expect(onSelectTab).toHaveBeenCalledWith('redistribution');

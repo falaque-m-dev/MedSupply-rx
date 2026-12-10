@@ -291,8 +291,9 @@ The script enables the required APIs, builds the `Dockerfile` with Cloud Build, 
 | `GEMINI_API_KEY` | No | Empty | Enables live Gemini parsing, explanations, and copilot Q&A when present |
 | `GEMINI_BASE_URL` | No | Empty | Route Gemini calls through a custom endpoint or gateway in your own Google Cloud project |
 | `GOOGLE_GENAI_USE_VERTEXAI` | No | `false` | `true` uses Gemini on Vertex AI with the service account (no API key) when `GEMINI_API_KEY` is empty |
-| `GOOGLE_CLOUD_PROJECT` / `GOOGLE_CLOUD_LOCATION` | With Vertex AI | Empty / `us-central1` | Project and region used for Vertex AI |
-| `GEMINI_MODEL` | No | `gemini-4-hydrogen` | Target Gemini model ID; override for any model supported by your key (such as `gemini-2.5-flash`) |
+| `GOOGLE_CLOUD_PROJECT` / `GOOGLE_CLOUD_LOCATION` | With Vertex AI | Empty / `global` | Project and region used for Vertex AI |
+| `GEMINI_MODEL` | No | `gemini-3.5-flash` | Target Gemini model ID; override for any model supported by your key (such as `gemini-2.5-flash`) |
+| `GEMINI_FALLBACK_MODEL` | No | `gemini-3.5-flash-lite` | Tried automatically if the primary model errors or is overloaded; if both fail the deterministic rule-based answer is returned |
 | `TRUST_PROXY` | No | `false` | Set `true` behind reverse proxies (Nginx, Caddy, Cloud Run) so rate limiting reads `X-Forwarded-For` |
 | `APPROVER_NAME` | No | `Dr. Elena Vance, PharmD` | Display name recorded on approved actions (there are no user accounts) |
 | `FORCE_HTTPS` | No | `false` | Set `true` only behind HTTPS/TLS termination so CSP emits `upgrade-insecure-requests` |

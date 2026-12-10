@@ -3,6 +3,7 @@ import { Compass, MapPin, Moon, Sparkles, Sun } from 'lucide-react';
 import { HyderabadZone, NetworkSnapshot } from '../../../shared/types';
 import { useLanguage } from '../../hooks/useLanguage';
 import { Button } from '../ui/button';
+import { AreaSelect } from './AreaSelect';
 import { PreferencesMenu } from './PreferencesMenu';
 
 interface AppHeaderProps {
@@ -13,6 +14,8 @@ interface AppHeaderProps {
   onOpenTour: () => void;
   onToggleTheme: () => void;
   onOpenCopilot: () => void;
+  areaId: string;
+  onChangeArea: (areaId: string) => void;
 }
 
 export const AppHeader: React.FC<AppHeaderProps> = ({
@@ -23,6 +26,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onOpenTour,
   onToggleTheme,
   onOpenCopilot,
+  areaId,
+  onChangeArea,
 }) => {
   const { t } = useLanguage();
   const facilityName = selectedFacilityId
@@ -40,6 +45,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         <span className="font-display text-base font-bold text-foreground">MedSupply</span>
       </div>
 
+      <AreaSelect areaId={areaId} onChangeArea={onChangeArea} className="ms-auto w-44 sm:w-56 lg:hidden" />
+
       <div className="hidden min-w-0 items-center gap-1.5 text-sm text-muted-foreground lg:flex">
         <MapPin className="size-4 shrink-0" aria-hidden="true" />
         <span className="truncate">
@@ -48,7 +55,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         </span>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex basis-full items-center justify-end gap-2 sm:basis-auto">
         <PreferencesMenu />
         <Button variant="outline" size="sm" onClick={onOpenTour} aria-label={t('guide')}>
           <Compass aria-hidden="true" />

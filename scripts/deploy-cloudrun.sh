@@ -9,7 +9,7 @@ SECRET="${GEMINI_SECRET:-gemini-api-key}"
 gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com \
   secretmanager.googleapis.com aiplatform.googleapis.com --project "$PROJECT_ID"
 
-ENV_VARS="NODE_ENV=production,TRUST_PROXY=true,FORCE_HTTPS=true,GOOGLE_CLOUD_PROJECT=$PROJECT_ID,GOOGLE_CLOUD_LOCATION=$REGION"
+ENV_VARS="NODE_ENV=production,TRUST_PROXY=true,FORCE_HTTPS=true,GOOGLE_CLOUD_PROJECT=$PROJECT_ID,GOOGLE_CLOUD_LOCATION=${AI_LOCATION:-global}"
 ARGS=(--project "$PROJECT_ID" --region "$REGION" --source . --allow-unauthenticated
   --max-instances 1 --memory 512Mi --cpu 1 --port 8080)
 

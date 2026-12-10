@@ -113,10 +113,11 @@ describe('explain and copilot use the response cache; failures are not cached', 
   });
 
   it('does not cache the deterministic fallback after an upstream error', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
     generateContent.mockRejectedValue(new Error('upstream down'));
     const q = 'Error path question ' + Math.random();
     await askSupplyCopilot(q, snapshot);
     await askSupplyCopilot(q, snapshot);
-    expect(generateContent).toHaveBeenCalledTimes(2);
+    expect(generateContent).toHaveBeenCalledTimes(4);
   });
 });

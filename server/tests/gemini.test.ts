@@ -17,8 +17,8 @@ test('Gemini model resolves from env with a valid live default', () => {
   assert.equal(resolveGeminiModel(), 'gemini-test-model');
 
   delete process.env.GEMINI_MODEL;
-  assert.equal(resolveGeminiModel(), 'gemini-4-hydrogen');
+  assert.equal(resolveGeminiModel(), 'gemini-3.5-flash');
 
   process.env.GEMINI_MODEL = '   ';
-  assert.equal(resolveGeminiModel(), 'gemini-4-hydrogen');
+  assert.equal(resolveGeminiModel(), 'gemini-3.5-flash');
 });

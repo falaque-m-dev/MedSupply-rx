@@ -115,7 +115,7 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
         aria-controls={listboxId}
         onClick={() => setOpen((prev) => !prev)}
         onKeyDown={handleTriggerKeyDown}
-        className={`w-full flex items-center justify-between gap-2.5 pl-3 pr-4 py-2 text-[11.5px] font-medium rounded-lg bg-white dark:bg-black/30 hover:bg-white dark:hover:bg-black/45 border border-white/85 dark:border-white/15 text-teal-950 dark:text-slate-100 shadow-xs transition-all cursor-pointer focus:outline-none focus:border-teal-700 dark:focus:border-teal-400 focus:ring-2 focus:ring-teal-700/15 dark:focus:ring-teal-400/20 ${buttonClassName}`}
+        className={`w-full flex items-center justify-between gap-2.5 pl-3 pr-4 py-2 text-[11.5px] font-medium rounded-lg bg-white dark:bg-black/30 hover:bg-white dark:hover:bg-black/45 border border-slate-300 dark:border-white/25 hover:border-teal-700 dark:hover:border-teal-400 text-teal-950 dark:text-slate-100 shadow-sm transition-all cursor-pointer focus:outline-none focus:border-teal-700 dark:focus:border-teal-400 focus:ring-2 focus:ring-teal-700/15 dark:focus:ring-teal-400/20 ${buttonClassName}`}
       >
         <span className="flex items-center gap-2 min-w-0 flex-1 text-left">
           {icon && <span className="shrink-0 flex items-center">{icon}</span>}
@@ -137,7 +137,7 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-            className={`absolute z-50 mt-1.5 left-0 right-0 w-full rounded-lg p-1.5 bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/15 shadow-sm dark:shadow-sm ${align === 'right' ? 'origin-top-right' : 'origin-top-left'} ${menuClassName}`}
+            className={`absolute z-50 mt-1.5 left-0 right-0 w-full rounded-lg p-1.5 bg-white dark:bg-slate-900  border border-slate-300 dark:border-white/25 shadow-lg ${align === 'right' ? 'origin-top-right' : 'origin-top-left'} ${menuClassName}`}
           >
             <ul
               id={listboxId}

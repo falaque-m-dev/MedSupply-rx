@@ -126,7 +126,12 @@ export default function App() {
       >
         Skip to main content
       </a>
-      <AppSidebar activeTab={activeTab} onSelectTab={setActiveTab} />
+      <AppSidebar
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        areaId={currentArea.id}
+        onChangeArea={handleChangeArea}
+      />
       <div className="flex min-w-0 flex-1 flex-col">
       <AppHeader
         selectedZone={selectedZone}
@@ -139,6 +144,8 @@ export default function App() {
         }}
         onToggleTheme={toggleTheme}
         onOpenCopilot={() => setCopilotOpen(true)}
+        areaId={currentArea.id}
+        onChangeArea={handleChangeArea}
       />
         <main
           id="main-content"
@@ -193,8 +200,6 @@ export default function App() {
                 <NetworkView
                   totalFacilities={snapshot.facilities.length}
                   sidebarFacilities={sidebarFacilities}
-                  currentArea={currentArea}
-                  onChangeArea={handleChangeArea}
                   facilitySearch={facilitySearch}
                   onChangeSearch={setFacilitySearch}
                   selectedFacilityId={selectedFacilityId}

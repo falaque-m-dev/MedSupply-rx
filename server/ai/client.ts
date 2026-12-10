@@ -1,10 +1,21 @@
-import { GoogleGenAI } from '@google/genai';
+import {
+  GoogleGenAI,
+  ThinkingLevel,
+  type GenerateContentConfig,
+  type GenerateContentParameters,
+} from '@google/genai';
 
-const DEFAULT_GEMINI_MODEL = 'gemini-4-hydrogen';
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash';
+const DEFAULT_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 
 export function resolveGeminiModel(): string {
   const configured = process.env.GEMINI_MODEL?.trim();
   return configured && configured.length > 0 ? configured : DEFAULT_GEMINI_MODEL;
+}
+
+export function resolveFallbackModel(): string {
+  const configured = process.env.GEMINI_FALLBACK_MODEL?.trim();
+  return configured && configured.length > 0 ? configured : DEFAULT_FALLBACK_MODEL;
 }
 
 export function getGeminiClient(): GoogleGenAI | null {
@@ -25,7 +36,7 @@ export function getGeminiClient(): GoogleGenAI | null {
     return new GoogleGenAI({
       vertexai: true,
       project,
-      location: process.env.GOOGLE_CLOUD_LOCATION?.trim() || 'us-central1',
+      location: process.env.GOOGLE_CLOUD_LOCATION?.trim() || 'global',
       httpOptions,
     });
   }
@@ -67,4 +78,33 @@ export function cleanMultilineText(value: unknown, fallback: string, maxLength: 
     .trim()
     .slice(0, maxLength);
   return cleaned || fallback;
+}
+
+export interface FastRequest {
+  contents: GenerateContentParameters['contents'];
+  config: GenerateContentConfig;
+  thinking?: ThinkingLevel;
+}
+
+export async function generateFast(ai: GoogleGenAI, req: FastRequest) {
+  const models = [...new Set([resolveGeminiModel(), resolveFallbackModel()])];
+  let lastError: unknown;
+  for (const model of models) {
+    try {
+      return await ai.models.generateContent({
+        model,
+        contents: req.contents,
+        config: {
+          temperature: 0.2,
+          thinkingConfig: { thinkingLevel: req.thinking ?? ThinkingLevel.MINIMAL },
+          ...req.config,
+        },
+      });
+    } catch (err) {
+      lastError = err;
+      const status = (err as { status?: number })?.status ?? 'error';
+      console.warn(`[ai] ${model} failed (${status}); ${model === models[models.length - 1] ? 'using rule-based fallback' : 'trying fallback model'}`);
+    }
+  }
+  throw lastError;
 }

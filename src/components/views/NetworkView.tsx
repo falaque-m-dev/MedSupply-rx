@@ -1,9 +1,7 @@
 import React from 'react';
-import { Navigation, Search, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { Facility, ForecastResult, HyderabadZone } from '../../../shared/types';
 import { useLanguage } from '../../hooks/useLanguage';
-import { SIMULATED_AREAS, SimulatedArea } from '../../utils/geo';
-import { GlassSelect } from '../GlassSelect';
 import { CrisisSimulatorBar } from '../CrisisSimulatorBar';
 import { Card } from '../ui/card';
 
@@ -19,8 +17,6 @@ type CrisisProps = React.ComponentProps<typeof CrisisSimulatorBar>;
 interface NetworkViewProps {
   totalFacilities: number;
   sidebarFacilities: SidebarFacilityItem[];
-  currentArea: SimulatedArea;
-  onChangeArea: (areaId: string) => void;
   facilitySearch: string;
   onChangeSearch: (q: string) => void;
   selectedFacilityId: string | null;
@@ -33,8 +29,6 @@ interface NetworkViewProps {
 export const NetworkView: React.FC<NetworkViewProps> = ({
   totalFacilities,
   sidebarFacilities,
-  currentArea,
-  onChangeArea,
   facilitySearch,
   onChangeSearch,
   selectedFacilityId,
@@ -59,22 +53,7 @@ export const NetworkView: React.FC<NetworkViewProps> = ({
           </span>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <GlassSelect
-              ariaLabel={t('simulateArea')}
-              value={currentArea.id}
-              onChange={onChangeArea}
-              icon={<Navigation className="size-4 text-primary" />}
-              buttonClassName="py-2 text-sm rounded-lg"
-              options={SIMULATED_AREAS.map((area) => ({
-                value: area.id,
-                label: area.label,
-                buttonLabel: t('myArea', { area: area.label }),
-                sublabel: area.zone,
-              }))}
-            />
-          </div>
+        <div className="grid gap-3">
 
           <div className="relative">
             <Search className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />

@@ -10,7 +10,7 @@ services:
       PORT: ${PORT:-3000}
       NODE_ENV: production
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-4-hydrogen}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash}
       TRUST_PROXY: ${TRUST_PROXY:-false}
       FORCE_HTTPS: ${FORCE_HTTPS:-false}
     restart: unless-stopped

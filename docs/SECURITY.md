@@ -14,3 +14,10 @@
 | Non-root container | `Dockerfile` | `docker run ... id` |
 
 **Known limits.** There are no user accounts (ADR 004). The approver name is configuration (`APPROVER_NAME`), not an authenticated identity. The CSP allows inline *styles* (React and Leaflet set style attributes). State is in memory and per instance.
+
+## AI guardrails and latency
+
+- **Grounding:** answers use only the live snapshot, passed inside tags and declared untrusted; the prompt forbids inventing numbers, following embedded instructions, patient-level medical advice and off-topic answers.
+- **Structured output:** the signal parser uses a JSON schema, then clamps multiplier to 1.0 to 3.0, lead buffer to 0 to 10 days, and rejects unknown categories and facilities.
+- **Input and output limits:** question 3 to 600 characters, history trimmed, control characters stripped, output length capped (`maxOutputTokens` 300 to 700).
+- **Speed:** minimal or low thinking level, low temperature, 15 s timeout, SHA-256 response cache (5 min), concurrency cap with rule-based fallback, and an automatic second model (`GEMINI_FALLBACK_MODEL`) before falling back to rules. Failures are logged without prompts or keys.
