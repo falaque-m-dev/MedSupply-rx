@@ -332,9 +332,9 @@ All mutating endpoints strictly validate inputs, bound string and integer ranges
 
 Full detail and known limits: [`docs/TESTING.md`](docs/TESTING.md).
 
-1. **`npm test`: `66` Vitest checks in `16` files** (server `node` project + client `jsdom` project): engine and API workflows, middleware and validators, AI provider chain and cache (mocked SDK), geo maths, language and preferences, screen-reader facility list, and UI behaviour.
-2. **`npm run test:coverage`:** about `88%` of lines in `server/engine` and about `66%` across `server/`, `src/utils` and `src/hooks`. UI components are covered by component tests and Playwright, not this figure.
-3. **`npm run test:e2e` (Playwright, Chromium), `3` tests:** the safety flow (approval blocked by `DATA_CONFIDENCE_GUARD`, pharmacist verifies the batch, approval succeeds, manifest opens); axe-core (WCAG A/AA **including colour contrast**) on all six workspaces in light and dark themes; and axe for each language and accessibility mode.
+1. **`npm test`: `103` Vitest checks in `21` files** (server `node` project + client `jsdom` project): engine and API workflows, middleware and validators, AI provider chain and cache (mocked SDK), geo maths, language and preferences, screen-reader facility list, and UI behaviour.
+2. **`npm run test:coverage`:** about `90%` of lines in `server/engine` and about `72%` across `server/`, `src/utils` and `src/hooks`. UI components are covered by component tests and Playwright, not this figure.
+3. **`npm run test:e2e` (Playwright, Chromium), `4` tests:** the safety flow (approval blocked by `DATA_CONFIDENCE_GUARD`, pharmacist verifies the batch, approval succeeds, manifest opens); axe-core (WCAG 2.2 A/AA **including colour contrast**) on all six workspaces in light and dark themes; axe for each language and accessibility mode; and axe on the guided tour dialog.
 4. **`npm run check:limits` and `npm run check:trace`:** source files stay at or under `300` lines; every requirement in `docs/TRACEABILITY.md` points at real files and tests. CI runs all of the above.
 
 ## 12. Contributing Guide
