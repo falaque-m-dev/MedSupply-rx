@@ -86,10 +86,15 @@ export interface FastRequest {
   thinking?: ThinkingLevel;
 }
 
+const AI_BUDGET_MS = 15_000;
+
 export async function generateFast(ai: GoogleGenAI, req: FastRequest) {
   const models = [...new Set([resolveGeminiModel(), resolveFallbackModel()])];
+  const deadline = Date.now() + AI_BUDGET_MS;
   let lastError: unknown;
   for (const model of models) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) break;
     try {
       return await ai.models.generateContent({
         model,
@@ -97,12 +102,14 @@ export async function generateFast(ai: GoogleGenAI, req: FastRequest) {
         config: {
           temperature: 0.2,
           thinkingConfig: { thinkingLevel: req.thinking ?? ThinkingLevel.MINIMAL },
+          abortSignal: AbortSignal.timeout(remaining),
           ...req.config,
         },
       });
     } catch (err) {
       lastError = err;
       const status = (err as { status?: number })?.status ?? 'error';
+      if (typeof status === 'number' && [400, 401, 403].includes(status)) break;
       console.warn(`[ai] ${model} failed (${status}); ${model === models[models.length - 1] ? 'using rule-based fallback' : 'trying fallback model'}`);
     }
   }

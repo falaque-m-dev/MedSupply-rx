@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { SEED_FACILITIES } from '../engine/seedData.ts';
+import { getCityPack } from '../engine/cities/index.ts';
+
+const SIMULATED_AREAS = getCityPack('hyderabad').info.areas;
 import { computeForecasts } from '../engine/forecaster.ts';
 import {
   SEED_BATCHES,
@@ -10,7 +13,6 @@ import {
   SEED_SIGNALS,
 } from '../engine/seedData.ts';
 import {
-  SIMULATED_AREAS,
   buildGoogleMapsDirectionsUrl,
   buildGoogleMapsPinUrl,
   computeRoute,

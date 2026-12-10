@@ -1,5 +1,5 @@
 import React from 'react';
-import { useCity } from '../../context/CityContext';
+import { useCityName } from '../../context/CityContext';
 import { Zone } from '../../../shared/types';
 import { useLanguage } from '../../hooks/useLanguage';
 import { CrisisSimulatorBar } from '../CrisisSimulatorBar';
@@ -32,12 +32,12 @@ export const NetworkView: React.FC<NetworkViewProps> = ({
   crisis,
 }) => {
   const { t } = useLanguage();
-  const city = useCity();
+  const cityName = useCityName();
   return (
     <div className="space-y-6">
       <Card className="space-y-3 p-4 sm:p-5">
         <div className="flex items-center justify-between text-sm font-semibold text-foreground">
-          <h2>{t('network', { city: city.name })}</h2>
+          <h2>{t('network', { city: cityName })}</h2>
           <span className="font-mono text-xs text-muted-foreground">
             {sidebarFacilities.length}/{totalFacilities}
           </span>

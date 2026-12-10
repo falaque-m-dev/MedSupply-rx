@@ -54,11 +54,33 @@ describe.each(CITY_IDS)('city pack: %s', (cityId) => {
     }
   });
 
+  test.skipIf(cityId === 'hyderabad')('parity with the Hyderabad network', () => {
+    assert.equal(pack.facilities.length, 19);
+    const count = (type: string) => pack.facilities.filter((f) => f.type === type).length;
+    assert.equal(count('regional_hub'), 1);
+    assert.equal(count('rural_clinic'), 3);
+    assert.equal(count('tertiary_hospital'), 15);
+    assert.ok(pack.routes.length >= 38);
+    const skusByFacility = (id: string) =>
+      new Set(pack.consumption.filter((c) => c.facilityId === id).map((c) => c.sku));
+    for (const f of pack.facilities.filter((x) => x.coldChainStorage)) {
+      assert.equal(skusByFacility(f.id).size, pack.catalog.length, f.name);
+    }
+    for (const f of pack.facilities) assert.ok(skusByFacility(f.id).size >= 4, f.name);
+    const incomplete = pack.batches.filter((b) => b.missingFields.length > 0);
+    assert.equal(incomplete.length, 2);
+    assert.ok(incomplete.every((b) => b.id.endsWith('-inc')));
+    for (const f of pack.facilities) {
+      assert.ok(f.fullAddress.endsWith(`${pack.info.name}, ${pack.info.state}`), f.fullAddress);
+    }
+  });
+
   test('engine proposals, transfers, and guardrail approval flow', () => {
     const store = new SupplyStateStore(cityId);
     const snap = store.getSnapshot();
     assert.equal(snap.city.id, cityId);
-    assert.ok(snap.proposals.length >= 3);
+    assert.ok(snap.proposals.length >= 14 && snap.proposals.length <= 30);
+    assert.ok(snap.forecasts.some((f) => f.riskLevel === 'critical'));
     assert.ok(
       snap.proposals.some((p) =>
         p.options.some((o) => o.kind === 'inter_facility_transfer' && o.feasible)

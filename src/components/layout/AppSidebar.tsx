@@ -61,7 +61,7 @@ export const AppSidebar: React.FC<SidebarProps> = ({ activeTab, onSelectTab, are
           </div>
           <CitySelect />
           <AreaSelect areaId={areaId} onChangeArea={onChangeArea} />
-          <FacilitySearchPanel {...search} compact />
+          {activeTab !== 'network' && <FacilitySearchPanel {...search} compact />}
         </div>
       </div>
 

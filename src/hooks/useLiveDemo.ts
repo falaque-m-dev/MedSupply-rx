@@ -90,6 +90,7 @@ export function useLiveDemo({
   const runAutomaticLiveDemo = useCallback(async () => {
     const seq = ++demoSeqRef.current;
     const home = city.areas.find((a) => a.id === city.defaultAreaId) ?? city.areas[0];
+    if (!home) return;
     const pause = (ms: number) =>
       new Promise<boolean>((resolve) => {
         window.setTimeout(() => resolve(demoSeqRef.current === seq), ms);

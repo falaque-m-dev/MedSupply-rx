@@ -1,5 +1,5 @@
 import React from 'react';
-import { useCity } from '../../context/CityContext';
+import { useCityName } from '../../context/CityContext';
 import { Compass, MapPin, Moon, Sparkles, Sun } from 'lucide-react';
 import { Zone, NetworkSnapshot } from '../../../shared/types';
 import { useLanguage } from '../../hooks/useLanguage';
@@ -32,7 +32,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onChangeArea,
 }) => {
   const { t } = useLanguage();
-  const city = useCity();
+  const cityName = useCityName();
   const facilityName = selectedFacilityId
     ? snapshot?.facilities.find((f) => f.id === selectedFacilityId)?.name
     : null;
@@ -56,8 +56,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
       <div className="hidden min-w-0 items-center gap-1.5 text-sm text-muted-foreground lg:flex">
         <MapPin className="size-4 shrink-0" aria-hidden="true" />
         <span className="truncate">
-          {t('zoneActive')} <strong className="font-semibold text-foreground">{selectedZone ?? t('allZones', { city: city.name })}</strong>
-          {facilityName ? ` · ${facilityName}` : ` · ${t('liveNetwork', { city: city.name })}`}
+          {t('zoneActive')} <strong className="font-semibold text-foreground">{selectedZone ?? t('allZones', { city: cityName })}</strong>
+          {facilityName ? ` · ${facilityName}` : ` · ${t('liveNetwork', { city: cityName })}`}
         </span>
       </div>
 

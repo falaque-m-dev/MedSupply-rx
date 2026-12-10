@@ -5,6 +5,7 @@ import {
   createHelmetMiddleware,
   createRateLimiter,
   permissionsPolicyMiddleware,
+  sameOriginGuard,
 } from './middleware/security.ts';
 import { createAiRouter } from './routes/aiRoutes.ts';
 import { createInventoryRouter } from './routes/inventoryRoutes.ts';
@@ -21,6 +22,11 @@ export function createApiApp() {
   app.use(compression());
   app.use(createHelmetMiddleware(isProduction));
   app.use(permissionsPolicyMiddleware);
+  app.use('/api', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
+  app.use('/api', sameOriginGuard);
   app.use('/api/inventory/import-csv', express.json({ limit: '1mb' }));
   app.use(express.json({ limit: '16kb' }));
 

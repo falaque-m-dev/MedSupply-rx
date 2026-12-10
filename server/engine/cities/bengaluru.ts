@@ -87,6 +87,11 @@ export const BENGALURU_SPEC: CitySpec = {
     f('Whitefield Primary Health Centre', 'Whitefield', 'ITPL Main Rd, Whitefield', EAST, 12.97, 77.75, 'rural_clinic', false, 40, 20),
     f('Yelahanka Community Health Centre', 'Yelahanka', 'Yelahanka New Town', NORTH, 13.1, 77.596, 'rural_clinic', false, 30, 15),
     f('KDLWS Medical Depot Yeshwanthpur', 'Yeshwanthpur', 'Tumkur Rd, Yeshwanthpur', NORTH, 13.023, 77.55, 'regional_hub', true, 0, 0),
+    f('Narayana Health City', 'Bommasandra', 'Hosur Rd, Bommasandra', SOUTH, 12.807, 77.689, T, true, 1400, 85),
+    f('Apollo Hospital Bannerghatta Road', 'Bannerghatta Road', 'Bannerghatta Rd, Sahyadri Layout', SOUTH, 12.895, 77.599, T, true, 250, 82),
+    f('M.S. Ramaiah Memorial Hospital', 'Mathikere', 'MSR Nagar, New BEL Rd', NORTH, 13.031, 77.565, T, true, 1000, 84),
+    f("Vani Vilas Women and Children's Hospital", 'K.R. Market', 'Fort Rd, K.R. Market', CENTRAL, 12.962, 77.574, T, false, 500, 60),
+    f('Hesaraghatta Primary Health Centre', 'Hesaraghatta', 'Hesaraghatta Main Rd', NORTH, 13.138, 77.485, 'rural_clinic', false, 30, 15),
   ],
   donors: [3, 4],
   hotspots: [

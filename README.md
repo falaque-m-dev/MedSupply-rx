@@ -174,9 +174,9 @@ Hyderabad is the default city. Delhi, Mumbai and Bengaluru use the same engine w
 | City | Facilities | Zones | Routes | Seeded proposals |
 | :--- | :--- | :--- | :--- | :--- |
 | Hyderabad (default) | `19` | `6` | `39` | `16` |
-| Delhi | `14` | `5` | `64` | `29` |
-| Mumbai | `14` | `5` | `62` | `31` |
-| Bengaluru | `14` | `5` | `62` | `32` |
+| Delhi | `19` | `5` | `84` | `28` |
+| Mumbai | `19` | `5` | `78` | `26` |
+| Bengaluru | `19` | `5` | `92` | `25` |
 
 ### Supported cities and areas
 
@@ -353,7 +353,7 @@ All mutating endpoints strictly validate inputs, bound string and integer ranges
 ### Security Controls (`server/middleware/security.ts` & `sessionStore.ts`)
 
 1. **Server Held Secrets:** `GEMINI_API_KEY` stays strictly in Node server memory and never ships in client bundles.
-2. **HTTP Security Headers:** Helmet disables `X-Powered-By`, enforces `X-Content-Type-Options: nosniff`, sets `strict-origin-when-cross-origin` referrer policy, sets `Permissions-Policy: camera=(), microphone=(), geolocation=()`, restricts `objectSrc` to `'none'`, and scopes `frameAncestors` cleanly.
+2. **HTTP Security Headers:** Helmet disables `X-Powered-By`, enforces `X-Content-Type-Options: nosniff`, sets `strict-origin-when-cross-origin` referrer policy, sets `Permissions-Policy: camera=(), microphone=(), geolocation=()`, restricts `objectSrc` to `'none'`, limits `frameAncestors` to `'self'` and AI Studio, blocks inline style blocks (`style-src 'self'`), allows images only from the map tile host, and sets same-origin COOP/CORP. State changing requests with a foreign `Origin` are rejected with `403` and API responses are `no-store`.
 3. **Bounded Per IP Rate Limiting:** Standard API limit `300` requests/min and AI endpoint limit `30` requests/min returning `429` with `Retry-After` and automatic map pruning (`2000` to `5000` entry caps) to prevent memory exhaustion.
 4. **Session Isolation:** Clients pass an alphanumeric `X-Session-Id` (`6` to `64` chars); malformed IDs return `400`, and up to `200` concurrent `SupplyStateStore` sessions run in LRU isolation.
 5. **XSS & JSON Hardening:** React escapes all UI output, Leaflet markers and tooltips populate DOM `textContent` directly without `dangerouslySetInnerHTML`, JSON payloads cap at `1mb`, and malformed JSON returns a clean `400`.

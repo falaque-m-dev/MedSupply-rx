@@ -130,7 +130,7 @@ export const CrisisSimulatorBar: React.FC<CrisisSimulatorBarProps> = ({
             value={noteInput}
             onChange={(e) => setNoteInput(e.target.value)}
             aria-label="Add a clinical or operational advisory note"
-            placeholder="Add hospital context (e.g., Monsoon dengue spike at Apollo Jubilee Hills; Dolo 650 vendor closed 3 days)"
+            placeholder="Add hospital context (e.g., Monsoon dengue spike in your area; Dolo 650 vendor closed 3 days)"
             className="flex-1 min-w-0 px-4 py-2.5 text-xs bg-white dark:bg-black/25 border border-slate-200 dark:border-white/15 rounded-lg text-teal-950 dark:text-slate-100 placeholder:text-teal-900/80 dark:placeholder:text-slate-400 focus:outline-none focus:border-teal-700 dark:focus:border-teal-400"
           />
           <button

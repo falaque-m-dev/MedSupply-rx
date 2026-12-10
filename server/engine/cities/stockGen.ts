@@ -28,24 +28,28 @@ const RATES: Record<string, number> = {
 };
 
 const COLD_SKUS = ['MED-DOLO650', 'MED-ASPIRIN', 'MED-ORS', 'MED-PAND', 'MED-NS1', 'MED-CEF1G', 'MED-AUG625', 'MED-INS', 'MED-NOR4'];
-const WARD_SKUS = COLD_SKUS.slice(0, 6);
 const CLINIC_SKUS = ['MED-DOLO650', 'MED-ORS', 'MED-PAND', 'MED-AMX500'];
 const DEPOT_BEDS = 600;
+const CRITICAL_CORE = 0.04;
+const CRITICAL_EXTENDED = 0.008;
+const WATCH_SHARE = 0.05;
 const SERIES_DAYS = 21;
 
 type Rng = () => number;
 type Role = 'critical' | 'watch' | 'healthy' | 'donor';
 
 function skusFor(f: Facility, catalog: MedicineCatalogItem[]): MedicineCatalogItem[] {
-  const allowed = f.coldChainStorage ? COLD_SKUS : f.bedCount < 100 ? CLINIC_SKUS : WARD_SKUS;
+  if (f.coldChainStorage) return catalog;
+  const allowed = f.bedCount < 100 ? CLINIC_SKUS : COLD_SKUS;
   return catalog.filter((m) => allowed.includes(m.sku));
 }
 
-function pickRole(f: Facility, isDonor: boolean, forced: boolean, roll: number): Role {
+function pickRole(f: Facility, sku: string, isDonor: boolean, forced: boolean, roll: number): Role {
   if (forced) return 'critical';
   if (isDonor || f.type === 'regional_hub') return 'donor';
-  if (roll < 0.12) return 'critical';
-  return roll < 0.32 ? 'watch' : 'healthy';
+  const critical = COLD_SKUS.includes(sku) ? CRITICAL_CORE : CRITICAL_EXTENDED;
+  if (roll < critical) return 'critical';
+  return roll < critical + WATCH_SHARE ? 'watch' : 'healthy';
 }
 
 function coverFor(role: Role, rng: Rng): number {
@@ -129,7 +133,7 @@ export function buildStock(
     for (const med of skusFor(f, catalog)) {
       const key = `${f.id}::${med.sku}`;
       const hotspot = forced.get(key);
-      const role = pickRole(f, donorIds.has(f.id), hotspot !== undefined, rng());
+      const role = pickRole(f, med.sku, donorIds.has(f.id), hotspot !== undefined, rng());
       const beds = f.bedCount > 0 ? f.bedCount : DEPOT_BEDS;
       const base = Math.max(4, Math.round(((RATES[med.sku] ?? 30) * beds * (0.85 + 0.3 * rng())) / 1000));
       const series = makeSeries(base, rng);

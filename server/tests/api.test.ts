@@ -315,3 +315,35 @@ test('API integration: POST /api/inventory/import-csv imports clinic batches and
     assert.equal(badRowRes.status, 400);
   });
 });
+
+test('security: cross-origin writes are rejected, same-origin allowed, API is not cacheable', async () => {
+  await withServer(async (baseUrl) => {
+    const evil = await fetch(`${baseUrl}/api/network/reset`, {
+      method: 'POST',
+      headers: { Origin: 'https://evil.example' },
+    });
+    assert.equal(evil.status, 403);
+
+    const same = await fetch(`${baseUrl}/api/network/reset`, {
+      method: 'POST',
+      headers: { Origin: baseUrl },
+    });
+    assert.equal(same.status, 200);
+    assert.equal(same.headers.get('cache-control'), 'no-store');
+  });
+});
+
+test('security: CSP blocks arbitrary framing and inline styles in production', async () => {
+  const previous = process.env.NODE_ENV;
+  process.env.NODE_ENV = 'production';
+  try {
+    await withServer(async (baseUrl) => {
+      const csp = (await fetch(`${baseUrl}/api/health`)).headers.get('content-security-policy') ?? '';
+      assert.ok(!csp.includes('*.run.app'));
+      assert.match(csp, /style-src 'self'(;|$)/);
+      assert.match(csp, /img-src 'self' data: blob: https:\/\/server\.arcgisonline\.com/);
+    });
+  } finally {
+    process.env.NODE_ENV = previous;
+  }
+});

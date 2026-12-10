@@ -87,6 +87,11 @@ export const DELHI_SPEC: CitySpec = {
     f('Mehrauli Primary Health Centre', 'Mehrauli', 'Mehrauli Village Rd', SOUTH, 28.519, 77.185, 'rural_clinic', false, 40, 20),
     f('Bawana Community Health Centre', 'Bawana', 'Bawana Industrial Area Rd', NORTH, 28.795, 77.045, 'rural_clinic', false, 45, 18),
     f('GNCTD Central Medical Store Depot', 'Karol Bagh', 'Dev Nagar, Karol Bagh', CENTRAL, 28.65, 77.188, 'regional_hub', true, 0, 0),
+    f('Max Super Speciality Hospital Saket', 'Saket', 'Press Enclave Marg, Saket', SOUTH, 28.5275, 77.2115, T, true, 530, 82),
+    f('Rajiv Gandhi Super Speciality Hospital', 'Tahirpur', 'Tahirpur, Dilshad Garden', EAST, 28.6978, 77.2985, T, true, 650, 72),
+    f('Dr. Baba Saheb Ambedkar Hospital', 'Rohini', 'Sector 6, Rohini', NORTH, 28.7133, 77.1138, T, true, 750, 80),
+    f('Aruna Asaf Ali Government Hospital', 'Civil Lines', 'Rajpur Rd, Civil Lines', NORTH, 28.6865, 77.22, T, false, 150, 45),
+    f('Najafgarh Primary Health Centre', 'Najafgarh', 'Najafgarh Rd, Najafgarh', WEST, 28.609, 76.9798, 'rural_clinic', false, 35, 15),
   ],
   donors: [1, 4],
   hotspots: [

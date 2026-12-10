@@ -55,27 +55,25 @@ export function createHelmetMiddleware(isProduction: boolean): RequestHandler {
         scriptSrc: isProduction
           ? ["'self'"]
           : ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
-        styleSrc: ["'self'", "'unsafe-inline'"],
+        styleSrc: isProduction ? ["'self'"] : ["'self'", "'unsafe-inline'"],
+        styleSrcAttr: ["'unsafe-inline'"],
         fontSrc: ["'self'", 'data:'],
-        imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+        imgSrc: ["'self'", 'data:', 'blob:', 'https://server.arcgisonline.com', 'https://services.arcgisonline.com'],
         connectSrc: [
           "'self'",
           'https://router.project-osrm.org',
           ...(isProduction ? [] : ['ws:', 'wss:']),
         ],
         objectSrc: ["'none'"],
-        frameAncestors: [
-          "'self'",
-          'https://aistudio.google.com',
-          'https://*.aistudio.google.com',
-          'https://*.run.app',
-        ],
+        frameAncestors: ["'self'", 'https://aistudio.google.com', 'https://*.aistudio.google.com'],
         baseUri: ["'self'"],
         formAction: ["'self'"],
         upgradeInsecureRequests: process.env.FORCE_HTTPS === 'true' ? [] : null,
       },
     },
     crossOriginEmbedderPolicy: false,
+    crossOriginOpenerPolicy: { policy: 'same-origin' },
+    crossOriginResourcePolicy: { policy: 'same-origin' },
     referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
   });
 }
@@ -104,4 +102,25 @@ export function apiErrorHandler(
     return;
   }
   res.status(500).json({ error: 'Unexpected server error.' });
+}
+
+export function sameOriginGuard(req: Request, res: Response, next: NextFunction): void {
+  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') {
+    next();
+    return;
+  }
+  const origin = req.header('origin');
+  if (origin) {
+    let originHost = '';
+    try {
+      originHost = new URL(origin).host;
+    } catch {
+      originHost = '';
+    }
+    if (originHost !== req.header('host')) {
+      res.status(403).json({ error: 'Cross-origin requests are not allowed.' });
+      return;
+    }
+  }
+  next();
 }

@@ -27,7 +27,7 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
   onAsk,
 }) => {
   const city = useCity();
-  const homeZone = (city.areas.find((a) => a.id === city.defaultAreaId) ?? city.areas[0]).zone;
+  const homeZone = (city.areas.find((a) => a.id === city.defaultAreaId) ?? city.areas[0])?.zone ?? city.name;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
