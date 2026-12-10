@@ -16,7 +16,7 @@ export const VerificationDetails: React.FC<VerificationDetailsProps> = ({
   onToggle,
 }) => {
   return (
-  <div className="border border-teal-950/10 dark:border-white/10 rounded-2xl overflow-hidden">
+  <div className="border border-slate-200 dark:border-white/10 rounded-lg overflow-hidden">
     <button
       type="button"
       onClick={onToggle}
@@ -34,7 +34,7 @@ export const VerificationDetails: React.FC<VerificationDetailsProps> = ({
     </button>
 
     {expanded && (
-      <div className="p-4 bg-white/40 dark:bg-black/30 space-y-4 text-xs border-t border-teal-950/10 dark:border-white/10">
+      <div className="p-4 bg-white/40 dark:bg-black/30 space-y-4 text-xs border-t border-slate-200 dark:border-white/10">
         <div className="space-y-2">
           {agentTrace.map((step) => (
             <div key={step.agent}>
@@ -47,7 +47,7 @@ export const VerificationDetails: React.FC<VerificationDetailsProps> = ({
             </div>
           ))}
         </div>
-        <div className="pt-3 border-t border-teal-950/10 dark:border-white/10 space-y-1.5">
+        <div className="pt-3 border-t border-slate-200 dark:border-white/10 space-y-1.5">
           {complianceChecks.map((chk) => (
             <div key={chk.rule} className="flex items-start gap-2">
               {chk.passed ? (

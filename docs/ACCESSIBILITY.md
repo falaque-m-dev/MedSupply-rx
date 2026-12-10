@@ -2,7 +2,7 @@
 
 | Practice | Where | Verify |
 |---|---|---|
-| Automated axe-core scan (WCAG 2.2 A/AA, **including colour contrast and target size**) on all six workspaces and on the guided tour dialog, in light and dark themes | `e2e/medsupply.spec.ts` | `npm run test:e2e` |
+| Automated axe-core scan (WCAG 2.2 A/AA, **including colour contrast and target size**) on all five tabs (and their sub-views), at desktop and 390px phone width, and on the guided tour dialog, in light and dark themes | `e2e/medsupply.spec.ts` | `npm run test:e2e` |
 | The same scan for each language (English, Hindi, Telugu, Urdu) and for high-contrast and large-text modes | `e2e/medsupply.spec.ts` | `npm run test:e2e` |
 | Language switch with `lang` and `dir` (Urdu is right to left; layout uses logical start/end classes) | `src/i18n/`, `src/hooks/useLanguage.ts`, `PreferencesMenu.tsx` | `src/tests/i18n.test.tsx` |
 | High-contrast and large-text modes, persisted | `src/hooks/useA11yMode.ts`, `src/index.css` | `src/tests/i18n.test.tsx` |

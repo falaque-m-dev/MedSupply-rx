@@ -1,11 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { AppHeader } from '../components/layout/AppHeader';
+import { TopNav } from '../components/layout/TopNav';
 import { KpiStrip } from '../components/layout/KpiStrip';
 import { SupplyStateStore } from '../../server/engine/stateStore';
 
-describe('AppHeader and KpiStrip', () => {
+describe('TopNav and KpiStrip', () => {
   const snapshot = new SupplyStateStore().getSnapshot();
 
   it('displays active zone and triggers header actions cleanly', async () => {
@@ -13,9 +13,12 @@ describe('AppHeader and KpiStrip', () => {
     const onOpenTour = vi.fn();
     const onToggleTheme = vi.fn();
     const onOpenCopilot = vi.fn();
+    const onSelectTab = vi.fn();
 
     render(
-      <AppHeader
+      <TopNav
+        activeTab="dashboard"
+        onSelectTab={onSelectTab}
         selectedZone="Charminar & Old City"
         selectedFacilityId={null}
         snapshot={snapshot}
@@ -23,11 +26,14 @@ describe('AppHeader and KpiStrip', () => {
         onOpenTour={onOpenTour}
         onToggleTheme={onToggleTheme}
         onOpenCopilot={onOpenCopilot}
-        onOpenMenu={() => {}}
-      />
+      >
+        <div />
+      </TopNav>
     );
 
-    expect(screen.getByText('Charminar & Old City')).toBeInTheDocument();
+    expect(screen.getByText(/Charminar & Old City/)).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'AI Recommendations' }));
+    expect(onSelectTab).toHaveBeenCalledWith('redistribution');
     await user.click(screen.getByRole('button', { name: 'Guide' }));
     await user.click(screen.getByRole('button', { name: 'Switch to dark mode' }));
     await user.click(screen.getByRole('button', { name: 'Ask Assistant' }));

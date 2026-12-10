@@ -67,7 +67,7 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
             aria-label="Close assistant drawer"
             tabIndex={-1}
             onClick={onClose}
-            className="fixed inset-0 bg-teal-950/35 dark:bg-black/60 backdrop-blur-md cursor-default"
+            className="fixed inset-0 bg-teal-950/35 dark:bg-black/60  cursor-default"
           />
           <motion.aside
             ref={drawerRef}
@@ -76,9 +76,9 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-lg bg-white/90 dark:bg-[#0d1f1d]/92 backdrop-blur-2xl border-l border-white/80 dark:border-white/15 h-full flex flex-col text-teal-950 dark:text-slate-100"
+            className="relative z-10 w-full max-w-lg bg-white dark:bg-slate-900  border-l border-slate-200 dark:border-white/15 h-full flex flex-col text-teal-950 dark:text-slate-100"
           >
-            <div className="px-5 py-4 border-b border-teal-950/10 dark:border-white/10 flex items-center justify-between">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-teal-800 dark:text-teal-300" />
                 <div>
@@ -123,7 +123,7 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
                         key={idx}
                         type="button"
                         onClick={() => sendPrompt(q)}
-                        className="w-full text-left p-3.5 text-xs text-teal-950 dark:text-slate-200 bg-white/70 dark:bg-black/25 border border-white/80 dark:border-white/10 rounded-2xl hover:bg-white dark:hover:bg-white/10 transition-colors"
+                        className="w-full text-left p-3.5 text-xs text-teal-950 dark:text-slate-200 bg-white dark:bg-black/25 border border-slate-200 dark:border-white/10 rounded-lg hover:bg-white dark:hover:bg-white/10 transition-colors"
                       >
                         {q}
                       </button>
@@ -140,10 +140,10 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
                   }`}
                 >
                   <div
-                    className={`max-w-[88%] rounded-2xl px-4 py-3 text-xs leading-relaxed whitespace-pre-wrap ${
+                    className={`max-w-[88%] rounded-lg px-4 py-3 text-xs leading-relaxed whitespace-pre-wrap ${
                       m.role === 'user'
-                        ? 'bg-[#0b2824] dark:bg-teal-700 text-white'
-                        : 'bg-white/75 dark:bg-black/25 border border-white/80 dark:border-white/10 text-teal-950 dark:text-slate-200'
+                        ? 'bg-teal-700 dark:bg-teal-700 text-white'
+                        : 'bg-white dark:bg-black/25 border border-slate-200 dark:border-white/10 text-teal-950 dark:text-slate-200'
                     }`}
                   >
                     {m.text}
@@ -158,7 +158,7 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
               )}
 
               {error && (
-                <div className="p-3 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 rounded-2xl text-xs text-rose-700 dark:text-rose-200">
+                <div className="p-3 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 rounded-lg text-xs text-rose-700 dark:text-rose-200">
                   {error}
                 </div>
               )}
@@ -169,7 +169,7 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
                 e.preventDefault();
                 sendPrompt(input);
               }}
-              className="p-4 border-t border-teal-950/10 dark:border-white/10 bg-white/60 dark:bg-black/25 flex gap-2"
+              className="p-4 border-t border-slate-200 dark:border-white/10 bg-white dark:bg-black/25 flex gap-2"
             >
               <input
                 type="text"
@@ -178,12 +178,12 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
                 aria-label="Ask the supply assistant a question"
                 data-autofocus
                 placeholder="Ask about stockouts, delays, or cheapest transfer plans..."
-                className="flex-1 min-w-0 px-4 py-2.5 text-xs bg-white/80 dark:bg-black/30 border border-white/90 dark:border-white/15 rounded-2xl text-teal-950 dark:text-white placeholder:text-teal-900/80 dark:placeholder:text-slate-400 focus:outline-none focus:border-teal-700 dark:focus:border-teal-400"
+                className="flex-1 min-w-0 px-4 py-2.5 text-xs bg-white dark:bg-black/30 border border-white/90 dark:border-white/15 rounded-lg text-teal-950 dark:text-white placeholder:text-teal-900/80 dark:placeholder:text-slate-400 focus:outline-none focus:border-teal-700 dark:focus:border-teal-400"
               />
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
-                className="px-4 py-2.5 bg-[#0b2824] dark:bg-teal-700 text-white text-xs font-medium rounded-2xl hover:bg-[#123d37] dark:hover:bg-teal-800 disabled:opacity-50 flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="px-4 py-2.5 bg-teal-700 dark:bg-teal-700 text-white text-xs font-medium rounded-lg hover:bg-teal-800 dark:hover:bg-teal-800 disabled:opacity-50 flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <Send className="w-3.5 h-3.5" />
                 Ask

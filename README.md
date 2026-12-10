@@ -131,9 +131,9 @@ flowchart LR
 
 ## 4. Complete Application Features & User Walkthrough
 
-1. **Six Focused Workspaces:** Switch seamlessly between `Dashboard`, `Inventory`, `Predictions`, `Redistribution`, `Procurement`, and `Reports`.
+1. **Five Focused Tabs:** `Today` (KPIs, forecast, map), `Stock` (Inventory / Predictions), `AI Recommendations` (Redistribution / Procurement action queue), `Reports`, and `Network` (area, hospital filter and the disruption simulator). The same top tab bar is used on desktop and phone.
 2. **Hyderabad Zone & Locality Scope:** Pick from `10` Hyderabad areas (`Charminar`, `Jubilee Hills`, `Banjara Hills`, `Secunderabad`, `Somajiguda`, `Ameerpet`, `Gachibowli`, `Madhapur / HITEC City`, `Balanagar`, `Kukatpally`) via `My Area` or select any hospital directly in `AppSidebar` sorted by live road distance and drive minutes.
-3. **Search Across Entities & SKUs:** Filter sidebar facilities instantly by hospital name, neighborhood, facility code, street address, or stocked medicine SKU (for example `Dolo 650`), displaying current unit counts inline.
+3. **Search Across Entities & SKUs:** Filter facilities instantly by hospital name, neighborhood, facility code, street address, or stocked medicine SKU (for example `Dolo 650`), displaying current unit counts inline.
 4. **Interactive Street Map & Turn by Turn Routing (`FacilityOverviewCard.tsx`, `src/components/map/*`, `src/utils/geo/*`):** Color coded Leaflet markers indicate `Healthy Surplus`, `Watch`, or `Stockout Risk`. Selecting directions or a transfer fetches live OSRM road geometry with a `1.35x` Hyderabad traffic multiplier, falls back seamlessly to `15` pre calibrated inter zone and `6` intra zone Hyderabad arterial corridors (`1.28x` road factor, `24 km/h`), and launches verified Google Maps driving directions.
 5. **14 Day Demand Runoff Chart (`ForecastChartCard.tsx`):** Interactive SVG timeline comparing baseline consumption against trend and advisory adjusted `14` day runoff (`7` day Holt horizon extended linearly), displaying confidence bounds and projected stockout day.
 6. **Live Chaos & Clock Controls (`CrisisSimulatorBar.tsx`, `InventoryLedger.tsx`):**
@@ -196,7 +196,7 @@ flowchart LR
     │   ├── decision/                Option cards, reasoning and verification panels
     │   ├── inventory/               Ledger toolbar, forecast table, unverified-batch panel
     │   ├── map/                     Leaflet map hooks, markers, directions and facility directory
-    │   ├── layout/                  Header, sidebar, KPI strip, demo dock
+    │   ├── layout/                  Top tab bar, KPI strip, demo dock
     │   └── *.tsx                    Modals, charts, queue, copilot drawer and tour
     └── tests/                       React Testing Library component tests
 ```
@@ -334,7 +334,7 @@ Full detail and known limits: [`docs/TESTING.md`](docs/TESTING.md).
 
 1. **`npm test`: `103` Vitest checks in `21` files** (server `node` project + client `jsdom` project): engine and API workflows, middleware and validators, AI provider chain and cache (mocked SDK), geo maths, language and preferences, screen-reader facility list, and UI behaviour.
 2. **`npm run test:coverage`:** about `90%` of lines in `server/engine` and about `72%` across `server/`, `src/utils` and `src/hooks`. UI components are covered by component tests and Playwright, not this figure.
-3. **`npm run test:e2e` (Playwright, Chromium), `4` tests:** the safety flow (approval blocked by `DATA_CONFIDENCE_GUARD`, pharmacist verifies the batch, approval succeeds, manifest opens); axe-core (WCAG 2.2 A/AA **including colour contrast**) on all six workspaces in light and dark themes; axe for each language and accessibility mode; and axe on the guided tour dialog.
+3. **`npm run test:e2e` (Playwright, Chromium), `5` tests:** the safety flow (approval blocked by `DATA_CONFIDENCE_GUARD`, pharmacist verifies the batch, approval succeeds, manifest opens); axe-core (WCAG 2.2 A/AA **including colour contrast**) on all six workspaces in light and dark themes; axe for each language and accessibility mode; and axe on the guided tour dialog.
 4. **`npm run check:limits` and `npm run check:trace`:** source files stay at or under `300` lines; every requirement in `docs/TRACEABILITY.md` points at real files and tests. CI runs all of the above.
 
 ## 12. Contributing Guide

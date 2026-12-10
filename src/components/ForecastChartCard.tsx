@@ -69,7 +69,7 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
   }, [primaryRisk, xForIndex, yForPct]);
 
   return (
-    <div className="bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/70 dark:border-white/10 shadow-[0_8px_32px_rgba(12,38,34,0.08)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)] rounded-3xl p-4 flex flex-col justify-between h-full">
+    <div className="bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-sm rounded-xl p-4 flex flex-col justify-between h-full">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-full bg-teal-900/10 dark:bg-teal-400/15 flex items-center justify-center">
@@ -95,7 +95,7 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
         </div>
       </div>
 
-      <div className="mt-2.5 flex-1 min-h-[210px] max-h-[340px] flex flex-col relative rounded-2xl bg-white/55 dark:bg-black/25 border border-white/70 dark:border-white/10 p-2">
+      <div className="mt-2.5 flex-1 min-h-[210px] max-h-[340px] flex flex-col relative rounded-lg bg-white/55 dark:bg-black/25 border border-slate-200 dark:border-white/10 p-2">
         <div ref={chartWrapRef} className="flex-1 w-full min-h-[195px] relative">
           <svg
             width="100%"

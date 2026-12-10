@@ -29,7 +29,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
         <div className="min-h-screen flex items-center justify-center p-6 bg-[#c5d4d0] text-teal-950">
           <div
             role="alert"
-            className="max-w-md w-full rounded-3xl bg-white/90 p-6 border border-white shadow-xl"
+            className="max-w-md w-full rounded-xl bg-white p-6 border border-white shadow-xl"
           >
             <h1 className="text-lg font-bold">Something went wrong</h1>
             <p className="text-sm mt-2 text-teal-900/80">
@@ -40,7 +40,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-4 px-4 py-2 rounded-xl bg-[#0b2824] text-white text-sm font-medium hover:bg-[#123d37]"
+              className="mt-4 px-4 py-2 rounded-xl bg-teal-700 text-white text-sm font-medium hover:bg-teal-800"
             >
               Reload MedSupply
             </button>

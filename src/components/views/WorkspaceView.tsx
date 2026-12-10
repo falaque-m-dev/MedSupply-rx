@@ -51,7 +51,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
           fallback={
             <div
               aria-hidden="true"
-              className="h-72 rounded-3xl bg-white/60 dark:bg-[#0d1f1d]/60 backdrop-blur-xl border border-white/70 dark:border-white/10 animate-pulse"
+              className="h-72 rounded-xl bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/10 animate-pulse"
             />
           }
         >

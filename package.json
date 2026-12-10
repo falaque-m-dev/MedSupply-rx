@@ -22,10 +22,16 @@
     "hooks:install": "git config core.hooksPath .githooks"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
     "@google/genai": "^3.7.0",
+    "@radix-ui/react-slot": "^1.5.3",
+    "@radix-ui/react-tabs": "^1.2.4",
     "@tailwindcss/vite": "^4.3.3",
     "@types/leaflet": "^1.9.23",
     "@vitejs/plugin-react": "^6.1.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "compression": "^1.8.2",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
@@ -35,6 +41,7 @@
     "motion": "^12.23.24",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
+    "tailwind-merge": "^3.7.3",
     "vite": "^8.3.0"
   },
   "devDependencies": {

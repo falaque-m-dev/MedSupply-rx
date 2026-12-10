@@ -10,8 +10,8 @@ interface ProposalListProps {
 }
 
 export const ProposalList: React.FC<ProposalListProps> = ({ proposals, activeId, title, onSelect }) => (
-      <div className="lg:col-span-4 bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/70 dark:border-white/10 shadow-[0_8px_32px_rgba(12,38,34,0.08)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)] rounded-3xl overflow-hidden flex flex-col">
-        <div className="px-5 py-4 border-b border-teal-950/10 dark:border-white/10">
+      <div className="lg:col-span-4 bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-sm rounded-xl overflow-hidden flex flex-col">
+        <div className="px-5 py-4 border-b border-slate-200 dark:border-white/10">
           <h2 className="text-sm font-semibold text-teal-950 dark:text-white">
             {title}
           </h2>
@@ -37,7 +37,7 @@ export const ProposalList: React.FC<ProposalListProps> = ({ proposals, activeId,
                 onClick={() => onSelect(prop.id)}
                 className={`w-full text-left px-5 py-3.5 transition-colors flex items-start justify-between gap-3 ${
                   isActive
-                    ? 'bg-white/70 dark:bg-white/10'
+                    ? 'bg-white dark:bg-white/10'
                     : 'hover:bg-white/40 dark:hover:bg-white/5'
                 }`}
               >

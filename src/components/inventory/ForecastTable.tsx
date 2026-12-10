@@ -26,7 +26,7 @@ export const ForecastTable: React.FC<ForecastTableProps> = ({
   return (
     <div className="overflow-x-auto rounded-b-3xl">
       <table className="w-full text-xs text-left">
-        <thead className="bg-white/45 dark:bg-black/20 text-teal-900/80 dark:text-slate-400 border-b border-teal-950/10 dark:border-white/10">
+        <thead className="bg-white/45 dark:bg-black/20 text-teal-900/80 dark:text-slate-400 border-b border-slate-200 dark:border-white/10">
           <tr>
             <th scope="col" className="py-3 px-4 font-medium">Medicine & Hospital</th>
             <th scope="col" className="py-3 px-4 font-medium text-right">In Stock</th>

@@ -183,7 +183,7 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
   };
 
   return (
-    <div className="bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/70 dark:border-white/10 shadow-[0_8px_32px_rgba(12,38,34,0.08)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)] rounded-3xl p-4 flex flex-col justify-between h-full">
+    <div className="bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-sm rounded-xl p-4 flex flex-col justify-between h-full">
       <MapHeaderControls
         facilities={facilities}
         zoneFacilityCount={zoneFacilities.length}
@@ -202,15 +202,15 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
 
       <FacilityStatusList items={zoneFacilities} />
 
-      <div className="mt-2 relative rounded-2xl bg-white/60 dark:bg-black/30 border border-white/75 dark:border-white/10 overflow-hidden">
+      <div className="mt-2 relative rounded-lg bg-white dark:bg-black/30 border border-slate-200 dark:border-white/10 overflow-hidden">
         <div
           ref={mapContainerRef}
-          className="medsupply-leaflet w-full h-[180px]"
+          className="medsupply-leaflet w-full h-[280px] md:h-[400px]"
           aria-label="Interactive area-isolated Hyderabad hospital Leaflet map"
         />
 
         {incomingCrossZoneTransfers.length > 0 && (
-          <div className="px-2.5 py-1.5 bg-teal-950/5 dark:bg-white/5 border-t border-white/70 dark:border-white/10 flex flex-wrap items-center gap-1.5">
+          <div className="px-2.5 py-1.5 bg-teal-950/5 dark:bg-white/5 border-t border-slate-200 dark:border-white/10 flex flex-wrap items-center gap-1.5">
             {incomingCrossZoneTransfers.slice(0, 2).map((inc) => (
               <button
                 key={`${inc.proposal.id}-${inc.fromFacility.id}`}
@@ -220,7 +220,7 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
                     onViewTransferRoute(inc.proposal);
                   }
                 }}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#0b2421]/95 border border-emerald-600/30 dark:border-emerald-400/30 text-[10.5px] font-medium text-teal-950 dark:text-emerald-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 transition-colors shadow-xs"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-600/30 dark:border-emerald-400/30 text-[10.5px] font-medium text-teal-950 dark:text-emerald-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 transition-colors shadow-xs"
               >
                 <ArrowLeft className="w-3 h-3 text-emerald-700 dark:text-emerald-400 shrink-0" />
                 <span className="truncate max-w-[260px]">
@@ -233,7 +233,7 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
         )}
 
         {inspected && (
-          <div className="px-3 py-1.5 bg-white/85 dark:bg-[#0b1f1c]/90 backdrop-blur-md border-t border-white/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div className="px-3 py-1.5 bg-white dark:bg-slate-900  border-t border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px]">
             <div className="min-w-0 truncate">
               <span className="font-semibold text-teal-950 dark:text-white">
                 {inspected.facility.name}
@@ -249,7 +249,7 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
               <button
                 type="button"
                 onClick={() => handleGetDirections(inspected.facility)}
-                className="px-2 py-0.5 rounded-lg bg-[#0b2824] dark:bg-teal-700 text-white text-[10px] font-medium hover:bg-[#143f39] dark:hover:bg-teal-800 transition-colors whitespace-nowrap"
+                className="px-2 py-0.5 rounded-lg bg-teal-700 dark:bg-teal-700 text-white text-[10px] font-medium hover:bg-[#143f39] dark:hover:bg-teal-800 transition-colors whitespace-nowrap"
               >
                 Get Directions
               </button>

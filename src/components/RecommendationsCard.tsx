@@ -137,7 +137,7 @@ export const RecommendationsCard: React.FC<RecommendationsCardProps> = ({
   ]);
 
   return (
-    <div className="bg-white/75 dark:bg-[#0d1f1d]/75 backdrop-blur-xl border border-white/70 dark:border-white/10 shadow-[0_8px_32px_rgba(12,38,34,0.08)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)] rounded-3xl p-4 flex flex-col h-full">
+    <div className="bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-sm rounded-xl p-4 flex flex-col h-full">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <div className="w-7 h-7 rounded-full bg-teal-900/10 dark:bg-teal-400/15 flex items-center justify-center shrink-0">
@@ -166,7 +166,7 @@ export const RecommendationsCard: React.FC<RecommendationsCardProps> = ({
       <div className="mt-2.5 flex-1 min-h-[240px] xl:min-h-0 relative flex flex-col">
         <div className="flex-1 min-h-0 max-h-[340px] xl:max-h-none overflow-y-auto pr-1 space-y-2 xl:absolute xl:inset-0">
           {listItems.length === 0 ? (
-            <div className="h-full min-h-[200px] p-4 bg-white/60 dark:bg-black/25 border border-white/70 dark:border-white/10 rounded-2xl text-center flex flex-col items-center justify-center">
+            <div className="h-full min-h-[200px] p-4 bg-white dark:bg-black/25 border border-slate-200 dark:border-white/10 rounded-lg text-center flex flex-col items-center justify-center">
               <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400 mx-auto mb-2" />
               <div className="text-xs font-semibold text-teal-950 dark:text-white">
                 All Critical Actions Completed
@@ -181,7 +181,7 @@ export const RecommendationsCard: React.FC<RecommendationsCardProps> = ({
               return (
                 <div
                   key={item.id}
-                  className={`p-3 rounded-2xl border ${toneStyle.card} flex items-center justify-between gap-2.5`}
+                  className={`p-3 rounded-lg border ${toneStyle.card} flex items-center justify-between gap-2.5`}
                 >
                   <div className="flex items-start gap-2 min-w-0">
                     <span

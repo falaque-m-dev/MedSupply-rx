@@ -14,7 +14,7 @@ export const RouteDirectionsPanel: React.FC<RouteDirectionsPanelProps> = ({
   onReviewProposal,
 }) => {
   return (
-    <div className="mt-2 p-2.5 rounded-2xl bg-white/85 dark:bg-[#091c1a]/90 border border-teal-700/20 dark:border-teal-400/25 space-y-1.5 max-h-40 overflow-y-auto">
+    <div className="mt-2 p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-teal-700/20 dark:border-teal-400/25 space-y-1.5 max-h-40 overflow-y-auto">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-teal-950 dark:text-white min-w-0">
           <RouteIcon className="w-3.5 h-3.5 text-teal-700 dark:text-teal-300 shrink-0" />
@@ -37,7 +37,7 @@ export const RouteDirectionsPanel: React.FC<RouteDirectionsPanelProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             title="Open route in Google Maps"
-            className="px-2.5 py-1 rounded-lg bg-[#0b2824] dark:bg-teal-700 hover:bg-[#123d37] dark:hover:bg-teal-800 text-white text-[10.5px] font-medium inline-flex items-center gap-1 whitespace-nowrap transition-colors"
+            className="px-2.5 py-1 rounded-lg bg-teal-700 dark:bg-teal-700 hover:bg-teal-800 dark:hover:bg-teal-800 text-white text-[10.5px] font-medium inline-flex items-center gap-1 whitespace-nowrap transition-colors"
           >
             <span>Google Maps</span>
             <ExternalLink className="w-3 h-3" />

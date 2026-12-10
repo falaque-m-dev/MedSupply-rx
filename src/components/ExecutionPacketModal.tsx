@@ -58,7 +58,7 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
           aria-label="Close execution packet dialog"
           tabIndex={-1}
           onClick={onClose}
-          className="fixed inset-0 bg-teal-950/35 dark:bg-black/65 backdrop-blur-md cursor-default"
+          className="fixed inset-0 bg-teal-950/35 dark:bg-black/65  cursor-default"
         />
         <motion.div
           ref={dialogRef}
@@ -68,9 +68,9 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.98, y: 8 }}
           transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10 bg-white/90 dark:bg-[#0d1f1d]/90 backdrop-blur-2xl border border-white/80 dark:border-white/15 shadow-2xl rounded-3xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden text-teal-950 dark:text-slate-100"
+          className="relative z-10 bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/15 shadow-2xl rounded-xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden text-teal-950 dark:text-slate-100"
         >
-          <div className="px-6 py-4 border-b border-teal-950/10 dark:border-white/10 flex items-center justify-between gap-4">
+          <div className="px-6 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between gap-4">
             <div className="flex items-center gap-2.5 min-w-0">
               <FileCheck2 className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0" />
               <div className="min-w-0">
@@ -100,7 +100,7 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
           </div>
 
           <div className="p-6 overflow-y-auto space-y-5 text-sm">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pb-4 border-b border-teal-950/10 dark:border-white/10">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pb-4 border-b border-slate-200 dark:border-white/10">
               <div>
                 <div className="text-xs text-teal-900/80 dark:text-slate-400">Destination</div>
                 <div className="font-medium text-teal-950 dark:text-white mt-0.5">
@@ -132,9 +132,9 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
                 <h4 className="text-xs font-semibold text-teal-900 dark:text-slate-300 mb-2">
                   Pickup & Delivery Schedule
                 </h4>
-                <div className="border border-teal-950/10 dark:border-white/10 rounded-2xl overflow-hidden">
+                <div className="border border-slate-200 dark:border-white/10 rounded-lg overflow-hidden">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-white/50 dark:bg-black/25 text-teal-900/80 dark:text-slate-400 border-b border-teal-950/10 dark:border-white/10">
+                    <thead className="bg-white/50 dark:bg-black/25 text-teal-900/80 dark:text-slate-400 border-b border-slate-200 dark:border-white/10">
                       <tr>
                         <th scope="col" className="py-2 px-3 font-medium">From</th>
                         <th scope="col" className="py-2 px-3 font-medium">Batch ID</th>
@@ -173,7 +173,7 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
             )}
 
             {packet.substitutionDetail && (
-              <div className="p-3.5 bg-white/60 dark:bg-black/25 border border-teal-950/10 dark:border-white/10 rounded-2xl text-xs space-y-1">
+              <div className="p-3.5 bg-white dark:bg-black/25 border border-slate-200 dark:border-white/10 rounded-lg text-xs space-y-1">
                 <div className="font-semibold text-teal-950 dark:text-white">
                   Reserve Stock Used: {packet.substitutionDetail.sourceName}
                 </div>
@@ -192,7 +192,7 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
             )}
 
             {packet.procurementDetail && (
-              <div className="p-3.5 bg-white/60 dark:bg-black/25 border border-teal-950/10 dark:border-white/10 rounded-2xl text-xs space-y-1">
+              <div className="p-3.5 bg-white dark:bg-black/25 border border-slate-200 dark:border-white/10 rounded-lg text-xs space-y-1">
                 <div className="font-semibold text-teal-950 dark:text-white">
                   Supplier: {packet.procurementDetail.vendorName}
                 </div>
@@ -211,7 +211,7 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
               <h4 className="text-xs font-semibold text-teal-900 dark:text-slate-300 mb-1.5">
                 Storage & Handling Instructions
               </h4>
-              <p className="text-xs text-teal-900/80 dark:text-slate-300 leading-relaxed bg-white/60 dark:bg-black/25 border border-teal-950/10 dark:border-white/10 rounded-2xl p-3">
+              <p className="text-xs text-teal-900/80 dark:text-slate-300 leading-relaxed bg-white dark:bg-black/25 border border-slate-200 dark:border-white/10 rounded-lg p-3">
                 {packet.coldChainInstructions}
               </p>
             </div>
@@ -234,7 +234,7 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
             </div>
           </div>
 
-          <div className="px-6 py-3.5 bg-white/60 dark:bg-black/25 border-t border-teal-950/10 dark:border-white/10 flex items-center justify-between gap-3">
+          <div className="px-6 py-3.5 bg-white dark:bg-black/25 border-t border-slate-200 dark:border-white/10 flex items-center justify-between gap-3">
             <span className="text-xs text-teal-900/80 dark:text-slate-400">
               Saved to Reports & Audit Log
             </span>
@@ -242,7 +242,7 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
               <button
                 type="button"
                 onClick={handleCopyJson}
-                className="px-3 py-1.5 text-xs font-medium text-teal-950 dark:text-slate-200 bg-white/80 dark:bg-white/10 border border-white dark:border-white/15 rounded-xl hover:bg-white dark:hover:bg-white/20 flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="px-3 py-1.5 text-xs font-medium text-teal-950 dark:text-slate-200 bg-white dark:bg-white/10 border border-white dark:border-white/15 rounded-xl hover:bg-white dark:hover:bg-white/20 flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <Copy className="w-3.5 h-3.5" />
                 {copied ? 'Copied' : 'Copy JSON'}
@@ -250,7 +250,7 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="px-3 py-1.5 text-xs font-medium text-teal-950 dark:text-slate-200 bg-white/80 dark:bg-white/10 border border-white dark:border-white/15 rounded-xl hover:bg-white dark:hover:bg-white/20 flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="px-3 py-1.5 text-xs font-medium text-teal-950 dark:text-slate-200 bg-white dark:bg-white/10 border border-white dark:border-white/15 rounded-xl hover:bg-white dark:hover:bg-white/20 flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <Printer className="w-3.5 h-3.5" />
                 Print
@@ -258,7 +258,7 @@ export const ExecutionPacketModal: React.FC<ExecutionPacketModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-1.5 text-xs font-medium text-white bg-[#0b2824] dark:bg-teal-700 rounded-xl hover:bg-[#123d37] dark:hover:bg-teal-800 whitespace-nowrap shrink-0"
+                className="px-4 py-1.5 text-xs font-medium text-white bg-teal-700 dark:bg-teal-700 rounded-xl hover:bg-teal-800 dark:hover:bg-teal-800 whitespace-nowrap shrink-0"
               >
                 Done
               </button>

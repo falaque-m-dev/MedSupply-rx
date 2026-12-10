@@ -115,7 +115,7 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
         aria-controls={listboxId}
         onClick={() => setOpen((prev) => !prev)}
         onKeyDown={handleTriggerKeyDown}
-        className={`w-full flex items-center justify-between gap-2.5 pl-3 pr-4 py-2 text-[11.5px] font-medium rounded-2xl bg-white/80 dark:bg-black/30 hover:bg-white dark:hover:bg-black/45 border border-white/85 dark:border-white/15 text-teal-950 dark:text-slate-100 shadow-xs transition-all cursor-pointer focus:outline-none focus:border-teal-700 dark:focus:border-teal-400 focus:ring-2 focus:ring-teal-700/15 dark:focus:ring-teal-400/20 ${buttonClassName}`}
+        className={`w-full flex items-center justify-between gap-2.5 pl-3 pr-4 py-2 text-[11.5px] font-medium rounded-lg bg-white dark:bg-black/30 hover:bg-white dark:hover:bg-black/45 border border-white/85 dark:border-white/15 text-teal-950 dark:text-slate-100 shadow-xs transition-all cursor-pointer focus:outline-none focus:border-teal-700 dark:focus:border-teal-400 focus:ring-2 focus:ring-teal-700/15 dark:focus:ring-teal-400/20 ${buttonClassName}`}
       >
         <span className="flex items-center gap-2 min-w-0 flex-1 text-left">
           {icon && <span className="shrink-0 flex items-center">{icon}</span>}
@@ -137,7 +137,7 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-            className={`absolute z-50 mt-1.5 left-0 right-0 w-full rounded-2xl p-1.5 bg-white/95 dark:bg-[#0b1f1c]/95 backdrop-blur-2xl border border-teal-950/10 dark:border-white/15 shadow-[0_14px_38px_rgba(12,38,34,0.18)] dark:shadow-[0_18px_42px_rgba(0,0,0,0.6)] ${align === 'right' ? 'origin-top-right' : 'origin-top-left'} ${menuClassName}`}
+            className={`absolute z-50 mt-1.5 left-0 right-0 w-full rounded-lg p-1.5 bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/15 shadow-sm dark:shadow-sm ${align === 'right' ? 'origin-top-right' : 'origin-top-left'} ${menuClassName}`}
           >
             <ul
               id={listboxId}
@@ -161,7 +161,7 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
                       }}
                       className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-left text-[11.5px] transition-colors cursor-pointer ${
                         isSelected
-                          ? 'bg-[#0b2824] dark:bg-teal-700 text-white font-medium shadow-xs'
+                          ? 'bg-teal-700 dark:bg-teal-700 text-white font-medium shadow-xs'
                           : isHighlighted
                             ? 'bg-teal-950/[0.06] dark:bg-white/10 text-teal-950 dark:text-white'
                             : 'text-teal-950/90 dark:text-slate-200 hover:bg-teal-950/[0.06] dark:hover:bg-white/10'

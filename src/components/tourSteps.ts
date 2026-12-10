@@ -11,11 +11,11 @@ export interface CoachStep {
 
 export const COACH_STEPS: CoachStep[] = [
   {
-    targetId: 'tour-my-area',
-    title: 'Pick Your Area',
+    targetId: 'tour-tabs',
+    title: 'Five Simple Tabs',
     description:
-      'Switch between Charminar, Jubilee Hills, or any Hyderabad zone to filter nearby hospitals.',
-    preferredSide: 'right',
+      'Today, Stock, AI Recommendations, Reports and Network. Pick your area and run the simulator under Network.',
+    preferredSide: 'bottom',
     padding: 6,
     borderRadius: 16,
   },

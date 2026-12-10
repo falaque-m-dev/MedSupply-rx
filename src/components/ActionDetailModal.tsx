@@ -104,7 +104,7 @@ export const ActionDetailModal: React.FC<ActionDetailModalProps> = ({
           aria-label="Close proposal dialog"
           tabIndex={-1}
           onClick={onClose}
-          className="fixed inset-0 bg-teal-950/35 dark:bg-black/65 backdrop-blur-md cursor-default"
+          className="fixed inset-0 bg-teal-950/35 dark:bg-black/65  cursor-default"
         />
         <motion.div
           ref={dialogRef}
@@ -113,9 +113,9 @@ export const ActionDetailModal: React.FC<ActionDetailModalProps> = ({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.98, y: 8 }}
           transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10 bg-white/90 dark:bg-[#0d1f1d]/90 backdrop-blur-2xl border border-white/80 dark:border-white/15 shadow-2xl rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden text-teal-950 dark:text-slate-100"
+          className="relative z-10 bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/15 shadow-2xl rounded-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden text-teal-950 dark:text-slate-100"
         >
-          <div className="px-6 py-4 border-b border-teal-950/10 dark:border-white/10 flex items-start justify-between gap-4">
+          <div className="px-6 py-4 border-b border-slate-200 dark:border-white/10 flex items-start justify-between gap-4">
             <div>
               <div className="text-xs text-teal-800 dark:text-teal-300 font-medium">
                 {proposal.targetFacilityName} ·{' '}
@@ -180,13 +180,13 @@ export const ActionDetailModal: React.FC<ActionDetailModalProps> = ({
               </div>
 
               {aiError && (
-                <div className="mb-3 p-3 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 rounded-2xl text-xs text-rose-700 dark:text-rose-200">
+                <div className="mb-3 p-3 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 rounded-lg text-xs text-rose-700 dark:text-rose-200">
                   {aiError}
                 </div>
               )}
 
               {aiText && (
-                <div className="mb-3 p-3.5 bg-white/70 dark:bg-black/25 border border-teal-950/10 dark:border-teal-500/30 rounded-2xl text-xs text-teal-950 dark:text-slate-200 leading-relaxed">
+                <div className="mb-3 p-3.5 bg-white dark:bg-black/25 border border-slate-200 dark:border-teal-500/30 rounded-lg text-xs text-teal-950 dark:text-slate-200 leading-relaxed">
                   {aiText}
                 </div>
               )}
@@ -219,7 +219,7 @@ export const ActionDetailModal: React.FC<ActionDetailModalProps> = ({
             />
           </div>
 
-          <div className="px-6 py-4 bg-white/60 dark:bg-black/25 border-t border-teal-950/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div className="px-6 py-4 bg-white dark:bg-black/25 border-t border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs text-teal-900/80 dark:text-slate-400">
               {proposal.status === 'pending'
                 ? 'Approving updates facility stock and creates a printable manifest'
@@ -234,7 +234,7 @@ export const ActionDetailModal: React.FC<ActionDetailModalProps> = ({
                       await onReject(proposal.id);
                       onClose();
                     }}
-                    className="px-4 py-2 text-xs font-medium text-teal-950 dark:text-slate-200 bg-white/80 dark:bg-white/10 border border-white dark:border-white/15 rounded-xl hover:bg-white dark:hover:bg-white/20"
+                    className="px-4 py-2 text-xs font-medium text-teal-950 dark:text-slate-200 bg-white dark:bg-white/10 border border-white dark:border-white/15 rounded-xl hover:bg-white dark:hover:bg-white/20"
                   >
                     Dismiss
                   </button>
@@ -242,7 +242,7 @@ export const ActionDetailModal: React.FC<ActionDetailModalProps> = ({
                     type="button"
                     disabled={submitting}
                     onClick={handleApprove}
-                    className="px-4 py-2 text-xs font-semibold text-white bg-[#0b2824] dark:bg-teal-700 rounded-xl hover:bg-[#123d37] dark:hover:bg-teal-800 disabled:opacity-50"
+                    className="px-4 py-2 text-xs font-semibold text-white bg-teal-700 dark:bg-teal-700 rounded-xl hover:bg-teal-800 dark:hover:bg-teal-800 disabled:opacity-50"
                   >
                     {submitting ? 'Approving...' : 'Approve & Create Dispatch Plan'}
                   </button>

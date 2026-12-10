@@ -12,7 +12,7 @@ export const DecisionReasoning: React.FC<DecisionReasoningProps> = ({
   complianceChecks,
 }) => {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-teal-950/10 dark:border-white/10">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-slate-200 dark:border-white/10">
       <div>
         <h4 className="text-xs font-semibold text-teal-900 dark:text-slate-300 mb-2.5">
           How AI Decided

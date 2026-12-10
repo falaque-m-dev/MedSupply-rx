@@ -56,8 +56,8 @@ export const FacilityDirectoryList: React.FC<FacilityDirectoryListProps> = ({
               key={item.facility.id}
               className={`w-full px-2.5 py-1.5 rounded-xl text-[11px] flex items-center justify-between gap-2 transition-colors ${
                 selected
-                  ? 'bg-[#0b2824] dark:bg-teal-700 text-white'
-                  : 'bg-white/60 dark:bg-black/25 hover:bg-white dark:hover:bg-white/10 text-teal-950 dark:text-slate-200'
+                  ? 'bg-teal-700 dark:bg-teal-700 text-white'
+                  : 'bg-white dark:bg-black/25 hover:bg-white dark:hover:bg-white/10 text-teal-950 dark:text-slate-200'
               }`}
             >
               <button
@@ -96,7 +96,7 @@ export const FacilityDirectoryList: React.FC<FacilityDirectoryListProps> = ({
                   className={`px-2 py-0.5 rounded-lg text-[10px] font-medium whitespace-nowrap transition-colors ${
                     selected
                       ? 'bg-white/20 hover:bg-white/30 text-white'
-                      : 'bg-teal-900/10 hover:bg-[#0b2824] text-teal-950 hover:text-white dark:bg-white/10 dark:text-teal-200 dark:hover:bg-teal-700 dark:hover:text-white'
+                      : 'bg-teal-900/10 hover:bg-teal-700 text-teal-950 hover:text-white dark:bg-white/10 dark:text-teal-200 dark:hover:bg-teal-700 dark:hover:text-white'
                   }`}
                 >
                   Directions

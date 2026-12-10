@@ -6,13 +6,13 @@ import { useNetworkState } from './hooks/useNetworkState';
 import { useMapNavigation } from './hooks/useMapNavigation';
 import { useScopedNetwork } from './hooks/useScopedNetwork';
 import { NavTab, useLiveDemo } from './hooks/useLiveDemo';
-import { AppSidebar } from './components/layout/AppSidebar';
-import { AppHeader } from './components/layout/AppHeader';
+import { TopNav } from './components/layout/TopNav';
+import { TabsContent } from './components/ui/tabs';
+import { groupOf } from './components/layout/navGroups';
+import { SubTabs } from './components/layout/SubTabs';
+import { NetworkView } from './components/views/NetworkView';
 import { KpiStrip } from './components/layout/KpiStrip';
-import { MobileDrawer } from './components/layout/MobileDrawer';
-import { MobileNav } from './components/layout/MobileNav';
 import { DemoDock } from './components/layout/DemoDock';
-import { AppBackdrop } from './components/layout/AppBackdrop';
 import { ErrorBanner } from './components/layout/ErrorBanner';
 import { DashboardView } from './components/views/DashboardView';
 import { WorkspaceView } from './components/views/WorkspaceView';
@@ -50,7 +50,6 @@ export default function App() {
 
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
   const [copilotOpen, setCopilotOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [activePacket, setActivePacket] = useState<ExecutionPacket | null>(null);
   const [selectedProposal, setSelectedProposal] = useState<DecisionProposal | null>(null);
   const { tourOpen, setTourOpen, handleCloseTour } = useTour();
@@ -120,58 +119,47 @@ export default function App() {
     pendingTransfersCount,
   } = useScopedNetwork({ snapshot, selectedZone, selectedFacilityId, facilitySearch, currentArea });
 
-  const sidebarProps = {
-    activeTab,
-    onSelectTab: setActiveTab,
-    snapshot,
-    sidebarFacilities,
-    currentArea,
-    onChangeArea: handleChangeArea,
-    facilitySearch,
-    onChangeSearch: setFacilitySearch,
-    selectedFacilityId,
-    onSelectFacility: setSelectedFacilityId,
-    selectedZone,
-    onSelectZone: handleSelectZone,
-  };
-
   return (
-    <div className="theme-transition relative min-h-screen flex overflow-x-hidden bg-[#e9f0ee] dark:bg-[#071312] text-teal-950 dark:text-slate-100">
-      <AppBackdrop />
-
-      <AppSidebar {...sidebarProps} />
-
-      <div className="relative z-10 flex-1 min-w-0 flex flex-col">
-        <AppHeader
-          selectedZone={selectedZone}
-          selectedFacilityId={selectedFacilityId}
-          snapshot={snapshot}
-          theme={theme}
-          onOpenTour={() => {
-            setActiveTab('dashboard');
-            setTourOpen(true);
-          }}
-          onToggleTheme={toggleTheme}
-          onOpenCopilot={() => setCopilotOpen(true)}
-          onOpenMenu={() => setMenuOpen(true)}
-        />
-
+    <div className="theme-transition relative min-h-screen bg-background text-foreground">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[3000] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+      >
+        Skip to main content
+      </a>
+      <TopNav
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        selectedZone={selectedZone}
+        selectedFacilityId={selectedFacilityId}
+        snapshot={snapshot}
+        theme={theme}
+        onOpenTour={() => {
+          setActiveTab('dashboard');
+          setTourOpen(true);
+        }}
+        onToggleTheme={toggleTheme}
+        onOpenCopilot={() => setCopilotOpen(true)}
+      >
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 px-3 sm:px-6 pt-4 pb-24 lg:pb-20 max-w-[1440px] w-full mx-auto space-y-5 focus:outline-none"
+          className="flex-1 px-3 sm:px-6 pt-4 pb-24 max-w-[1440px] w-full mx-auto space-y-5 focus:outline-none"
         >
+          <TabsContent value={groupOf(activeTab).id} className="space-y-5 focus:outline-none">
           {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
 
           {loading || !snapshot ? (
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="h-24 bg-white/60 dark:bg-[#0d1f1d]/60 border border-white/70 dark:border-white/10 rounded-3xl animate-pulse" />
+                <div key={i} className="h-24 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl animate-pulse" />
               ))}
             </div>
           ) : (
             <>
-              <KpiStrip
+              {activeTab === 'dashboard' && (
+                <>
+                <KpiStrip
                 snapshot={snapshot}
                 selectedZone={selectedZone}
                 totalTracked={totalTracked}
@@ -181,8 +169,6 @@ export default function App() {
                 pendingTransfersCount={pendingTransfersCount}
                 onSelectTab={setActiveTab}
               />
-
-              {activeTab === 'dashboard' && (
                 <DashboardView
                   snapshot={snapshot}
                   selectedFacilityId={selectedFacilityId}
@@ -192,8 +178,6 @@ export default function App() {
                   theme={theme}
                   activeRoute={activeRoute}
                   allowedFacilityIds={allowedFacilityIds}
-                  advancingDay={advancingDay}
-                  injectingSignal={injectingSignal}
                   onSelectFacility={setSelectedFacilityId}
                   onSelectZone={handleSelectZone}
                   onChangeArea={handleChangeArea}
@@ -203,14 +187,39 @@ export default function App() {
                   onViewTransferRoute={handleShowTransferRoute}
                   onSelectProposal={setSelectedProposal}
                   onViewAllDecisions={handleViewAllDecisions}
-                  onAdvanceDay={handleAdvanceDay}
-                  onToggleScenario={handleToggleScenario}
-                  onInjectClinicalNote={handleInjectSignal}
-                  onToggleSignal={handleToggleSignal}
+                />
+                </>
+              )}
+
+              {activeTab === 'network' && (
+                <NetworkView
+                  totalFacilities={snapshot.facilities.length}
+                  sidebarFacilities={sidebarFacilities}
+                  currentArea={currentArea}
+                  onChangeArea={handleChangeArea}
+                  facilitySearch={facilitySearch}
+                  onChangeSearch={setFacilitySearch}
+                  selectedFacilityId={selectedFacilityId}
+                  onSelectFacility={setSelectedFacilityId}
+                  selectedZone={selectedZone}
+                  onSelectZone={handleSelectZone}
+                  crisis={{
+                    scenarios: snapshot.scenarios,
+                    clinicalSignals: snapshot.clinicalSignals,
+                    currentSimDate: snapshot.currentSimDate,
+                    onAdvanceDay: handleAdvanceDay,
+                    advancingDay,
+                    onToggleScenario: handleToggleScenario,
+                    onInjectClinicalNote: handleInjectSignal,
+                    onToggleSignal: handleToggleSignal,
+                    injectingSignal,
+                  }}
                 />
               )}
 
-              {activeTab !== 'dashboard' && (
+              {activeTab !== 'dashboard' && activeTab !== 'network' && (
+                <div className="space-y-4">
+                  <SubTabs activeTab={activeTab} onSelectTab={setActiveTab} />
                 <WorkspaceView
                   activeTab={activeTab}
                   snapshot={snapshot}
@@ -228,27 +237,13 @@ export default function App() {
                   onShowRouteOnMap={handleShowTransferRoute}
                   onOpenPacket={setActivePacket}
                 />
+                </div>
               )}
             </>
           )}
+          </TabsContent>
         </main>
-      </div>
-
-      {menuOpen && (
-        <MobileDrawer label="Network filters" onClose={() => setMenuOpen(false)}>
-          <AppSidebar
-            {...sidebarProps}
-            drawer
-            onClose={() => setMenuOpen(false)}
-            onSelectFacility={(id) => {
-              setSelectedFacilityId(id);
-              setMenuOpen(false);
-            }}
-          />
-        </MobileDrawer>
-      )}
-
-      <MobileNav activeTab={activeTab} onSelectTab={setActiveTab} />
+      </TopNav>
 
       <Suspense fallback={null}>
         {selectedProposal && (

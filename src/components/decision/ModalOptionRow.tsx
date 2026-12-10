@@ -24,12 +24,12 @@ export const ModalOptionRow: React.FC<ModalOptionRowProps> = ({
 }) => {
   return (
     <div
-      className={`w-full rounded-2xl border transition-all p-4 space-y-2.5 ${
+      className={`w-full rounded-lg border transition-all p-4 space-y-2.5 ${
         !opt.feasible
           ? 'bg-white/40 dark:bg-black/15 border-teal-950/25 dark:border-white/20 border-dashed'
           : selected
             ? 'bg-white dark:bg-teal-950/50 border-teal-700 dark:border-teal-400 ring-1 ring-teal-700 dark:ring-teal-400'
-            : 'bg-white/65 dark:bg-black/20 border-white/80 dark:border-white/10 hover:bg-white dark:hover:bg-white/5'
+            : 'bg-white dark:bg-black/20 border-slate-200 dark:border-white/10 hover:bg-white dark:hover:bg-white/5'
       }`}
     >
       <button
@@ -105,7 +105,7 @@ export const ModalOptionRow: React.FC<ModalOptionRowProps> = ({
 
       {opt.procurementDetail?.vendorQuotes &&
         opt.procurementDetail.vendorQuotes.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 pt-1 border-t border-teal-950/10 dark:border-white/10">
+          <div className="flex flex-wrap gap-1.5 pt-1 border-t border-slate-200 dark:border-white/10">
             {opt.procurementDetail.vendorQuotes.map((q) => {
               const isQSelected =
                 (selectedVendorName ?? opt.procurementDetail?.vendorName) ===
@@ -120,7 +120,7 @@ export const ModalOptionRow: React.FC<ModalOptionRowProps> = ({
                   className={`px-2 py-1 rounded-lg border text-[10.5px] font-mono transition-colors cursor-pointer disabled:cursor-not-allowed ${
                     isQSelected
                       ? 'bg-teal-900/10 dark:bg-teal-400/20 border-teal-700/40 dark:border-teal-400/50 text-teal-950 dark:text-white font-semibold'
-                      : 'bg-white/60 dark:bg-black/25 border-white/70 dark:border-white/10 text-teal-900/80 dark:text-slate-300 hover:bg-white dark:hover:bg-white/10'
+                      : 'bg-white dark:bg-black/25 border-slate-200 dark:border-white/10 text-teal-900/80 dark:text-slate-300 hover:bg-white dark:hover:bg-white/10'
                   }`}
                 >
                   {q.vendorName.split(' ')[0]} ·{' '}

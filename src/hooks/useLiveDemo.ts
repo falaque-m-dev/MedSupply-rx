@@ -14,7 +14,8 @@ export type NavTab =
   | 'predictions'
   | 'redistribution'
   | 'procurement'
-  | 'reports';
+  | 'reports'
+  | 'network';
 
 export interface DemoState {
   active: boolean;

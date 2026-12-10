@@ -12,6 +12,6 @@ Run everything: `npm run test:coverage && npm run test:e2e`.
 | Components and hooks (Testing Library, jsdom) | `src/tests/*.test.tsx` | modals, scenarios, ledger, CSV export, language and preferences, screen-reader facility list, API client (session id, errors, snapshot validation), theme hook |
 | End to end (Playwright, Chromium) | `e2e/medsupply.spec.ts` | the guardrail-blocks-then-approve clinical flow; axe on all views |
 
-**Numbers at time of writing:** 103 Vitest checks in 21 files; about 90% line coverage on `server/engine` and about 72% across `server/`, `src/utils` and `src/hooks`. 4 Playwright tests. UI components are covered by Playwright and component tests rather than the coverage figure. CI runs all of it plus typecheck, lint, limits, traceability, audit and both builds.
+**Numbers at time of writing:** 101 Vitest checks in 21 files; about 90% line coverage on `server/engine` and about 72% across `server/`, `src/utils` and `src/hooks`. 4 Playwright tests. UI components are covered by Playwright and component tests rather than the coverage figure. CI runs all of it plus typecheck, lint, limits, traceability, audit and both builds.
 
 **Known limits.** Vertex AI was tested against a mocked SDK only. Translations are not tested for linguistic quality.

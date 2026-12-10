@@ -1,7 +1,6 @@
 import React, { Suspense } from 'react';
 import { HyderabadZone, NetworkSnapshot } from '../../../shared/types';
 import { SimulatedArea } from '../../utils/geo';
-import { CrisisSimulatorBar } from '../CrisisSimulatorBar';
 import { ForecastChartCard } from '../ForecastChartCard';
 import { RecommendationsCard } from '../RecommendationsCard';
 import { FacilityOverviewCard } from '../lazyComponents';
@@ -9,7 +8,6 @@ import { FacilityOverviewCard } from '../lazyComponents';
 type Props<T> = React.ComponentProps<T extends React.ElementType ? T : never>;
 type MapProps = Props<typeof FacilityOverviewCard>;
 type RecommendationProps = Props<typeof RecommendationsCard>;
-type CrisisProps = Props<typeof CrisisSimulatorBar>;
 
 interface DashboardViewProps {
   snapshot: NetworkSnapshot;
@@ -20,8 +18,6 @@ interface DashboardViewProps {
   theme: 'light' | 'dark';
   activeRoute: MapProps['activeRoute'];
   allowedFacilityIds: Set<string> | null;
-  advancingDay: CrisisProps['advancingDay'];
-  injectingSignal: CrisisProps['injectingSignal'];
   onSelectFacility: MapProps['onSelectFacility'];
   onSelectZone: MapProps['onSelectZone'];
   onChangeArea: MapProps['onChangeArea'];
@@ -31,10 +27,6 @@ interface DashboardViewProps {
   onViewTransferRoute: MapProps['onViewTransferRoute'];
   onSelectProposal: RecommendationProps['onSelectProposal'];
   onViewAllDecisions: RecommendationProps['onViewAllDecisions'];
-  onAdvanceDay: CrisisProps['onAdvanceDay'];
-  onToggleScenario: CrisisProps['onToggleScenario'];
-  onInjectClinicalNote: CrisisProps['onInjectClinicalNote'];
-  onToggleSignal: CrisisProps['onToggleSignal'];
 }
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
@@ -46,8 +38,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   theme,
   activeRoute,
   allowedFacilityIds,
-  advancingDay,
-  injectingSignal,
   onSelectFacility,
   onSelectZone,
   onChangeArea,
@@ -57,17 +47,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onViewTransferRoute,
   onSelectProposal,
   onViewAllDecisions,
-  onAdvanceDay,
-  onToggleScenario,
-  onInjectClinicalNote,
-  onToggleSignal,
 }) => {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
         <div
           data-tour-id="tour-forecast-chart"
-          className="xl:col-span-4 rounded-3xl h-full min-w-0"
+          className="xl:col-span-7 rounded-xl h-full min-w-0"
         >
           <ForecastChartCard
             forecasts={snapshot.forecasts}
@@ -77,13 +63,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
         <div
           data-tour-id="tour-network-map"
-          className="xl:col-span-4 rounded-3xl h-full min-w-0"
+          className="xl:col-span-12 order-last rounded-xl h-full min-w-0"
         >
           <Suspense
             fallback={
               <div
                 aria-hidden="true"
-                className="h-full min-h-[360px] rounded-3xl bg-white/60 dark:bg-[#0d1f1d]/60 backdrop-blur-xl border border-white/70 dark:border-white/10 animate-pulse"
+                className="h-full min-h-[360px] rounded-xl bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/10 animate-pulse"
               />
             }
           >
@@ -110,7 +96,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
         <div
           data-tour-id="tour-recommendations"
-          className="xl:col-span-4 rounded-3xl h-full min-w-0"
+          className="xl:col-span-5 rounded-xl h-full min-w-0"
         >
           <RecommendationsCard
             proposals={snapshot.proposals}
@@ -124,18 +110,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           />
         </div>
       </div>
-
-      <CrisisSimulatorBar
-        scenarios={snapshot.scenarios}
-        clinicalSignals={snapshot.clinicalSignals}
-        currentSimDate={snapshot.currentSimDate}
-        onAdvanceDay={onAdvanceDay}
-        advancingDay={advancingDay}
-        onToggleScenario={onToggleScenario}
-        onInjectClinicalNote={onInjectClinicalNote}
-        onToggleSignal={onToggleSignal}
-        injectingSignal={injectingSignal}
-      />
     </div>
   );
 };
