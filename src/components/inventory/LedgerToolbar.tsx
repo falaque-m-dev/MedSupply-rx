@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Download, Search, Upload, X } from 'lucide-react';
 import { Facility, Zone } from '../../../shared/types';
-import { downloadCsv, SAMPLE_CLINIC_CSV } from '../../utils/csv';
+import { downloadCsv, buildSampleClinicCsv } from '../../utils/csv';
 import { useCity } from '../../context/CityContext';
 import { GlassSelect } from '../GlassSelect';
 import { RiskFilter } from './filterForecasts';
@@ -170,7 +170,7 @@ export const LedgerToolbar: React.FC<LedgerToolbarProps> = ({
               />
               <button
                 type="button"
-                onClick={() => downloadCsv('hyderabad-clinic-sample.csv', SAMPLE_CLINIC_CSV)}
+                onClick={() => downloadCsv(`${city.id}-clinic-sample.csv`, buildSampleClinicCsv(facilities.map((f) => f.code)))}
                 className="px-3 py-1.5 text-xs font-medium bg-white dark:bg-white/10 text-teal-950 dark:text-slate-100 border border-slate-200 dark:border-white/15 rounded-full hover:bg-white dark:hover:bg-white/20 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />

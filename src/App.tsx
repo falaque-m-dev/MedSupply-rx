@@ -270,6 +270,7 @@ export default function App() {
 
         {copilotOpen && (
           <SupplyCopilotDrawer
+            key={city.id}
             open={copilotOpen}
             onClose={() => setCopilotOpen(false)}
             onAsk={handleAskCopilot}

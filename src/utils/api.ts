@@ -53,7 +53,8 @@ export function isNetworkSnapshot(value: unknown): value is NetworkSnapshot {
     Array.isArray(candidate.batches) &&
     Array.isArray(candidate.forecasts) &&
     Array.isArray(candidate.proposals) &&
-    Boolean(candidate.kpis && typeof candidate.kpis === 'object')
+    Boolean(candidate.kpis && typeof candidate.kpis === 'object') &&
+    Array.isArray(candidate.city?.areas)
   );
 }
 

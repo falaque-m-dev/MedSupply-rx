@@ -1,5 +1,4 @@
 import React from 'react';
-import { useCity } from '../../context/CityContext';
 import { useLanguage } from '../../hooks/useLanguage';
 import { NavTab } from '../../hooks/useLiveDemo';
 import { cn } from '@/lib/utils';
@@ -20,7 +19,6 @@ interface SidebarProps extends NavProps, FacilitySearchPanelProps {
 
 export const AppSidebar: React.FC<SidebarProps> = ({ activeTab, onSelectTab, areaId, onChangeArea, ...search }) => {
   const { t } = useLanguage();
-  const city = useCity();
   const current = groupOf(activeTab).id;
   return (
     <aside className="sticky top-0 hidden h-screen w-60 overflow-y-auto shrink-0 flex-col justify-between border-e border-border bg-card p-4 lg:flex">
@@ -59,7 +57,7 @@ export const AppSidebar: React.FC<SidebarProps> = ({ activeTab, onSelectTab, are
 
         <div className="space-y-1.5 border-t border-border pt-4">
           <div className="px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            {t('network', { city: city.name })}
+            {t('location')}
           </div>
           <CitySelect />
           <AreaSelect areaId={areaId} onChangeArea={onChangeArea} />

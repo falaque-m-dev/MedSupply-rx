@@ -27,6 +27,7 @@ export const ur: Record<MessageKey, string> = {
   navReports: 'رپورٹس',
   tagline: 'پیش گوئی · منصوبہ · روک تھام',
   network: '{city} نیٹ ورک',
+  location: 'مقام',
   simulateArea: 'میرا موجودہ علاقہ منتخب کریں',
   myArea: 'میرا علاقہ: {area}',
   searchLabel: 'ہسپتال، علاقے یا ادویات تلاش کریں',

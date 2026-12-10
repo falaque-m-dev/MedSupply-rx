@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   DecisionProposal,
   ExecutionPacket,
@@ -79,6 +79,13 @@ export function useLiveDemo({
       completedPacket: null,
     });
   }, []);
+
+  useEffect(() => {
+    demoSeqRef.current++;
+    setDemoState({ active: false, step: 0, total: 6, label: '', completedPacket: null });
+    setSelectedProposal(null);
+    setActivePacket(null);
+  }, [city.id, setSelectedProposal, setActivePacket]);
 
   const runAutomaticLiveDemo = useCallback(async () => {
     const seq = ++demoSeqRef.current;

@@ -27,6 +27,7 @@ export const hi: Record<MessageKey, string> = {
   navReports: 'रिपोर्ट',
   tagline: 'अनुमान · योजना · रोकथाम',
   network: '{city} नेटवर्क',
+  location: 'स्थान',
   simulateArea: 'मेरा वर्तमान क्षेत्र चुनें',
   myArea: 'मेरा क्षेत्र: {area}',
   searchLabel: 'अस्पताल, क्षेत्र या दवा खोजें',

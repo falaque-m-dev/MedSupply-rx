@@ -178,6 +178,13 @@ Hyderabad is the default city. Delhi, Mumbai and Bengaluru use the same engine w
 | Mumbai | `14` | `5` | `62` | `31` |
 | Bengaluru | `14` | `5` | `62` | `32` |
 
+### Supported cities and areas
+
+- **Hyderabad, Telangana** (default): Jubilee Hills, Charminar, Banjara Hills, Secunderabad, Somajiguda, Ameerpet, Gachibowli, Madhapur / HITEC City, Balanagar, Kukatpally
+- **Delhi, Delhi NCT:** Connaught Place, AIIMS / Ansari Nagar, Civil Lines, Dilshad Garden, Dwarka
+- **Mumbai, Maharashtra:** Fort / CST, Parel, Bandra, Ghatkopar, Vashi
+- **Bengaluru, Karnataka:** Shivajinagar, Jayanagar, Hebbal, Indiranagar, Rajajinagar
+
 ### Hyderabad baseline
 
 1. **Facilities (`19` total across `6` zones):** `4` in *Charminar & Old City* (including rural PHC clinic and tertiary hospitals), `4` in *Jubilee & Banjara Hills*, `3` in *Secunderabad & Begumpet*, `3` in *Somajiguda & Ameerpet*, `3` in *Gachibowli & HITEC City*, and `2` in *Balanagar & Kukatpally*.

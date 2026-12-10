@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   CityId,
   ExecutionPacket,
@@ -206,12 +206,16 @@ export function useNetworkState() {
     return next;
   }, []);
 
+  const citySeq = useRef(0);
   const changeCity = useCallback(async (cityId: CityId) => {
+    const seq = ++citySeq.current;
     try {
-      setSnapshot(await apiSnapshot('/api/network/city', jsonRequest('POST', { cityId })));
+      const next = await apiSnapshot('/api/network/city', jsonRequest('POST', { cityId }));
+      if (seq !== citySeq.current) return;
+      setSnapshot(next);
       setError(null);
     } catch (err) {
-      setError(getErrorMessage(err));
+      if (seq === citySeq.current) setError(getErrorMessage(err));
     }
   }, []);
 

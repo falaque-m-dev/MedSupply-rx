@@ -25,6 +25,7 @@ export const en = {
   navReports: 'Reports',
   tagline: 'Predict · Plan · Prevent',
   network: '{city} Network',
+  location: 'Location',
   simulateArea: 'Simulate My Current Area',
   myArea: 'My Area: {area}',
   searchLabel: 'Search hospitals, areas, or medicines',

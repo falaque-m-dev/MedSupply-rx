@@ -1,11 +1,15 @@
 import { AuditEvent, ExecutionPacket, ForecastResult } from '../../shared/types';
 
-export const SAMPLE_CLINIC_CSV = [
-  'facility,sku,quantity,batchNumber,expiryDate,coldChainVerified',
-  'HYD-D,MED-ORS,120,,,true',
-  'HYD-F,MED-DOLO650,240,DOL-HYD-991,2027-06-15,true',
-  'HYD-A,MED-INS,45,INS-HYD-402,2027-04-20,true',
-].join('\n');
+export function buildSampleClinicCsv(facilityCodes: string[]): string {
+  const [a, b = a, c = a] = facilityCodes;
+  const tag = (code: string) => code.split('-')[0];
+  return [
+    'facility,sku,quantity,batchNumber,expiryDate,coldChainVerified',
+    `${a},MED-ORS,120,,,true`,
+    `${b},MED-DOLO650,240,DOL-${tag(b)}-991,2027-06-15,true`,
+    `${c},MED-INS,45,INS-${tag(c)}-402,2027-04-20,true`,
+  ].join('\n');
+}
 
 const FORMULA_TRIGGER_RE = /^[\s\u0000-\u001F]*[=+\-@\t\r]/;
 

@@ -27,6 +27,7 @@ export const te: Record<MessageKey, string> = {
   navReports: 'నివేదికలు',
   tagline: 'అంచనా · ప్రణాళిక · నివారణ',
   network: '{city} నెట్‌వర్క్',
+  location: 'స్థానం',
   simulateArea: 'నా ప్రస్తుత ప్రాంతాన్ని ఎంచుకోండి',
   myArea: 'నా ప్రాంతం: {area}',
   searchLabel: 'ఆసుపత్రులు, ప్రాంతాలు లేదా మందులను వెతకండి',
