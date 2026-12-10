@@ -18,6 +18,7 @@ export const ur: Record<MessageKey, string> = {
   navToday: 'آج',
   navStock: 'اسٹاک',
   navAi: 'اے آئی سفارشات',
+  navAiShort: 'اے آئی',
   navNetwork: 'نیٹ ورک',
   navInventory: 'انوینٹری',
   navPredictions: 'پیش گوئیاں',

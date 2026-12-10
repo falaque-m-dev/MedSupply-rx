@@ -131,7 +131,7 @@ flowchart LR
 
 ## 4. Complete Application Features & User Walkthrough
 
-1. **Five Focused Tabs:** `Today` (KPIs, forecast, map), `Stock` (Inventory / Predictions), `AI Recommendations` (Redistribution / Procurement action queue), `Reports`, and `Network` (area, hospital filter and the disruption simulator). The same top tab bar is used on desktop and phone.
+1. **Five Focused Tabs:** `Today` (KPIs, forecast, map), `Stock` (Inventory / Predictions), `AI Recommendations` (Redistribution / Procurement action queue), `Reports`, and `Network` (area, hospital filter and the disruption simulator). Sidebar on desktop, bottom bar on phones.
 2. **Hyderabad Zone & Locality Scope:** Pick from `10` Hyderabad areas (`Charminar`, `Jubilee Hills`, `Banjara Hills`, `Secunderabad`, `Somajiguda`, `Ameerpet`, `Gachibowli`, `Madhapur / HITEC City`, `Balanagar`, `Kukatpally`) via `My Area` or select any hospital directly in `AppSidebar` sorted by live road distance and drive minutes.
 3. **Search Across Entities & SKUs:** Filter facilities instantly by hospital name, neighborhood, facility code, street address, or stocked medicine SKU (for example `Dolo 650`), displaying current unit counts inline.
 4. **Interactive Street Map & Turn by Turn Routing (`FacilityOverviewCard.tsx`, `src/components/map/*`, `src/utils/geo/*`):** Color coded Leaflet markers indicate `Healthy Surplus`, `Watch`, or `Stockout Risk`. Selecting directions or a transfer fetches live OSRM road geometry with a `1.35x` Hyderabad traffic multiplier, falls back seamlessly to `15` pre calibrated inter zone and `6` intra zone Hyderabad arterial corridors (`1.28x` road factor, `24 km/h`), and launches verified Google Maps driving directions.

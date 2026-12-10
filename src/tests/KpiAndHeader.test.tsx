@@ -1,11 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { TopNav } from '../components/layout/TopNav';
+import { AppHeader } from '../components/layout/AppHeader';
+import { AppSidebar } from '../components/layout/AppSidebar';
 import { KpiStrip } from '../components/layout/KpiStrip';
 import { SupplyStateStore } from '../../server/engine/stateStore';
 
-describe('TopNav and KpiStrip', () => {
+describe('AppHeader, AppSidebar and KpiStrip', () => {
   const snapshot = new SupplyStateStore().getSnapshot();
 
   it('displays active zone and triggers header actions cleanly', async () => {
@@ -13,12 +14,9 @@ describe('TopNav and KpiStrip', () => {
     const onOpenTour = vi.fn();
     const onToggleTheme = vi.fn();
     const onOpenCopilot = vi.fn();
-    const onSelectTab = vi.fn();
 
     render(
-      <TopNav
-        activeTab="dashboard"
-        onSelectTab={onSelectTab}
+      <AppHeader
         selectedZone="Charminar & Old City"
         selectedFacilityId={null}
         snapshot={snapshot}
@@ -26,14 +24,10 @@ describe('TopNav and KpiStrip', () => {
         onOpenTour={onOpenTour}
         onToggleTheme={onToggleTheme}
         onOpenCopilot={onOpenCopilot}
-      >
-        <div />
-      </TopNav>
+      />
     );
 
     expect(screen.getByText(/Charminar & Old City/)).toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: 'AI Recommendations' }));
-    expect(onSelectTab).toHaveBeenCalledWith('redistribution');
     await user.click(screen.getByRole('button', { name: 'Guide' }));
     await user.click(screen.getByRole('button', { name: 'Switch to dark mode' }));
     await user.click(screen.getByRole('button', { name: 'Ask Assistant' }));
@@ -41,6 +35,15 @@ describe('TopNav and KpiStrip', () => {
     expect(onOpenTour).toHaveBeenCalledTimes(1);
     expect(onToggleTheme).toHaveBeenCalledTimes(1);
     expect(onOpenCopilot).toHaveBeenCalledTimes(1);
+  });
+
+  it('sidebar switches tabs and marks the current one', async () => {
+    const user = userEvent.setup();
+    const onSelectTab = vi.fn();
+    render(<AppSidebar activeTab="inventory" onSelectTab={onSelectTab} />);
+    expect(screen.getByRole('button', { name: 'Stock' })).toHaveAttribute('aria-current', 'page');
+    await user.click(screen.getByRole('button', { name: 'AI Recommendations' }));
+    expect(onSelectTab).toHaveBeenCalledWith('redistribution');
   });
 
   it('routes KPI clicks to matching workspace tabs', async () => {

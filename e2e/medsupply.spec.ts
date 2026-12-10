@@ -13,7 +13,10 @@ const VIEW_TAB: Record<string, [string, string?]> = {
 
 async function openView(page: Page, view: string) {
   const [tab, sub] = VIEW_TAB[view];
-  await page.getByRole('tab', { name: tab }).click();
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('button', { name: tab, exact: true })
+    .click();
   if (sub) await page.getByRole('button', { name: sub, exact: true }).click();
 }
 

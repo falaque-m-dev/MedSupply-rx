@@ -31,6 +31,6 @@
 
 **Decision.** UI primitives (Button, Card, Badge, Tabs) follow shadcn/ui on Radix with CSS-variable tokens (`--background`, `--card`, `--primary`, `--border`, `--muted-foreground`) defined in `src/index.css`. The look is slate neutrals with one teal accent, Inter and JetBrains Mono (self-hosted via Fontsource, no third-party font requests), and light mode is the default. Status colours are always paired with an icon and text.
 
-**Navigation.** One top tab bar on every screen size (Today, Stock, AI Recommendations, Reports, Network) replaces the sidebar, bottom bar and drawer. Sub-views (Inventory/Predictions, Redistribution/Procurement) are a segmented control inside their tab.
+**Navigation.** Five destinations (Today, Stock, AI Recommendations, Reports, Network): a left sidebar on desktop and a bottom bar on phones, one nav at a time. Sub-views (Inventory/Predictions, Redistribution/Procurement) are a segmented control inside their tab.
 
-**Why.** One navigation pattern removes the desktop/mobile split, and tokens keep light and dark consistent. Custom SVG charts stay, animated with `motion`, rather than adding a chart library.
+**Why.** Thumb-reachable bottom navigation on phones and a persistent sidebar on desktop, and tokens keep light and dark consistent. Custom SVG charts stay, animated with `motion`, rather than adding a chart library.

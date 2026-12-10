@@ -16,6 +16,7 @@ export const en = {
   navToday: 'Today',
   navStock: 'Stock',
   navAi: 'AI Recommendations',
+  navAiShort: 'AI',
   navNetwork: 'Network',
   navInventory: 'Inventory',
   navPredictions: 'Predictions',

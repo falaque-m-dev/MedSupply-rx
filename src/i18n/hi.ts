@@ -18,6 +18,7 @@ export const hi: Record<MessageKey, string> = {
   navToday: 'आज',
   navStock: 'स्टॉक',
   navAi: 'एआई सिफ़ारिशें',
+  navAiShort: 'एआई',
   navNetwork: 'नेटवर्क',
   navInventory: 'इन्वेंट्री',
   navPredictions: 'पूर्वानुमान',

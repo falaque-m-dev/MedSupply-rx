@@ -20,6 +20,11 @@ interface TargetRect {
   height: number;
 }
 
+function findTarget(id: string): HTMLElement | null {
+  const all = document.querySelectorAll<HTMLElement>(`[data-tour-id^="${id}"]`);
+  return Array.from(all).find((el) => el.getBoundingClientRect().width > 0) ?? null;
+}
+
 export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
   open,
   ready = true,
@@ -47,9 +52,7 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
 
   const measureTarget = useCallback(() => {
     if (!open || !ready) return;
-    const el = document.querySelector<HTMLElement>(
-      `[data-tour-id="${step.targetId}"]`
-    );
+    const el = findTarget(step.targetId);
     if (!el) return;
     const r = el.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) return;
@@ -79,9 +82,7 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
     const stopTrackingAt = performance.now() + 550;
 
     const findAndScroll = () => {
-      const el = document.querySelector<HTMLElement>(
-        `[data-tour-id="${step.targetId}"]`
-      );
+      const el = findTarget(step.targetId);
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
         measureTarget();
@@ -213,8 +214,7 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
             {step.description}
           </p>
 
-          <div className="mt-4 pt-2.5 border-t border-slate-200 dark:border-white/10 flex items-center justify-between gap-2">
-            <div className="flex items-center" aria-label={`Step ${stepIdx + 1} of ${COACH_STEPS.length}`}>
+          <div className="mt-4 pt-2.5 border-t border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-x-2 gap-y-2">            <div className="flex items-center" aria-label={`Step ${stepIdx + 1} of ${COACH_STEPS.length}`}>
               {COACH_STEPS.map((s, idx) => (
                 <button
                   key={s.targetId}
@@ -234,7 +234,7 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
               ))}
             </div>
 
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="ms-auto flex items-center gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={onClose}

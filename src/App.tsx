@@ -6,9 +6,8 @@ import { useNetworkState } from './hooks/useNetworkState';
 import { useMapNavigation } from './hooks/useMapNavigation';
 import { useScopedNetwork } from './hooks/useScopedNetwork';
 import { NavTab, useLiveDemo } from './hooks/useLiveDemo';
-import { TopNav } from './components/layout/TopNav';
-import { TabsContent } from './components/ui/tabs';
-import { groupOf } from './components/layout/navGroups';
+import { AppHeader } from './components/layout/AppHeader';
+import { AppSidebar, BottomNav } from './components/layout/AppSidebar';
 import { SubTabs } from './components/layout/SubTabs';
 import { NetworkView } from './components/views/NetworkView';
 import { KpiStrip } from './components/layout/KpiStrip';
@@ -120,16 +119,16 @@ export default function App() {
   } = useScopedNetwork({ snapshot, selectedZone, selectedFacilityId, facilitySearch, currentArea });
 
   return (
-    <div className="theme-transition relative min-h-screen bg-background text-foreground">
+    <div className="theme-transition relative flex min-h-screen bg-background text-foreground">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[3000] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
       >
         Skip to main content
       </a>
-      <TopNav
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
+      <AppSidebar activeTab={activeTab} onSelectTab={setActiveTab} />
+      <div className="flex min-w-0 flex-1 flex-col">
+      <AppHeader
         selectedZone={selectedZone}
         selectedFacilityId={selectedFacilityId}
         snapshot={snapshot}
@@ -140,13 +139,12 @@ export default function App() {
         }}
         onToggleTheme={toggleTheme}
         onOpenCopilot={() => setCopilotOpen(true)}
-      >
+      />
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 px-3 sm:px-6 pt-4 pb-24 max-w-[1440px] w-full mx-auto space-y-5 focus:outline-none"
+          className="flex-1 px-3 sm:px-6 pt-4 pb-24 lg:pb-10 max-w-[1440px] w-full mx-auto space-y-5 focus:outline-none"
         >
-          <TabsContent value={groupOf(activeTab).id} className="space-y-5 focus:outline-none">
           {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
 
           {loading || !snapshot ? (
@@ -241,9 +239,9 @@ export default function App() {
               )}
             </>
           )}
-          </TabsContent>
         </main>
-      </TopNav>
+      </div>
+      <BottomNav activeTab={activeTab} onSelectTab={setActiveTab} />
 
       <Suspense fallback={null}>
         {selectedProposal && (

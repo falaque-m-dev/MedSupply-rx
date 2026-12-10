@@ -18,6 +18,7 @@ export const te: Record<MessageKey, string> = {
   navToday: 'ఈ రోజు',
   navStock: 'స్టాక్',
   navAi: 'AI సిఫార్సులు',
+  navAiShort: 'AI',
   navNetwork: 'నెట్‌వర్క్',
   navInventory: 'ఇన్వెంటరీ',
   navPredictions: 'అంచనాలు',
