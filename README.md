@@ -1,6 +1,20 @@
 # MedSupply: Clinical Supply Chain & Inventory Balancing Intelligence
 
-<img width="1906" height="935" alt="Screenshot 2026-12-10 033220" src="https://github.com/user-attachments/assets/703413f8-1498-41a4-bf88-57c1f40cc5ef" />
+## Screenshots
+
+### Web
+
+![Today: KPIs, 14-day stockout forecast, AI recommendations and the Hyderabad network map](docs/screenshots/web-today.png)
+
+| Stock | AI Recommendations | Reports | Network |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/web-stock.png" alt="Stock tab: inventory table" width="240"> | <img src="docs/screenshots/web-ai.png" alt="AI Recommendations tab: action queue, compared options and safety checks" width="240"> | <img src="docs/screenshots/web-reports.png" alt="Reports tab: manifests and activity log" width="240"> | <img src="docs/screenshots/web-network.png" alt="Network tab: area filter, hospitals and disruption simulator" width="240"> |
+
+### Mobile
+
+| Today | Stock | AI Recommendations | Reports | Network |
+| --- | --- | --- | --- | --- |
+| <img src="docs/screenshots/mobile-today.png" alt="Mobile Today tab" width="170"> | <img src="docs/screenshots/mobile-stock.png" alt="Mobile Stock tab with medicine cards" width="170"> | <img src="docs/screenshots/mobile-ai.png" alt="Mobile AI Recommendations tab" width="170"> | <img src="docs/screenshots/mobile-reports.png" alt="Mobile Reports tab" width="170"> | <img src="docs/screenshots/mobile-network.png" alt="Mobile Network tab" width="170"> |
 
 **MedSupply** is a clinical pharmacy operations and predictive supply chain intelligence platform built for hospital networks in **Hyderabad, Telangana** (`19` hospitals, clinics, and depots across `6` city zones). It detects medicine shortages days before shelves run empty, rescues near expiry inventory through First Expired First Out (FEFO) inter hospital cascade transfers, enforces `5` hard clinical safety guardrails before any dispatch, and generates printable execution manifests backed by live street routing.
 
