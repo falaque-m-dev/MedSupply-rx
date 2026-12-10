@@ -48,9 +48,22 @@ export const AppSidebar: React.FC<NavProps> = ({ activeTab, onSelectTab }) => {
         </nav>
       </div>
 
-      <div className="border-t border-border px-2 pt-4 text-xs text-muted-foreground">
-        <div className="font-semibold text-foreground">Dr. Elena Vance</div>
-        <div>{t('pharmacyOps')}</div>
+      <div className="border-t border-border pt-4">
+        <button
+          type="button"
+          aria-describedby="demo-account-tip"
+          className="group relative w-full rounded-lg px-2 py-1.5 text-start text-xs text-muted-foreground hover:bg-muted cursor-default"
+        >
+          <span className="block font-semibold text-foreground">Dr. Elena Vance</span>
+          <span className="block">{t('pharmacyOps')}</span>
+          <span
+            id="demo-account-tip"
+            role="tooltip"
+            className="pointer-events-none absolute bottom-full start-2 mb-2 hidden whitespace-nowrap rounded-md bg-foreground px-2.5 py-1 text-xs font-medium text-background group-hover:block group-focus-visible:block"
+          >
+            Demo account
+          </span>
+        </button>
       </div>
     </aside>
   );

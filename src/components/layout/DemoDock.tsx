@@ -24,7 +24,7 @@ export const DemoDock: React.FC<DemoDockProps> = ({
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-36 lg:bottom-20 end-3 sm:end-6 z-30 max-w-sm rounded-lg px-4 py-3 bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/15 shadow-sm dark:shadow-sm flex items-center gap-3"
+          className="fixed bottom-36 lg:bottom-20 end-3 sm:end-6 z-30 max-w-sm rounded-lg px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-sm flex items-center gap-3"
         >
           {demoState.active ? (
             <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping shrink-0" />
@@ -66,7 +66,7 @@ export const DemoDock: React.FC<DemoDockProps> = ({
           <div
             id="live-demo-tooltip"
             role="tooltip"
-            className="pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-150 absolute bottom-full end-0 mb-2.5 w-64 rounded-lg p-3 bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/15 shadow-sm dark:shadow-sm text-start"
+            className="pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-150 absolute bottom-full end-0 mb-2.5 w-64 rounded-lg p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-sm text-start"
           >
             <div className="text-[11.5px] font-semibold text-teal-950 dark:text-white">
               {demoState.active ? 'Stop Live Demo' : 'Automatic Live Demo'}
@@ -107,7 +107,7 @@ export const DemoDock: React.FC<DemoDockProps> = ({
           <div
             id="reset-network-tooltip"
             role="tooltip"
-            className="pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-150 absolute bottom-full end-0 mb-2.5 w-64 rounded-lg p-3 bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/15 shadow-sm dark:shadow-sm text-start"
+            className="pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-150 absolute bottom-full end-0 mb-2.5 w-64 rounded-lg p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-sm text-start"
           >
             <div className="text-[11.5px] font-semibold text-teal-950 dark:text-white">
               Reset Simulations &amp; Stock
@@ -121,7 +121,7 @@ export const DemoDock: React.FC<DemoDockProps> = ({
             type="button"
             onClick={onResetNetwork}
             aria-describedby="reset-network-tooltip"
-            className="px-3.5 py-2.5 text-xs font-medium text-teal-950 dark:text-slate-100 bg-white dark:bg-slate-900  border border-white/90 dark:border-white/15 rounded-full shadow-sm dark:shadow-sm hover:bg-white dark:hover:bg-[#132c29] flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-700/25 dark:focus:ring-teal-400/30"
+            className="px-3.5 py-2.5 text-xs font-medium text-teal-950 dark:text-slate-100 bg-white dark:bg-slate-900 border border-white/90 dark:border-white/15 rounded-full shadow-sm hover:bg-white dark:hover:bg-[#132c29] flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-700/25 dark:focus:ring-teal-400/30"
           >
             <RotateCcw className="w-3.5 h-3.5 text-teal-800 dark:text-teal-300 transition-transform duration-300 group-hover:-rotate-45" />
             <span>Reset</span>

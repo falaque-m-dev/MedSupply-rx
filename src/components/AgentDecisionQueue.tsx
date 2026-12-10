@@ -73,7 +73,7 @@ export const AgentDecisionQueue: React.FC<AgentDecisionQueueProps> = ({
 
   if (filtered.length === 0) {
     return (
-      <div className="bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/10 rounded-xl p-8 text-center">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl p-8 text-center">
         <h3 className="text-base font-semibold text-teal-950 dark:text-white">
           No Action Items Needed
         </h3>
@@ -128,7 +128,7 @@ export const AgentDecisionQueue: React.FC<AgentDecisionQueueProps> = ({
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-          className="lg:col-span-8 bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-sm rounded-xl p-6 space-y-6"
+          className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm rounded-xl p-6 space-y-6"
         >
           <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-slate-200 dark:border-white/10">
             <div>

@@ -4,6 +4,8 @@ import { motion, useReducedMotion } from 'motion/react';
 import { ForecastResult } from '../../shared/types';
 import { useChartSize } from '../hooks/useChartSize';
 import {
+  MAX_CHART_DAYS,
+  REORDER_ZONE_PCT,
   CHART_DAYS,
   CHART_DAY_LABELS,
   buildAreaPath,
@@ -34,7 +36,6 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
 
   const days = CHART_DAYS;
   const dayLabels = CHART_DAY_LABELS;
-
   const seriesData = useMemo(() => buildSeriesData(topSeries), [topSeries]);
 
   const primaryRisk = seriesData[0];
@@ -69,7 +70,7 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
   }, [primaryRisk, xForIndex, yForPct]);
 
   return (
-    <div className="bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-sm rounded-xl p-4 flex flex-col justify-between h-full">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm rounded-xl p-4 flex flex-col justify-between h-full">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-full bg-teal-900/10 dark:bg-teal-400/15 flex items-center justify-center">
@@ -83,10 +84,9 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
         <div className="flex flex-wrap items-center gap-3 text-[11px] text-teal-900/80 dark:text-slate-300">
           {seriesData.map((s) => (
             <span key={`${s.item.facilityId}-${s.item.sku}`} className="flex items-center gap-1.5">
-              <span
-                className="w-2 h-2 rounded-full inline-block"
-                style={{ backgroundColor: s.color }}
-              />
+              <svg width="22" height="6" aria-hidden="true">
+                <line x1="0" x2="22" y1="3" y2="3" stroke={s.color} strokeWidth="2.5" strokeDasharray={s.dash} strokeLinecap="round" />
+              </svg>
               <span className="truncate max-w-[100px]">
                 {s.shortLabel}
               </span>
@@ -95,7 +95,7 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
         </div>
       </div>
 
-      <div className="mt-2.5 flex-1 min-h-[210px] max-h-[340px] flex flex-col relative rounded-lg bg-white/55 dark:bg-black/25 border border-slate-200 dark:border-white/10 p-2">
+      <div className="mt-2.5 flex-1 min-h-[210px] max-h-[340px] flex flex-col relative rounded-lg bg-muted/40 border border-border dark:border-white/10 p-2">
         <div ref={chartWrapRef} className="flex-1 w-full min-h-[195px] relative">
           <svg
             width="100%"
@@ -117,11 +117,29 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
                 : 'No forecast data is available for the selected scope.'}
             </desc>
           <defs>
-            <linearGradient id="glass-area-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0f766e" stopOpacity="0.24" />
-              <stop offset="100%" stopColor="#0f766e" stopOpacity="0.02" />
-            </linearGradient>
+            {seriesData.map((s, i) => (
+              <linearGradient key={i} id={`fc-grad-${i}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={s.color} stopOpacity="0.22" />
+                <stop offset="100%" stopColor={s.color} stopOpacity="0" />
+              </linearGradient>
+            ))}
           </defs>
+
+          <rect
+            x={padL}
+            y={yForPct(REORDER_ZONE_PCT)}
+            width={width - padL - padR}
+            height={padT + plotH - yForPct(REORDER_ZONE_PCT)}
+            className="fill-red-500/10"
+          />
+          <text
+            x={width - padR - 6}
+            y={yForPct(REORDER_ZONE_PCT) - 5}
+            textAnchor="end"
+            className="fill-red-700 dark:fill-red-300 text-[10px] font-semibold"
+          >
+            Reorder zone
+          </text>
 
           {[0, 25, 50, 75, 100].map((tick) => {
             const y = yForPct(tick);
@@ -132,16 +150,16 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
                   y1={y}
                   x2={width - padR}
                   y2={y}
-                  className="stroke-teal-950/10 dark:stroke-white/10"
+                  className="stroke-slate-200 dark:stroke-white/10"
                   strokeWidth="1"
                 />
                 <text
                   x={padL - 8}
                   y={y + 3}
                   textAnchor="end"
-                  className="fill-teal-900/60 dark:fill-slate-400 text-[10px] font-mono"
+                  className="fill-slate-600 dark:fill-slate-400 text-[10px] font-mono"
                 >
-                  {tick}
+                  {Math.round((tick / 100) * MAX_CHART_DAYS)}d
                 </text>
               </g>
             );
@@ -153,29 +171,24 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
               x={xForIndex(i)}
               y={height - 6}
               textAnchor="middle"
-              className="fill-teal-900/70 dark:fill-slate-400 text-[10px]"
+              className="fill-slate-600 dark:fill-slate-400 text-[10px]"
             >
               {lbl}
             </text>
           ))}
 
-          {seriesData[1] && (
-            <motion.path
-              initial={reduce ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.5 }}
-              d={buildAreaPath(
-                seriesData[1].points.map((p, idx) => ({
-                  x: xForIndex(idx),
-                  y: yForPct(p.pct),
-                })),
-                padT + plotH
-              )}
-              fill="url(#glass-area-grad)"
+          {hoveredDay !== null && (
+            <line
+              x1={xForIndex(hoveredDay)}
+              x2={xForIndex(hoveredDay)}
+              y1={padT}
+              y2={padT + plotH}
+              className="stroke-slate-400 dark:stroke-slate-500"
+              strokeDasharray="3 3"
             />
           )}
 
-          {seriesData.map((s) => {
+          {seriesData.map((s, si) => {
             const coords = s.points.map((p, idx) => ({
               x: xForIndex(idx),
               y: yForPct(p.pct),
@@ -183,13 +196,21 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
             return (
               <g key={`${s.item.facilityId}-${s.item.sku}`}>
                 <motion.path
+                  initial={reduce ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.8, delay: 0.5 + si * 0.2 }}
+                  d={buildAreaPath(coords, padT + plotH)}
+                  fill={`url(#fc-grad-${si})`}
+                />
+                <motion.path
                   initial={reduce ? false : { pathLength: 0, opacity: 0 }}
                   animate={{ pathLength: 1, opacity: 1 }}
-                  transition={{ duration: 1.1, ease: 'easeOut' }}
+                  transition={{ duration: 1.1, ease: 'easeOut', delay: si * 0.2 }}
+                  strokeDasharray={s.dash}
                   d={buildSmoothPath(coords)}
                   fill="none"
                   stroke={s.color}
-                  strokeWidth="2.4"
+                  strokeWidth="2.5"
                   strokeLinecap="round"
                 />
                 {coords.map((c, idx) => (
@@ -232,8 +253,7 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
                 width="128"
                 height="34"
                 rx="10"
-                fill="#0b2824"
-                className="dark:fill-rose-600"
+                className="fill-red-700 dark:fill-red-600"
               />
               <text
                 textAnchor="middle"
@@ -245,7 +265,7 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
               <text
                 textAnchor="middle"
                 dy="6"
-                className="fill-rose-200 dark:fill-rose-100 text-[10px] font-mono"
+                className="fill-red-50 text-[10px] font-mono"
               >
                 in {riskCalloutPt.daysLeft} Days
               </text>
@@ -273,7 +293,7 @@ export const ForecastChartCard: React.FC<ForecastChartCardProps> = ({
         ) : (
           <span>All tracked facilities nominal</span>
         )}
-        <span className="text-[11px] font-mono">14d trend horizon</span>
+        <span className="text-[11px] font-mono">14-day horizon · y-axis = days of cover</span>
       </div>
     </div>
   );

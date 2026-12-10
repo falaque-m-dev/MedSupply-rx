@@ -86,7 +86,7 @@ export const LedgerToolbar: React.FC<LedgerToolbarProps> = ({
 
   return (
     <>
-      <div className="relative z-20 p-5 rounded-t-3xl border-b border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-4">
+      <div className="relative z-20 p-5 rounded-t-xl border-b border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-base font-semibold text-teal-950 dark:text-white">
             {mode === 'predictions'

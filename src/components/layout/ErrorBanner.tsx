@@ -7,7 +7,7 @@ export const ErrorBanner: React.FC<{ message: string; onDismiss: () => void }> =
   <div
     role="alert"
     aria-live="polite"
-    className="p-3.5 bg-rose-50/90 dark:bg-rose-950/70  border border-rose-200 dark:border-rose-800 rounded-lg text-xs text-rose-800 dark:text-rose-200 flex items-center justify-between"
+    className="p-3.5 bg-rose-50/90 dark:bg-rose-950/70 border border-rose-200 dark:border-rose-800 rounded-lg text-xs text-rose-800 dark:text-rose-200 flex items-center justify-between"
   >
     <span>{message}</span>
     <button type="button" onClick={onDismiss} className="font-medium underline">

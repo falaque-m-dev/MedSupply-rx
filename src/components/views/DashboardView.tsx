@@ -69,7 +69,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             fallback={
               <div
                 aria-hidden="true"
-                className="h-full min-h-[360px] rounded-xl bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/10 animate-pulse"
+                className="h-full min-h-[360px] rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 animate-pulse"
               />
             }
           >

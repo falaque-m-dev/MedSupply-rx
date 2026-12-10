@@ -10,7 +10,7 @@ interface ProposalListProps {
 }
 
 export const ProposalList: React.FC<ProposalListProps> = ({ proposals, activeId, title, onSelect }) => (
-      <div className="lg:col-span-4 bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-sm rounded-xl overflow-hidden flex flex-col">
+      <div className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm rounded-xl overflow-hidden flex flex-col">
         <div className="px-5 py-4 border-b border-slate-200 dark:border-white/10">
           <h2 className="text-sm font-semibold text-teal-950 dark:text-white">
             {title}

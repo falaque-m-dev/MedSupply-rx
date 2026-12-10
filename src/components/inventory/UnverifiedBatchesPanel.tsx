@@ -37,7 +37,7 @@ export const UnverifiedBatchesPanel: React.FC<UnverifiedBatchesPanelProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-sm rounded-xl overflow-hidden">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm rounded-xl overflow-hidden">
       <div className="p-5 border-b border-slate-200 dark:border-white/10 flex items-center justify-between gap-4">
         <div className="flex items-start gap-2.5">
           <ShieldAlert className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />

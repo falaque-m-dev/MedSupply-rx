@@ -137,7 +137,7 @@ export const RecommendationsCard: React.FC<RecommendationsCardProps> = ({
   ]);
 
   return (
-    <div className="bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-sm rounded-xl p-4 flex flex-col h-full">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm rounded-xl p-4 flex flex-col h-full">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <div className="w-7 h-7 rounded-full bg-teal-900/10 dark:bg-teal-400/15 flex items-center justify-center shrink-0">

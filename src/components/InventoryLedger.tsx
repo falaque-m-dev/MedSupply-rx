@@ -97,7 +97,7 @@ export const InventoryLedger: React.FC<InventoryLedgerProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-sm rounded-xl overflow-visible">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm rounded-xl overflow-visible">
         <LedgerToolbar
           mode={mode}
           facilities={facilities}

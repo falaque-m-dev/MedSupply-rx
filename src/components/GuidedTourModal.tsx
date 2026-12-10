@@ -202,7 +202,7 @@ export const GuidedTourModal: React.FC<GuidedTourModalProps> = ({
             width: CALLOUT_WIDTH,
             borderRadius: 16,
           }}
-          className="bg-white dark:bg-slate-900  border border-teal-500/35 dark:border-teal-400/35 shadow-sm dark:shadow-sm p-4 text-teal-950 dark:text-slate-100"
+          className="bg-white dark:bg-slate-900 border border-teal-500/35 dark:border-teal-400/35 shadow-sm p-4 text-teal-950 dark:text-slate-100"
         >
 
           <CalloutArrow pos={pos} />

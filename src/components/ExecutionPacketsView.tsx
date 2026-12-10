@@ -23,25 +23,25 @@ export const ExecutionPacketsView: React.FC<ExecutionPacketsViewProps> = ({
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/10 shadow-sm rounded-xl px-5 py-4">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm rounded-xl px-5 py-4">
           <div className="text-xs text-teal-900/80 dark:text-slate-400">Stockouts Prevented</div>
           <div className="text-2xl font-semibold text-teal-950 dark:text-white font-mono tabular-nums mt-1">
             {kpis.stockoutsPrevented}
           </div>
         </div>
-        <div className="bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/10 shadow-sm rounded-xl px-5 py-4">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm rounded-xl px-5 py-4">
           <div className="text-xs text-teal-900/80 dark:text-slate-400">Expiry Wastage Saved</div>
           <div className="text-2xl font-semibold text-emerald-700 dark:text-emerald-400 font-mono tabular-nums mt-1">
             ₹{kpis.expiryWastageSaved.toLocaleString('en-IN')}
           </div>
         </div>
-        <div className="bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/10 shadow-sm rounded-xl px-5 py-4">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm rounded-xl px-5 py-4">
           <div className="text-xs text-teal-900/80 dark:text-slate-400">Avg Fulfillment Time</div>
           <div className="text-2xl font-semibold text-teal-800 dark:text-teal-300 font-mono tabular-nums mt-1">
             {kpis.avgFulfillmentHours}h
           </div>
         </div>
-        <div className="bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/10 shadow-sm rounded-xl px-5 py-4">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm rounded-xl px-5 py-4">
           <div className="text-xs text-teal-900/80 dark:text-slate-400">Network Resilience Score</div>
           <div className="text-2xl font-semibold text-teal-950 dark:text-white font-mono tabular-nums mt-1">
             {kpis.networkResilienceScore}%
@@ -50,7 +50,7 @@ export const ExecutionPacketsView: React.FC<ExecutionPacketsViewProps> = ({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/10 shadow-sm rounded-xl overflow-hidden">
+        <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm rounded-xl overflow-hidden">
           <div className="p-5 border-b border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-semibold text-teal-950 dark:text-white">
@@ -118,7 +118,7 @@ export const ExecutionPacketsView: React.FC<ExecutionPacketsViewProps> = ({
           )}
         </div>
 
-        <div className="lg:col-span-5 bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/10 shadow-sm rounded-xl overflow-hidden">
+        <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm rounded-xl overflow-hidden">
           <div className="p-5 border-b border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-semibold text-teal-950 dark:text-white">

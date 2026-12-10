@@ -1,5 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ForecastResult } from '../../../shared/types';
+import { ForecastCards } from './ForecastCards';
+import { RiskBadge } from './RiskBadge';
+import { StockAdjustButtons } from './StockAdjustButtons';
 
 interface ForecastTableProps {
   rows: ForecastResult[];
@@ -21,10 +24,23 @@ export const ForecastTable: React.FC<ForecastTableProps> = ({
   onResetFilters,
   onAdjustStock,
 }) => {
-  const [busyKey, setBusyKey] = useState<string | null>(null);
+  const empty = (
+    <div className="space-y-2 py-8 text-center text-sm text-muted-foreground">
+      <div>No inventory records match the current filter.</div>
+      {hasActiveFilters && (
+        <button type="button" onClick={onResetFilters} className="text-xs font-medium text-primary hover:underline">
+          Reset filters
+        </button>
+      )}
+    </div>
+  );
+
+  if (rows.length === 0) return empty;
 
   return (
-    <div className="overflow-x-auto rounded-b-3xl">
+    <>
+      <ForecastCards rows={rows} mode={mode} onAdjustStock={onAdjustStock} />
+      <div className="hidden overflow-x-auto rounded-b-xl md:block">
       <table className="w-full text-xs text-left">
         <thead className="bg-white/45 dark:bg-black/20 text-teal-900/80 dark:text-slate-400 border-b border-slate-200 dark:border-white/10">
           <tr>
@@ -96,93 +112,19 @@ export const ForecastTable: React.FC<ForecastTableProps> = ({
               <td className="py-3 px-4 text-right font-mono tabular-nums text-teal-900 dark:text-slate-300">
                 {(row.confidenceScore * 100).toFixed(0)}%
               </td>
-              <td className="py-3 px-4 font-medium">
-                <span
-                  className={
-                    row.riskLevel === 'critical'
-                      ? 'text-rose-700 dark:text-rose-400'
-                      : row.riskLevel === 'warning'
-                        ? 'text-amber-700 dark:text-amber-400'
-                        : 'text-emerald-700 dark:text-emerald-400'
-                  }
-                >
-                  {row.riskLevel === 'critical'
-                    ? 'At Risk'
-                    : row.riskLevel === 'warning'
-                      ? 'Watch'
-                      : 'Healthy'}
-                </span>
+              <td className="py-3 px-4">
+                <RiskBadge level={row.riskLevel} />
               </td>
               {onAdjustStock && (
                 <td className="py-3 px-4 text-right whitespace-nowrap">
-                  <div className="inline-flex items-center gap-1">
-                    <button
-                      type="button"
-                      disabled={busyKey === `${row.facilityId}-${row.sku}`}
-                      onClick={async () => {
-                        const key = `${row.facilityId}-${row.sku}`;
-                        setBusyKey(key);
-                        try {
-                          await onAdjustStock(
-                            row.facilityId,
-                            row.sku,
-                            -25,
-                            'Simulated emergency surge / batch drop'
-                          );
-                        } finally {
-                          setBusyKey(null);
-                        }
-                      }}
-                      title="Simulate sudden 25-unit stock drop"
-                      className="px-2 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 font-mono text-[10.5px] font-medium transition-colors cursor-pointer disabled:opacity-50"
-                    >
-                      -25u
-                    </button>
-                    <button
-                      type="button"
-                      disabled={busyKey === `${row.facilityId}-${row.sku}`}
-                      onClick={async () => {
-                        const key = `${row.facilityId}-${row.sku}`;
-                        setBusyKey(key);
-                        try {
-                          await onAdjustStock(
-                            row.facilityId,
-                            row.sku,
-                            50,
-                            'Simulated emergency restock'
-                          );
-                        } finally {
-                          setBusyKey(null);
-                        }
-                      }}
-                      title="Simulate 50-unit emergency restock"
-                      className="px-2 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-mono text-[10.5px] font-medium transition-colors cursor-pointer disabled:opacity-50"
-                    >
-                      +50u
-                    </button>
-                  </div>
+                  <StockAdjustButtons facilityId={row.facilityId} sku={row.sku} onAdjustStock={onAdjustStock} />
                 </td>
               )}
             </tr>
           ))}
-          {rows.length === 0 && (
-            <tr>
-              <td colSpan={(mode === 'predictions' ? 9 : 8) + (onAdjustStock ? 1 : 0)} className="py-8 text-center text-teal-900/80 dark:text-slate-400 space-y-2">
-                <div>No inventory records match the current filter.</div>
-                {hasActiveFilters && (
-                  <button
-                    type="button"
-                    onClick={onResetFilters}
-                    className="text-xs font-medium text-teal-800 dark:text-teal-300 hover:underline"
-                  >
-                    Reset filters
-                  </button>
-                )}
-              </td>
-            </tr>
-          )}
         </tbody>
       </table>
-    </div>
+      </div>
+    </>
   );
 };

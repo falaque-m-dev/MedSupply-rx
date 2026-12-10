@@ -104,7 +104,7 @@ export const ActionDetailModal: React.FC<ActionDetailModalProps> = ({
           aria-label="Close proposal dialog"
           tabIndex={-1}
           onClick={onClose}
-          className="fixed inset-0 bg-teal-950/35 dark:bg-black/65  cursor-default"
+          className="fixed inset-0 bg-teal-950/35 dark:bg-black/65 cursor-default"
         />
         <motion.div
           ref={dialogRef}
@@ -113,7 +113,7 @@ export const ActionDetailModal: React.FC<ActionDetailModalProps> = ({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.98, y: 8 }}
           transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10 bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/15 shadow-2xl rounded-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden text-teal-950 dark:text-slate-100"
+          className="relative z-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-2xl rounded-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden text-teal-950 dark:text-slate-100"
         >
           <div className="px-6 py-4 border-b border-slate-200 dark:border-white/10 flex items-start justify-between gap-4">
             <div>

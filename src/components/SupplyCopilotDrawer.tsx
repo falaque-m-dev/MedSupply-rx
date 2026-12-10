@@ -67,7 +67,7 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
             aria-label="Close assistant drawer"
             tabIndex={-1}
             onClick={onClose}
-            className="fixed inset-0 bg-teal-950/35 dark:bg-black/60  cursor-default"
+            className="fixed inset-0 bg-teal-950/35 dark:bg-black/60 cursor-default"
           />
           <motion.aside
             ref={drawerRef}
@@ -76,7 +76,7 @@ export const SupplyCopilotDrawer: React.FC<SupplyCopilotDrawerProps> = ({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-lg bg-white dark:bg-slate-900  border-l border-slate-200 dark:border-white/15 h-full flex flex-col text-teal-950 dark:text-slate-100"
+            className="relative z-10 w-full max-w-lg bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-white/15 h-full flex flex-col text-teal-950 dark:text-slate-100"
           >
             <div className="px-5 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
               <div className="flex items-center gap-2">

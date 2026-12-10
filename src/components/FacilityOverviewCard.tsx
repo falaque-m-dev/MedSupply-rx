@@ -183,7 +183,7 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900  border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-sm rounded-xl p-4 flex flex-col justify-between h-full">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm rounded-xl p-4 flex flex-col justify-between h-full">
       <MapHeaderControls
         facilities={facilities}
         zoneFacilityCount={zoneFacilities.length}
@@ -233,7 +233,7 @@ export const FacilityOverviewCard: React.FC<FacilityOverviewCardProps> = ({
         )}
 
         {inspected && (
-          <div className="px-3 py-1.5 bg-white dark:bg-slate-900  border-t border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div className="px-3 py-1.5 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px]">
             <div className="min-w-0 truncate">
               <span className="font-semibold text-teal-950 dark:text-white">
                 {inspected.facility.name}
